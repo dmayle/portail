@@ -1,0 +1,31 @@
+# Portail - Service Configuration
+#
+# Define your homelab services here, or let the agent populate this
+# file during onboarding.
+#
+# Two formats are supported:
+#
+# Grouped (recommended for 8+ services):
+#
+# groups:
+#   - name: Media
+#     services:
+#       - name: Plex
+#         url: http://192.168.1.50:32400
+#         description: Media streaming server
+#         icon: plex
+#
+# Flat (simpler, good for fewer services):
+#
+# services:
+#   - name: Plex
+#     url: http://192.168.1.50:32400
+#     description: Media streaming server
+#     icon: plex
+#
+# Fields:
+#   name:        (required) Display name
+#   url:         (required) Full URL including port
+#   description: (optional) Short description shown on the card
+#   icon:        (optional) Icon name from dashboard-icons, or leave blank
+#                for the agent to resolve automatically

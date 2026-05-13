@@ -1,0 +1,10 @@
+# Portail - Theme and Layout Preferences
+#
+# These control the look and feel of the generated dashboard.
+# Change any value and ask the agent to regenerate.
+#
+# theme: dark                  # dark | light
+# accent: "#7c3aed"           # Seed color for palette generation (any hex color)
+# density: comfortable        # compact | comfortable | spacious
+# columns: auto               # auto | 2 | 3 | 4 | 5
+# title: "My Homelab"         # Page title shown at the top

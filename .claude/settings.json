@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(tools/*)",
+      "Bash(docker compose *)",
+      "Bash(git *)",
+      "Bash(ping *)",
+      "Bash(curl *)",
+      "Bash(mkdir *)",
+      "Bash(chmod *)"
+    ]
+  }
+}
