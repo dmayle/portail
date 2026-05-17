@@ -41,4 +41,4 @@ if ! grep -q '<!DOCTYPE html>' "$DIST_DIR/index.html" 2>/dev/null && \
 fi
 
 echo ""
-echo "Build OK. Serve with: docker compose up -d"
+echo "Build OK."

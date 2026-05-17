@@ -1,6 +1,6 @@
 # Portail - Evaluation Criteria
 
-Score each criterion 0-2 points after generating a dashboard. Maximum score: 12.
+Score each criterion 0-2 points after generating a dashboard. Maximum score: 14.
 
 ## Criteria
 
@@ -42,21 +42,28 @@ Score each criterion 0-2 points after generating a dashboard. Maximum score: 12.
 ### 6. Icon Coverage (0-2)
 - **0**: No icons, or broken icon references
 - **1**: Some services have icons, others use fallback letter avatars
-- **2**: All services have appropriate icons (exact match, semantic match, or well-styled letter avatar)
+- **2**: All services have appropriate icons (exact match, semantic match, or well-styled letter avatar) with no broken images
 
-**How to check**: Count services with `<img>` icons vs letter avatars. Verify no broken image references (missing src, 404 URLs).
+**How to check**: Count services with `<img>` icons vs letter avatars. Verify no broken image references. **This criterion cannot score 2 without passing visual verification (criterion 7)** -- a CDN URL that returns 403/404 is a broken icon even if the `<img>` tag looks correct in source.
+
+### 7. Visual Verification (0-2)
+- **0**: No screenshot taken, or screenshot could not be captured
+- **1**: Screenshot taken but issues found (broken images, layout overflow, misalignment, clipped text)
+- **2**: Screenshot confirms clean render -- all icons load, cards are aligned, text is readable, no visual defects
+
+**How to check**: Run `tools/screenshot.sh` against the running container. Read the screenshot image and inspect for broken icons (missing/placeholder images), layout problems (overlapping elements, unexpected gaps), and text issues (truncation, contrast). This is the only criterion that catches runtime rendering problems invisible in source analysis.
 
 ## Scoring
 
 | Score | Assessment |
 |-------|-----------|
-| 11-12 | Excellent - ship it |
-| 8-10  | Good - minor fixes recommended |
-| 5-7   | Fair - needs improvement before presenting |
-| 0-4   | Poor - significant rework needed |
+| 13-14 | Excellent - ship it |
+| 10-12 | Good - minor fixes recommended |
+| 6-9   | Fair - needs improvement before presenting |
+| 0-5   | Poor - significant rework needed |
 
 ## Recording Results
 
-After scoring, report the total and any criteria that scored below 2. If the total is below 8, fix the weakest areas and re-evaluate before presenting to the user.
+After scoring, report the total and any criteria that scored below 2. If the total is below 10, fix the weakest areas and re-evaluate before presenting to the user.
 
 If the user provides a rating (1-5), record it in `meta/feedback.md` with the date and any comments.

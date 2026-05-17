@@ -8,9 +8,10 @@ All project workflows, design principles, and tool references are in `AGENTS.md`
 
 ## Tool Usage
 
-- Use the Bash tool to run scripts in `tools/` (discover.sh, validate.sh, build.sh)
+- Use the Bash tool to run scripts in `tools/` (discover.sh, validate.sh, build.sh, screenshot.sh)
+- Use the Bash tool to run `docker compose up -d --build` to launch the container
 - Use the Write tool to generate `dist/index.html`
-- Use the Read tool to read config files and generated output for self-eval
+- Use the Read tool to read config files, generated output, and screenshots for self-eval
 - Use the Edit tool for targeted updates to existing files
 
 ## Conventions

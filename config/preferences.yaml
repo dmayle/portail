@@ -8,3 +8,4 @@
 # density: comfortable        # compact | comfortable | spacious
 # columns: auto               # auto | 2 | 3 | 4 | 5
 # title: "My Homelab"         # Page title shown at the top
+# link_target: new_tab        # new_tab | same_tab

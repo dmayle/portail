@@ -1,3 +1,4 @@
 dist/
 assets/icons/
 .env
+config/deploy.yaml

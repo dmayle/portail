@@ -11,8 +11,9 @@ Portail produces a single-page dashboard of links to local network services (Ple
 Key files:
 - `config/services.yaml` -- the user's services (source of truth)
 - `config/preferences.yaml` -- theme and layout preferences
+- `config/deploy.yaml` -- deployment settings (registry, traefik, compose variants)
 - `dist/` -- generated output (index.html, styles.css, etc.)
-- `tools/` -- shell scripts you call for discovery, validation, and building
+- `tools/` -- shell scripts you call for discovery, validation, building, and screenshots
 - `evals/criteria.md` -- scoring rubric for self-assessment
 
 ## 2. Onboarding Flow
@@ -41,17 +42,17 @@ Ask these questions (and only these -- keep it brief):
 Write `config/services.yaml` and `config/preferences.yaml` with the gathered information.
 
 ### Step 5: Generate
-Follow the generation workflow (section 5) to produce the dashboard.
+Follow the generation workflow (section 5) to produce the dashboard. This includes building the container, launching it, taking a screenshot, and running the self-eval -- all automatically.
 
-### Step 6: Evaluate
-Run the self-eval (section 8). If the score is below 8/12, identify the weak areas and fix them before presenting to the user.
-
-### Step 7: Present
+### Step 6: Present
 Tell the user:
-- The dashboard has been generated in `dist/`
-- How to serve it: `docker compose up -d` (serves on port 8080)
-- How to view it: open `http://localhost:8080` in a browser
+- The dashboard is running at `http://localhost:8080`
 - Offer to make changes ("Want to adjust colors, add more services, or reorganize?")
+
+### Step 7: Deploy (if configured)
+Read `config/deploy.yaml`. If it exists and has deployment settings:
+- If `push_after_build` is true, tag and push the image to the configured registry
+- If `compose_variants` are defined, generate the corresponding `docker-compose.<name>.yml` files (see section 11)
 
 ## 3. Import from Existing Dashboard
 
@@ -119,7 +120,7 @@ Each service card contains:
 - **Icon**: 40x40px, left-aligned (or 32x32 for compact density)
 - **Service name**: primary text, next to icon
 - **Description**: below the name, secondary color, max 2 lines with overflow ellipsis
-- **Link behavior**: entire card is clickable, opens in new tab (`target="_blank" rel="noopener"`)
+- **Link behavior**: entire card is clickable. If `link_target` preference is `new_tab` (default), use `target="_blank" rel="noopener"`. If `same_tab`, omit the target attribute so links navigate in the current tab.
 - **Hover state**: subtle border color change to accent, slight background shift, smooth transition (150ms)
 - **Optional status dot**: small colored circle (green=up, red=down, gray=unknown) in top-right corner. Only include if the user requests status checking.
 
@@ -150,6 +151,8 @@ For each service, determine the icon to use:
 2. Otherwise, follow the icon resolution strategy (section 6)
 Record the icon source (CDN URL, inline SVG, or letter avatar) for each service.
 
+**Important**: When using CDN icon URLs, verify each one is actually reachable by curling it and checking for a 200 response. A URL that returns 403 or 404 will render as a broken image. Fall back to Priority 2 or 3 for any icon that fails the check.
+
 ### Step 3: Generate HTML
 Write `dist/index.html` containing:
 - Proper HTML5 doctype and structure
@@ -166,8 +169,18 @@ Run `tools/validate.sh` to verify all service URLs are reachable. Report any fai
 ### Step 5: Build
 Run `tools/build.sh` to assemble the dist/ directory. This validates the output exists and reports file sizes.
 
-### Step 6: Self-eval
-Run the eval workflow (section 8) and record the score. If below 8/12, fix issues before presenting to the user.
+### Step 6: Launch
+Build and start the container automatically:
+```bash
+docker compose up -d --build
+```
+Wait for it to be healthy before proceeding. The dashboard is now running at `http://localhost:8080`.
+
+### Step 7: Screenshot
+Run `tools/screenshot.sh` to capture a screenshot of the running dashboard. Read the screenshot image and inspect it for visual issues -- broken icons, layout problems, misaligned cards, clipped text. This catches rendering problems that are invisible in source analysis (e.g., CDN icons returning 403).
+
+### Step 8: Self-eval
+Run the eval workflow (section 8), which now includes visual verification from the screenshot. Record the score. If below 10/14, fix issues and re-run from Step 6 before presenting to the user.
 
 ## 6. Icon Resolution Strategy
 
@@ -236,16 +249,31 @@ Assembles the dist/ directory:
 - Reports total dist/ size
 - Exits with error if index.html is missing
 
+### tools/screenshot.sh
+```
+Usage: tools/screenshot.sh [url] [output_path]
+```
+Captures a screenshot of the running dashboard using a headless browser:
+- Defaults: url=`http://localhost:8080`, output=`dist/screenshot.png`
+- Uses headless Chrome (preferred) or Firefox as fallback
+- Waits for the URL to become reachable before capturing
+- Window size: 1280x900
+- The dashboard container must be running before calling this script
+- Exit code 1 if no browser is available or screenshot fails
+
 ## 8. Eval Workflow
 
 After generating a dashboard, self-assess using the rubric in `evals/criteria.md`.
 
 ### Process
 1. Read your generated `dist/index.html`
-2. Score each criterion (0-2 points) by analyzing the HTML/CSS
-3. Record the total score (max 12)
-4. If score < 8, identify the weakest areas and fix them
-5. If the user provided feedback, record it in `meta/feedback.md`
+2. Score criteria 1-6 (0-2 points each) by analyzing the HTML/CSS
+3. Read the screenshot from `dist/screenshot.png` and score criterion 7 (Visual Verification)
+4. Record the total score (max 14)
+5. If score < 10, identify the weakest areas and fix them
+6. If the user provided feedback, record it in `meta/feedback.md`
+
+**Important**: Criterion 6 (Icon Coverage) cannot score 2 without passing visual verification. A CDN URL that looks valid in source but returns 403/404 at render time is a broken icon.
 
 ### When to eval
 - After every generation or regeneration
@@ -277,7 +305,7 @@ Issue format:
 [preferences.yaml contents]
 \`\`\`
 
-**Eval score**: X/12
+**Eval score**: X/14
 **Agent**: [Claude Code / Gemini / etc.]
 **Service count**: [number of services, no details]
 
@@ -311,6 +339,45 @@ For users with an existing dashboard who want changes:
 
 ### When NOT to regenerate
 - Typo fixes in service names/descriptions: update services.yaml, then do a targeted edit of dist/index.html if the change is simple enough. Regenerate if unsure.
+
+## 11. Deploy Config
+
+`config/deploy.yaml` stores infrastructure-specific settings so the agent doesn't need to ask about them repeatedly. Read this file during generation (Step 6 onward) and during onboarding (Step 7).
+
+### Registry and Image
+
+If `registry` and `tag` are set, use them when tagging the built image:
+```bash
+docker tag <local-image> <registry>:<tag>
+```
+
+If `push_after_build` is true, push immediately after tagging:
+```bash
+docker push <registry>:<tag>
+```
+
+The local image name comes from the compose project. Check `docker images` after `docker compose up --build` to find it.
+
+### Compose Variants
+
+Each entry under `compose_variants` produces a `docker-compose.<name>.yml` file. The agent generates these files using the variant's settings rather than asking the user to specify traefik labels, port bindings, etc. interactively.
+
+Key settings per variant:
+- `host_ip` -- bind ports to a specific IP (e.g., `192.168.1.30:31080:80` instead of `31080:80`)
+- `port` -- host port to map to
+- `container_port` -- container port (typically 80 for nginx)
+- `traefik.label_format` -- `map` (YAML key:value) or `list` (array of `"key=value"` strings)
+- `traefik.network` -- Docker network name for traefik routing
+- `traefik.router_name` -- router name prefix in label keys
+- `traefik.domain` -- the `Host()` rule domain
+- `traefik.entrypoints`, `traefik.certresolver`, `traefik.middlewares` -- standard traefik routing config
+- `notes` -- free-text notes about the environment (e.g., "MACVLAN_NET is managed externally, don't add a networks block")
+
+**Important**: Always read the `notes` field. It contains environment-specific constraints that override defaults (e.g., "do not include a networks: block").
+
+### When deploy.yaml doesn't exist
+
+If the file is missing or empty, skip all deployment steps. Don't ask the user to create one -- only mention it if they ask about pushing images, generating variant compose files, or deploying to a specific environment.
 
 ## Appendix: Config File Formats
 
@@ -354,4 +421,34 @@ theme: dark
 accent: "#7c3aed"
 density: comfortable
 columns: auto
+link_target: new_tab       # new_tab | same_tab
+```
+
+### config/deploy.yaml
+```yaml
+# Container registry (optional)
+registry: registry.example.com/myuser/portail
+tag: latest
+push_after_build: true
+
+# Auto-launch container after generation
+auto_launch: true
+
+# Compose variants (each produces docker-compose.<name>.yml)
+compose_variants:
+  production:
+    host_ip: 192.168.1.100
+    port: 31080
+    container_port: 80
+    traefik:
+      label_format: map       # map | list
+      network: my_network
+      router_name: portail
+      domain: dashboard.example.com
+      entrypoints: websecure
+      certresolver: letsencrypt
+      middlewares:
+        - auth@docker
+    notes: |
+      my_network is managed externally, do not include a networks: block.
 ```
