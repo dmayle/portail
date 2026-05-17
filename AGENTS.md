@@ -187,8 +187,12 @@ Run the eval workflow (section 8), which now includes visual verification from t
 For each service, resolve an icon in this priority order:
 
 ### Priority 1: Dashboard Icons CDN (exact match)
-The dashboard-icons project has 1800+ homelab service icons. Check if the service name (lowercased, hyphenated) matches a known icon:
-- URL pattern: `https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/{name}.svg`
+The dashboard-icons project has 1800+ homelab service icons. Check if the service name (lowercased, hyphenated) matches a known icon. Try formats in this order:
+1. `https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/{name}.svg`
+2. `https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/{name}.png`
+3. `https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/webp/{name}.webp`
+
+Use the first format that returns a 200. SVG is preferred (scales cleanly), but many icons only exist as png or webp.
 - Common names: `plex`, `jellyfin`, `sonarr`, `radarr`, `portainer`, `pi-hole`, `home-assistant`, `grafana`, `prometheus`, `nginx`, `traefik`, `nextcloud`, `gitea`, `vaultwarden`, `immich`, `paperless-ngx`, etc.
 - If the user provided an icon name in services.yaml, try that first
 
