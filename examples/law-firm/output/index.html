@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Whitmore &amp; Associates — Internal Systems Dashboard">
+  <meta name="theme-color" content="#0F1E33">
+  <title>Whitmore &amp; Associates</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230F1E33'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-weight='500' font-size='20' fill='%23F6F1E6'%3EW%3C/text%3E%3Cline x1='11' y1='26' x2='21' y2='26' stroke='%23B08D3F' stroke-width='1'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ── Reset ────────────────────────────────────────────────────────── */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    /* ── Tokens (from Whitmore Design System) ─────────────────────────── */
+    :root {
+      --w-navy:        #0F1E33;
+      --w-navy-deep:   #091525;
+      --w-navy-soft:   #1B2C46;
+      --w-charcoal:    #2A2A2A;
+      --w-charcoal-2:  #4A4A4A;
+      --w-charcoal-3:  #6E6E6E;
+      --w-ivory:       #F6F1E6;
+      --w-ivory-2:     #FAF6EB;
+      --w-paper:       #FFFEFA;
+      --w-gold:        #B08D3F;
+      --w-gold-soft:   #C9A961;
+      --w-gold-deep:   #8C6F2E;
+      --w-rule-fine:   #D9D2BF;
+      --w-rule-strong: #4A4A4A;
+
+      --font-display:  "EB Garamond", "Garamond", Georgia, serif;
+      --font-serif:    "Source Serif 4", "Source Serif Pro", Georgia, serif;
+      --font-sans:     "Public Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+
+      --shadow-card:   0 1px 0 rgba(15,30,51,0.04), 0 1px 2px rgba(15,30,51,0.06);
+      --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+      --dur-fast:      120ms;
+      --dur-base:      200ms;
+    }
+
+    /* ── Page ─────────────────────────────────────────────────────────── */
+    html {
+      color: var(--w-charcoal);
+      background: var(--w-ivory);
+      scroll-behavior: smooth;
+    }
+    body {
+      font-family: var(--font-serif);
+      font-size: 1rem;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100vh;
+    }
+    ::selection {
+      background: var(--w-gold-soft);
+      color: var(--w-navy);
+    }
+
+    /* ── Header ───────────────────────────────────────────────────────── */
+    .site-header {
+      background: var(--w-navy);
+      padding: 24px 24px 20px;
+    }
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .header-monogram {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+    }
+    .header-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .header-title {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 400;
+      color: var(--w-ivory);
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+    .header-subtitle {
+      font-family: var(--font-sans);
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--w-gold);
+      line-height: 1.25;
+    }
+    .header-rule {
+      display: block;
+      width: 40px;
+      height: 2px;
+      background: var(--w-gold);
+      margin-top: 6px;
+      border: none;
+    }
+
+    /* ── Main ─────────────────────────────────────────────────────────── */
+    .dashboard {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 32px 24px 64px;
+    }
+
+    /* ── Category Group ────────────────────────────────────────────────── */
+    .category {
+      margin-bottom: 32px;
+    }
+    .category:last-child {
+      margin-bottom: 0;
+    }
+    .category-header {
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      position: relative;
+    }
+    .category-eyebrow {
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--w-charcoal-2);
+      line-height: 1.25;
+    }
+    .category-rule {
+      display: block;
+      width: 24px;
+      height: 2px;
+      background: var(--w-gold);
+      margin-top: 8px;
+      border: none;
+    }
+
+    /* ── Card Grid ─────────────────────────────────────────────────────── */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 12px;
+    }
+
+    /* ── Service Card ──────────────────────────────────────────────────── */
+    .card {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      background: var(--w-paper);
+      border: 1px solid var(--w-rule-fine);
+      border-radius: 3px;
+      box-shadow: var(--shadow-card);
+      text-decoration: none;
+      color: inherit;
+      transition:
+        border-color var(--dur-fast) var(--ease-standard),
+        box-shadow var(--dur-fast) var(--ease-standard);
+    }
+    .card:hover {
+      border-color: var(--w-gold);
+      box-shadow: 0 1px 0 rgba(15,30,51,0.04), 0 2px 8px rgba(15,30,51,0.08);
+    }
+    .card:active {
+      background: var(--w-ivory-2);
+    }
+
+    .card-icon {
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+      border-radius: 2px;
+      object-fit: contain;
+    }
+
+    .card-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .card-name {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 500;
+      color: var(--w-charcoal);
+      line-height: 1.25;
+      margin-bottom: 2px;
+    }
+    .card-desc {
+      font-family: var(--font-serif);
+      font-size: 0.82rem;
+      font-weight: 400;
+      color: var(--w-charcoal-2);
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* ── Footer ───────────────────────────────────────────────────────── */
+    .site-footer {
+      border-top: 1px solid var(--w-rule-fine);
+      padding: 20px 24px;
+      text-align: center;
+    }
+    .footer-text {
+      font-family: var(--font-sans);
+      font-size: 0.7rem;
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      color: var(--w-charcoal-3);
+    }
+
+    /* ── Responsive ───────────────────────────────────────────────────── */
+    @media (max-width: 1024px) {
+      .card-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (max-width: 640px) {
+      .site-header { padding: 20px 16px 16px; }
+      .dashboard { padding: 24px 16px 48px; }
+      .card-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      .header-title { font-size: 1.15rem; }
+    }
+    @media (min-width: 1440px) {
+      .card-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="site-header" role="banner">
+    <div class="header-inner">
+      <svg class="header-monogram" viewBox="0 0 120 120" role="img" aria-label="Whitmore &amp; Associates monogram">
+        <rect x="6" y="6" width="108" height="108" fill="#0F1E33" stroke="#B08D3F" stroke-width="1"/>
+        <rect x="12" y="12" width="96" height="96" fill="none" stroke="#B08D3F" stroke-width="0.75" opacity="0.6"/>
+        <text x="60" y="68" text-anchor="middle" font-family="'EB Garamond', Georgia, serif" font-weight="500" font-size="48" fill="#F6F1E6">W</text>
+        <text x="60" y="92" text-anchor="middle" font-family="'EB Garamond', Georgia, serif" font-style="italic" font-weight="400" font-size="16" fill="#B08D3F" letter-spacing="0.18em">&amp; A</text>
+      </svg>
+      <div class="header-text">
+        <h1 class="header-title">Whitmore &amp; Associates</h1>
+        <hr class="header-rule">
+        <span class="header-subtitle">Internal Systems</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Dashboard -->
+  <main class="dashboard" role="main">
+
+    <!-- Document Management -->
+    <section class="category" aria-labelledby="cat-docmgmt">
+      <div class="category-header">
+        <h2 id="cat-docmgmt" class="category-eyebrow">Document Management</h2>
+        <hr class="category-rule">
+      </div>
+      <div class="card-grid">
+
+        <a class="card" href="http://docs.firm.local" aria-label="Paperless-ngx — Case file and document archive">
+          <img class="card-icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/paperless-ngx.svg" alt="Paperless-ngx" loading="lazy">
+          <div class="card-body">
+            <div class="card-name">Paperless-ngx</div>
+            <div class="card-desc">Case file and document archive</div>
+          </div>
+        </a>
+
+        <a class="card" href="http://wiki.firm.local" aria-label="Bookstack — Internal knowledge base">
+          <img class="card-icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/bookstack.svg" alt="Bookstack" loading="lazy">
+          <div class="card-body">
+            <div class="card-name">Bookstack</div>
+            <div class="card-desc">Internal knowledge base</div>
+          </div>
+        </a>
+
+      </div>
+    </section>
+
+    <!-- Internal Systems -->
+    <section class="category" aria-labelledby="cat-internal">
+      <div class="category-header">
+        <h2 id="cat-internal" class="category-eyebrow">Internal Systems</h2>
+        <hr class="category-rule">
+      </div>
+      <div class="card-grid">
+
+        <a class="card" href="http://git.firm.local:3000" aria-label="Gitea — Policy and template versioning">
+          <img class="card-icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/gitea.svg" alt="Gitea" loading="lazy">
+          <div class="card-body">
+            <div class="card-name">Gitea</div>
+            <div class="card-desc">Policy and template versioning</div>
+          </div>
+        </a>
+
+        <a class="card" href="http://vault.firm.local" aria-label="Vaultwarden — Credential management">
+          <img class="card-icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/vaultwarden.svg" alt="Vaultwarden" loading="lazy">
+          <div class="card-body">
+            <div class="card-name">Vaultwarden</div>
+            <div class="card-desc">Credential management</div>
+          </div>
+        </a>
+
+        <a class="card" href="http://auth.firm.local" aria-label="Authelia — Single sign-on portal">
+          <img class="card-icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/authelia.svg" alt="Authelia" loading="lazy">
+          <div class="card-body">
+            <div class="card-name">Authelia</div>
+            <div class="card-desc">Single sign-on portal</div>
+          </div>
+        </a>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer" role="contentinfo">
+    <p class="footer-text">Whitmore &amp; Associates — Internal use only</p>
+  </footer>
+
+</body>
+</html>

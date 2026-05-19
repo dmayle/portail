@@ -1,0 +1,19 @@
+title: "Klangstuhl"
+
+services:
+  - name: Jellyfin
+    url: http://media.home.local:8096
+    description: Music and film library
+    icon: jellyfin
+  - name: Immich
+    url: http://photos.home.local:2283
+    description: Photo archive
+    icon: immich
+  - name: Syncthing
+    url: http://sync.home.local:8384
+    description: File synchronization
+    icon: syncthing
+  - name: Tandoor
+    url: http://recipes.home.local
+    description: Recipes
+    icon: tandoor

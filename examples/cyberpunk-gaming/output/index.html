@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="NEON_FRAME homelab dashboard">
+<meta name="theme-color" content="#22f0ff">
+<title>NEON_FRAME</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='2' fill='%230a0c11'/><rect x='4' y='4' width='24' height='24' rx='1' fill='none' stroke='%2322f0ff' stroke-width='2'/></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* =========================================================================
+   NEON_FRAME DESIGN TOKENS
+   ========================================================================= */
+:root {
+  --c-void:           #050608;
+  --c-ink:            #0a0c11;
+  --c-ink-1:          #11141c;
+  --c-ink-2:          #1a1f2b;
+  --c-ink-3:          #242a39;
+
+  --c-bone:           #e6ebf2;
+  --c-bone-dim:       #b3bbcc;
+  --c-mute:           #8a92a8;
+  --c-mute-deep:      #4a5063;
+
+  --c-line:           #1f2533;
+  --c-line-strong:    #2a3142;
+  --c-line-bright:    #3a455e;
+
+  --c-cyan:           #22f0ff;
+  --c-cyan-deep:      #0bc3d4;
+  --c-cyan-glow:      rgba(34, 240, 255, 0.35);
+  --c-cyan-glow-soft: rgba(34, 240, 255, 0.12);
+
+  --c-magenta:        #ff2bd6;
+  --c-magenta-glow-soft: rgba(255, 43, 214, 0.12);
+
+  --c-violet:         #7c3aff;
+
+  --bg:               var(--c-ink);
+  --bg-elevated:      var(--c-ink-1);
+  --bg-elevated-2:    var(--c-ink-2);
+  --fg:               var(--c-bone);
+  --fg-dim:           var(--c-bone-dim);
+  --fg-mute:          var(--c-mute);
+  --border:           var(--c-line);
+  --border-strong:    var(--c-line-strong);
+
+  --font-display: "Chakra Petch", "Space Grotesk", system-ui, sans-serif;
+  --font-body:    "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono:    "JetBrains Mono", ui-monospace, "SF Mono", monospace;
+
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-micro: 120ms;
+  --dur-ui: 200ms;
+
+  --grad-neon: linear-gradient(90deg, #22f0ff 0%, #7c3aff 50%, #ff2bd6 100%);
+
+  --tex-noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.06 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+
+  --tex-scanlines: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.025) 0px,
+    rgba(255, 255, 255, 0.025) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+/* =========================================================================
+   RESET + BASE
+   ========================================================================= */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  background-image: var(--tex-noise);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+}
+
+::selection { background: var(--c-magenta); color: var(--c-void); }
+
+/* =========================================================================
+   TOP NAV — 60px fixed, translucent, blurred
+   ========================================================================= */
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 200;
+  height: 60px;
+  background: rgba(10, 12, 17, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  gap: 20px;
+}
+
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  border: none;
+  flex-shrink: 0;
+}
+
+.nav-brand svg { height: 28px; width: auto; }
+
+.nav-meta {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--c-mute-deep);
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.nav-meta .status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nav-meta .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--c-cyan);
+  box-shadow: 0 0 8px var(--c-cyan-glow);
+}
+
+/* =========================================================================
+   MAIN CONTENT
+   ========================================================================= */
+.main {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 92px 24px 64px;
+}
+
+@media (max-width: 640px) {
+  .main { padding: 84px 16px 48px; }
+}
+
+/* =========================================================================
+   HEADER — scan-line hero zone
+   ========================================================================= */
+.header {
+  position: relative;
+  padding: 32px 0 40px;
+  margin-bottom: 8px;
+}
+
+.header::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--tex-scanlines);
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+.header-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--fg-mute);
+  margin-bottom: 12px;
+}
+
+.header-eyebrow::before {
+  content: "// ";
+  color: var(--c-cyan);
+}
+
+.header-title {
+  font-family: var(--font-display);
+  font-size: 44px;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--fg);
+  margin: 0;
+}
+
+.header-sub {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c-mute-deep);
+  margin-top: 12px;
+}
+
+.header-sub span { color: var(--c-cyan); }
+
+/* Gradient rule under header */
+.header-rule {
+  height: 1px;
+  background: var(--grad-neon);
+  opacity: 0.4;
+  margin-bottom: 40px;
+}
+
+/* =========================================================================
+   GROUP SECTIONS
+   ========================================================================= */
+.group {
+  margin-bottom: 48px;
+}
+
+.group:last-child { margin-bottom: 0; }
+
+.group-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--fg-mute);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.group-eyebrow .idx {
+  color: var(--c-cyan);
+}
+
+.group-eyebrow .sep {
+  color: var(--c-mute-deep);
+}
+
+.group-eyebrow .name {
+  color: var(--fg-mute);
+}
+
+.group-count {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--c-mute-deep);
+  margin-left: auto;
+}
+
+/* =========================================================================
+   SERVICE CARD GRID
+   ========================================================================= */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+@media (max-width: 1024px) {
+  .grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 640px) {
+  .grid { grid-template-columns: 1fr; }
+}
+
+/* =========================================================================
+   SERVICE CARD
+   ========================================================================= */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  text-decoration: none;
+  color: inherit;
+  position: relative;
+  transition:
+    border-color var(--dur-micro) var(--ease),
+    box-shadow var(--dur-ui) var(--ease),
+    background var(--dur-micro) var(--ease);
+  overflow: hidden;
+}
+
+.card:hover {
+  border-color: var(--border-strong);
+  border-top-color: var(--c-cyan);
+  box-shadow: 0 0 24px var(--c-cyan-glow-soft);
+  background: var(--bg-elevated-2);
+}
+
+.card:active {
+  transform: scale(0.98);
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--c-cyan);
+  outline-offset: 2px;
+  box-shadow: 0 0 12px var(--c-cyan-glow-soft);
+}
+
+/* Card top accent line (dormant, activates on hover) */
+.card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--grad-neon);
+  opacity: 0;
+  transition: opacity var(--dur-ui) var(--ease);
+}
+
+.card:hover::before {
+  opacity: 1;
+}
+
+.card-inner {
+  padding: 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.card-icon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: var(--bg);
+  padding: 6px;
+}
+
+.card-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.card-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.card-name {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--fg);
+  margin-bottom: 4px;
+}
+
+.card-desc {
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--fg-dim);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 16px;
+  border-top: 1px solid var(--border);
+}
+
+.card-url {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--c-mute-deep);
+  text-transform: uppercase;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 80%;
+}
+
+.card-arrow {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--c-mute-deep);
+  transition: color var(--dur-micro) var(--ease);
+}
+
+.card:hover .card-arrow {
+  color: var(--c-cyan);
+}
+
+/* =========================================================================
+   FOOTER
+   ========================================================================= */
+.footer {
+  margin-top: 64px;
+  padding: 24px 0;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.footer-left {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--c-mute-deep);
+}
+
+.footer-right {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--c-mute-deep);
+}
+
+.footer-right span { color: var(--c-cyan); }
+
+/* =========================================================================
+   RESPONSIVE — wide screens
+   ========================================================================= */
+@media (min-width: 1440px) {
+  .grid { grid-template-columns: repeat(4, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== TOP NAV ===== -->
+<nav class="nav" role="navigation" aria-label="Main navigation">
+  <a class="nav-brand" href="#" aria-label="NEON_FRAME home">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 72" width="360" height="72" aria-label="NEON_FRAME">
+      <defs>
+        <linearGradient id="nf-grad" x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0%" stop-color="#22f0ff"/>
+          <stop offset="50%" stop-color="#7c3aff"/>
+          <stop offset="100%" stop-color="#ff2bd6"/>
+        </linearGradient>
+        <filter id="nf-glow" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="1.2" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <g stroke="url(#nf-grad)" stroke-width="2" fill="none" filter="url(#nf-glow)">
+        <polyline points="8,12 4,12 4,60 8,60"/>
+        <polyline points="352,12 356,12 356,60 352,60"/>
+      </g>
+      <g font-family="Chakra Petch, Space Grotesk, sans-serif" font-weight="700" font-size="34" letter-spacing="3" fill="#e6ebf2" filter="url(#nf-glow)">
+        <text x="22" y="48">NEON</text>
+        <rect x="120" y="46" width="22" height="4" fill="url(#nf-grad)"/>
+        <text x="148" y="48">FRAME</text>
+      </g>
+      <text x="356" y="68" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="8" letter-spacing="2" fill="#4a5063">v.04 // MOD_STUDIO</text>
+    </svg>
+  </a>
+  <div class="nav-meta">
+    <div class="status">
+      <span class="dot"></span>
+      <span>7 SERVICES</span>
+    </div>
+  </div>
+</nav>
+
+<main class="main" role="main">
+
+  <!-- ===== HEADER ===== -->
+  <header class="header">
+    <div class="header-eyebrow">00 / DASHBOARD</div>
+    <h1 class="header-title">NEON_FRAME</h1>
+    <div class="header-sub"><span>7</span> services / <span>3</span> groups / homelab control</div>
+  </header>
+  <div class="header-rule"></div>
+
+  <!-- ===== 01 / MEDIA_DECK ===== -->
+  <section class="group" aria-label="Media Deck">
+    <div class="group-eyebrow">
+      <span class="idx">// 01</span>
+      <span class="sep">/</span>
+      <span class="name">MEDIA_DECK</span>
+      <span class="group-count">[3]</span>
+    </div>
+    <div class="grid">
+
+      <a class="card" href="http://media.lan:32400" target="_blank" rel="noopener" aria-label="Plex - Movie and TV streaming">
+        <div class="card-inner">
+          <div class="card-icon">
+            <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/plex.svg" alt="Plex icon" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="card-name">Plex</div>
+            <div class="card-desc">Movie and TV streaming</div>
+          </div>
+        </div>
+        <div class="card-footer">
+          <span class="card-url">media.lan:32400</span>
+          <span class="card-arrow">&rarr;</span>
+        </div>
+      </a>
+
+      <a class="card" href="http://media.lan:8181" target="_blank" rel="noopener" aria-label="Tautulli - Plex monitoring and stats">
+        <div class="card-inner">
+          <div class="card-icon">
+            <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/tautulli.svg" alt="Tautulli icon" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="card-name">Tautulli</div>
+            <div class="card-desc">Plex monitoring and stats</div>
+          </div>
+        </div>
+        <div class="card-footer">
+          <span class="card-url">media.lan:8181</span>
+          <span class="card-arrow">&rarr;</span>
+        </div>
+      </a>
+
+      <a class="card" href="http://request.lan:5055" target="_blank" rel="noopener" aria-label="Overseerr - Media request management">
+        <div class="card-inner">
+          <div class="card-icon">
+            <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/overseerr.svg" alt="Overseerr icon" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="card-name">Overseerr</div>
+            <div class="card-desc">Media request management</div>
+          </div>
+        </div>
+        <div class="card-footer">
+          <span class="card-url">request.lan:5055</span>
+          <span class="card-arrow">&rarr;</span>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- ===== 02 / ACQUISITION ===== -->
+  <section class="group" aria-label="Acquisition">
+    <div class="group-eyebrow">
+      <span class="idx">// 02</span>
+      <span class="sep">/</span>
+      <span class="name">ACQUISITION</span>
+      <span class="group-count">[3]</span>
+    </div>
+    <div class="grid">
+
+      <a class="card" href="http://arr.lan:8989" target="_blank" rel="noopener" aria-label="Sonarr - TV series automation">
+        <div class="card-inner">
+          <div class="card-icon">
+            <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/sonarr.svg" alt="Sonarr icon" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="card-name">Sonarr</div>
+            <div class="card-desc">TV series automation</div>
+          </div>
+        </div>
+        <div class="card-footer">
+          <span class="card-url">arr.lan:8989</span>
+          <span class="card-arrow">&rarr;</span>
+        </div>
+      </a>
+
+      <a class="card" href="http://arr.lan:7878" target="_blank" rel="noopener" aria-label="Radarr - Movie automation">
+        <div class="card-inner">
+          <div class="card-icon">
+            <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/radarr.svg" alt="Radarr icon" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="card-name">Radarr</div>
+            <div class="card-desc">Movie automation</div>
+          </div>
+        </div>
+        <div class="card-footer">
+          <span class="card-url">arr.lan:7878</span>
+          <span class="card-arrow">&rarr;</span>
+        </div>
+      </a>
+
+      <a class="card" href="http://dl.lan:8080" target="_blank" rel="noopener" aria-label="qBittorrent - Torrent client">
+        <div class="card-inner">
+          <div class="card-icon">
+            <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/qbittorrent.svg" alt="qBittorrent icon" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="card-name">qBittorrent</div>
+            <div class="card-desc">Torrent client</div>
+          </div>
+        </div>
+        <div class="card-footer">
+          <span class="card-url">dl.lan:8080</span>
+          <span class="card-arrow">&rarr;</span>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- ===== 03 / GAME_SERVERS ===== -->
+  <section class="group" aria-label="Game Servers">
+    <div class="group-eyebrow">
+      <span class="idx">// 03</span>
+      <span class="sep">/</span>
+      <span class="name">GAME_SERVERS</span>
+      <span class="group-count">[1]</span>
+    </div>
+    <div class="grid">
+
+      <a class="card" href="http://games.lan:8443" target="_blank" rel="noopener" aria-label="Crafty Controller - Minecraft server manager">
+        <div class="card-inner">
+          <div class="card-icon">
+            <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/crafty-controller.svg" alt="Crafty Controller icon" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div class="card-name">Crafty Controller</div>
+            <div class="card-desc">Minecraft server manager</div>
+          </div>
+        </div>
+        <div class="card-footer">
+          <span class="card-url">games.lan:8443</span>
+          <span class="card-arrow">&rarr;</span>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <div class="footer-left">NEON_FRAME // HOMELAB DASHBOARD</div>
+    <div class="footer-right"><span>7</span> active services</div>
+  </footer>
+
+</main>
+
+</body>
+</html>

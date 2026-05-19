@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Klangstuhl — home services.">
+  <meta name="theme-color" content="#F4F1EA">
+  <title>Klangstuhl</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23171513'/%3E%3Ctext x='8' y='12' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='500' font-size='11' fill='%23F4F1EA'%3EK%3C/text%3E%3Ccircle cx='12' cy='13.5' r='0.9' fill='%23B5683D'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ── Tokens ──────────────────────────────────────────────────── */
+    :root {
+      --paper:    #F4F1EA;
+      --ivory:    #FBF8F2;
+      --ink:      #171513;
+      --graphite: #5B5751;
+      --quiet:    #8B867E;
+      --hairline: #D9D3C7;
+      --copper:   #B5683D;
+
+      --font-sans:  'Geist', system-ui, -apple-system, sans-serif;
+      --font-mono:  'Geist Mono', ui-monospace, 'SF Mono', monospace;
+
+      --ease: cubic-bezier(0.2, 0, 0, 1);
+      --dur:  300ms;
+    }
+
+    /* ── Reset ───────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      font-weight: 400;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    ::selection { background: var(--ink); color: var(--paper); }
+
+    /* ── Page shell ──────────────────────────────────────────────── */
+    .page {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 96px;
+    }
+    @media (max-width: 900px) { .container { padding: 0 32px; } }
+    @media (max-width: 640px) { .container { padding: 0 16px; } }
+
+    /* ── Nav ─────────────────────────────────────────────────────── */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--paper);
+      border-bottom: 1px solid transparent;
+      transition: border-color var(--dur) var(--ease);
+    }
+    .nav.scrolled { border-bottom-color: var(--hairline); }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 72px;
+      transition: height var(--dur) var(--ease);
+    }
+    .nav.scrolled .nav-inner { height: 56px; }
+
+    .nav-mark {
+      width: 36px; height: 36px;
+      border: 1px solid var(--ink);
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .nav-mark-k {
+      font-weight: 500; font-size: 20px;
+      letter-spacing: -0.02em;
+      color: var(--ink); line-height: 1;
+      padding-bottom: 1px;
+    }
+    .nav-mark-dot {
+      position: absolute;
+      right: 6px; bottom: 6px;
+      width: 3px; height: 3px;
+      background: var(--copper);
+    }
+
+    .nav-wordmark {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink);
+      margin-left: 16px;
+    }
+
+    .nav-time {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--graphite);
+      letter-spacing: 0.05em;
+    }
+
+    /* ── Header ──────────────────────────────────────────────────── */
+    .header {
+      padding: 96px 0 64px;
+    }
+    .header-eyebrow {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--graphite);
+      margin-bottom: 24px;
+    }
+    .header h1 {
+      font-family: var(--font-sans);
+      font-weight: 300;
+      font-size: 72px;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      margin: 0;
+      color: var(--ink);
+    }
+    @media (max-width: 900px) {
+      .header { padding: 64px 0 48px; }
+      .header h1 { font-size: 48px; }
+    }
+    @media (max-width: 640px) {
+      .header h1 { font-size: 36px; }
+    }
+
+    /* ── Service grid ────────────────────────────────────────────── */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+      padding-bottom: 128px;
+    }
+    @media (max-width: 1024px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 640px)  { .grid { grid-template-columns: 1fr; gap: 0; } }
+
+    /* ── Card ────────────────────────────────────────────────────── */
+    .card {
+      display: flex;
+      align-items: flex-start;
+      gap: 24px;
+      padding: 32px;
+      background: var(--ivory);
+      border: 1px solid var(--hairline);
+      text-decoration: none;
+      color: inherit;
+      transition: border-color var(--dur) var(--ease);
+    }
+    .card:hover { border-color: var(--ink); }
+    .card:focus-visible {
+      outline: 1px solid var(--copper);
+      outline-offset: 2px;
+      border-color: transparent;
+    }
+    @media (max-width: 640px) {
+      .card {
+        padding: 24px;
+        border-left: none;
+        border-right: none;
+        border-bottom: none;
+      }
+      .card:last-child {
+        border-bottom: 1px solid var(--hairline);
+      }
+    }
+
+    .card-icon {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card-icon img {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+    }
+
+    .card-body {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+    .card-name {
+      font-family: var(--font-sans);
+      font-size: 17px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+    .card-desc {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--graphite);
+      line-height: 1.5;
+    }
+    .card-url {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--quiet);
+      letter-spacing: 0.02em;
+      margin-top: 2px;
+    }
+
+    /* ── Footer ──────────────────────────────────────────────────── */
+    .footer {
+      margin-top: auto;
+      border-top: 1px solid var(--hairline);
+      padding: 32px 0;
+    }
+    .footer-inner {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+    .footer-mark {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+    .footer-mark-text {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--graphite);
+    }
+    .footer-mark-dot {
+      width: 3px; height: 3px;
+      background: var(--copper);
+      display: inline-block;
+      margin-left: 1px;
+      margin-bottom: -1px;
+      vertical-align: baseline;
+    }
+    .footer-count {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--quiet);
+      letter-spacing: 0.05em;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+
+    <!-- Nav -->
+    <nav class="nav" id="nav">
+      <div class="container nav-inner">
+        <div style="display:flex;align-items:center;">
+          <div class="nav-mark" aria-hidden="true">
+            <span class="nav-mark-k">K</span>
+            <span class="nav-mark-dot"></span>
+          </div>
+          <span class="nav-wordmark">Klangstuhl</span>
+        </div>
+        <span class="nav-time" id="clock"></span>
+      </div>
+    </nav>
+
+    <main class="container">
+
+      <!-- Header -->
+      <header class="header">
+        <p class="header-eyebrow">Services</p>
+        <h1>Klangstuhl</h1>
+      </header>
+
+      <!-- Grid -->
+      <div class="grid">
+
+        <a href="http://media.home.local:8096" target="_blank" rel="noopener" class="card">
+          <div class="card-icon">
+            <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/jellyfin.svg" alt="Jellyfin" width="48" height="48">
+          </div>
+          <div class="card-body">
+            <span class="card-name">Jellyfin</span>
+            <span class="card-desc">Music and film library.</span>
+            <span class="card-url">media.home.local:8096</span>
+          </div>
+        </a>
+
+        <a href="http://photos.home.local:2283" target="_blank" rel="noopener" class="card">
+          <div class="card-icon">
+            <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/immich.svg" alt="Immich" width="48" height="48">
+          </div>
+          <div class="card-body">
+            <span class="card-name">Immich</span>
+            <span class="card-desc">Photo archive.</span>
+            <span class="card-url">photos.home.local:2283</span>
+          </div>
+        </a>
+
+        <a href="http://sync.home.local:8384" target="_blank" rel="noopener" class="card">
+          <div class="card-icon">
+            <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/syncthing.svg" alt="Syncthing" width="48" height="48">
+          </div>
+          <div class="card-body">
+            <span class="card-name">Syncthing</span>
+            <span class="card-desc">File synchronization.</span>
+            <span class="card-url">sync.home.local:8384</span>
+          </div>
+        </a>
+
+        <a href="http://design.home.local:9001" target="_blank" rel="noopener" class="card">
+          <div class="card-icon">
+            <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/penpot.svg" alt="Penpot" width="48" height="48">
+          </div>
+          <div class="card-body">
+            <span class="card-name">Penpot</span>
+            <span class="card-desc">Design and prototyping.</span>
+            <span class="card-url">design.home.local:9001</span>
+          </div>
+        </a>
+
+        <a href="http://sketch.home.local:5000" target="_blank" rel="noopener" class="card">
+          <div class="card-icon">
+            <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/excalidraw.svg" alt="Excalidraw" width="48" height="48">
+          </div>
+          <div class="card-body">
+            <span class="card-name">Excalidraw</span>
+            <span class="card-desc">Whiteboard and diagrams.</span>
+            <span class="card-url">sketch.home.local:5000</span>
+          </div>
+        </a>
+
+        <a href="http://cad.home.local:3000" target="_blank" rel="noopener" class="card">
+          <div class="card-icon">
+            <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/freecad.svg" alt="FreeCAD" width="48" height="48">
+          </div>
+          <div class="card-body">
+            <span class="card-name">FreeCAD</span>
+            <span class="card-desc">Parametric 3D modeling.</span>
+            <span class="card-url">cad.home.local:3000</span>
+          </div>
+        </a>
+
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container footer-inner">
+        <div class="footer-mark">
+          <span class="footer-mark-text">Klangstuhl</span>
+          <span class="footer-mark-dot"></span>
+        </div>
+        <span class="footer-count">6 services</span>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    /* Sticky nav hairline on scroll */
+    const nav = document.getElementById('nav');
+    const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 8);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    /* Clock (mono, quiet) */
+    const clock = document.getElementById('clock');
+    const tick = () => {
+      const now = new Date();
+      const h = String(now.getHours()).padStart(2, '0');
+      const m = String(now.getMinutes()).padStart(2, '0');
+      clock.textContent = h + ':' + m;
+    };
+    tick();
+    setInterval(tick, 30000);
+  </script>
+</body>
+</html>

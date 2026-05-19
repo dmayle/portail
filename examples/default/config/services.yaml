@@ -1,0 +1,27 @@
+title: "My Homelab"
+
+services:
+  - name: Plex
+    url: http://media.home.local:32400
+    description: Media streaming server
+    icon: plex
+  - name: Pi-hole
+    url: http://dns.home.local
+    description: Network-wide ad blocking
+    icon: pi-hole
+  - name: Portainer
+    url: http://docker.home.local:9000
+    description: Container management
+    icon: portainer
+  - name: Grafana
+    url: http://monitor.home.local:3000
+    description: Metrics and dashboards
+    icon: grafana
+  - name: Nextcloud
+    url: http://cloud.home.local
+    description: File sync and sharing
+    icon: nextcloud
+  - name: Home Assistant
+    url: http://hass.home.local:8123
+    description: Home automation
+    icon: home-assistant

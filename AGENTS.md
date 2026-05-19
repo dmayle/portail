@@ -34,7 +34,7 @@ For each host provided, run `tools/discover.sh <host>` to verify reachability an
 ### Step 3: Gather preferences
 Ask these questions (and only these -- keep it brief):
 1. **Theme**: Dark or light? (default: dark)
-2. **Accent color**: Any preferred color? (default: purple, #7c3aed)
+2. **Accent color**: Any preferred color? (default: acid chartreuse, #C8FF3E)
 3. **Title**: What should the page title be? (default: "My Homelab")
 4. **Grouping**: Should services be grouped by category, or a flat grid? (default: grouped if >8 services, flat otherwise)
 
@@ -80,9 +80,9 @@ Write the extracted data to `config/services.yaml` in portail's format. Run `too
 You generate unique designs -- there are no templates. Follow these principles to produce clean, functional dashboards.
 
 ### Color System
-- Start with the user's accent color (or default #7c3aed)
+- Start with the user's accent color (or default #C8FF3E)
 - Generate a palette:
-  - **Background**: very dark shade for dark theme (e.g., hsl with L=8-12%), very light for light theme (L=96-98%)
+  - **Background**: warm charcoal for dark theme (never pure black -- lean slightly warm/blue-gray, e.g., hsl with L=8-12% and slight saturation), warm off-white for light theme (L=96-98%, slight warm tint)
   - **Surface**: slightly lighter/darker than background for cards (dark: L=12-16%, light: L=100%)
   - **Border**: subtle, low-contrast (dark: L=20-25%, light: L=88-92%)
   - **Text primary**: high contrast against background (dark: L=90-95%, light: L=10-15%)
@@ -422,7 +422,7 @@ groups:
 ### config/preferences.yaml
 ```yaml
 theme: dark
-accent: "#7c3aed"
+accent: "#C8FF3E"
 density: comfortable
 columns: auto
 link_target: new_tab       # new_tab | same_tab
