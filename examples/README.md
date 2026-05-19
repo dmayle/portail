@@ -2,68 +2,98 @@
 
 Each example demonstrates a different design aesthetic achievable with portail. They use fictional service lists to showcase the visual range without exposing real network details.
 
-## Examples
+---
 
-### default/
-**No design system, just the built-in styling rules.**
+## default/
 
-Uses the project's default dark theme with acid chartreuse accent. Shows what you get out of the box -- no imported design system, no special prompting. Flat grid, ~6 services.
+> **No design system, just the built-in styling rules.**
 
-- Theme: dark
-- Accent: #C8FF3E (default)
-- Design system: none
+What you get out of the box -- no imported design system, no special prompting. Dark theme, acid chartreuse accent, flat grid, 6 services.
+
+![Default -- no design system](default/output/screenshot.png)
+
+This example also includes a second variant generated with the project's own design system applied to the same service list. Same services, same config -- just with the design system layered on top. The result adds a sidebar, summary stats, search bar, and richer card layout.
+
+![Default -- with design system](default/output/screenshot-design-system.png)
+
+| | Without design system | With design system |
+|---|---|---|
+| Theme | dark | dark |
+| Accent | #C8FF3E (default) | #C8FF3E (default) |
+| Design system | none | portail built-in |
+| Layout | flat grid | sidebar + content area |
 
 ---
 
-### organic-coop/
-**Earthy, warm, and inviting.**
+## organic-coop/
 
-Design system prompt: *"Verdant Table -- a community-supported organic grocery delivery service. The brand is warm, grounded, and inviting. Think terracotta, sage green, cream, sun-bleached wood textures. It should feel like a farmer's market website, not a tech company."*
+> **Earthy, warm, and inviting.**
 
-Light theme with earthy palette, generous spacing. Services are named with nature-adjacent groupings to match the aesthetic.
+*"Verdant Table -- a community-supported organic grocery delivery service. The brand is warm, grounded, and inviting. Think terracotta, sage green, cream, sun-bleached wood textures. It should feel like a farmer's market website, not a tech company."*
 
-- Theme: light
-- Density: spacious
-- Design system: imported (zip included)
+Light theme with earthy palette, generous spacing. Services are named with nature-adjacent groupings (Garden, Greenhouse, Root Cellar) to match the aesthetic.
+
+![Organic Coop -- Verdant Table](organic-coop/output/screenshot.png)
+
+| | |
+|---|---|
+| Theme | light |
+| Density | spacious |
+| Design system | imported (`verdant_table_design_system.zip`) |
 
 ---
 
-### law-firm/
-**Restrained, authoritative, and timeless.**
+## law-firm/
 
-Design system prompt: *"Whitmore & Associates -- a 60-year-old corporate law firm. The aesthetic is restrained, authoritative, and timeless. Navy, charcoal, ivory, subtle gold accents. Serif-influenced headings. Nothing playful. Think wood-paneled library, not WeWork."*
+> **Restrained, authoritative, and timeless.**
+
+*"Whitmore & Associates -- a 60-year-old corporate law firm. The aesthetic is restrained, authoritative, and timeless. Navy, charcoal, ivory, subtle gold accents. Serif-influenced headings. Nothing playful. Think wood-paneled library, not WeWork."*
 
 Classical palette, compact density. Formal group names ("Document Management", "Internal Systems"). Shows the conservative end of the spectrum.
 
-- Theme: dark
-- Density: compact
-- Design system: imported (zip included)
+![Law Firm -- Whitmore & Associates](law-firm/output/screenshot.png)
+
+| | |
+|---|---|
+| Theme | dark |
+| Density | compact |
+| Design system | imported (`whitmore_and_associates_design_system.zip`) |
 
 ---
 
-### minimalist-hifi/
-**Brutally minimal, typography-driven.**
+## minimalist-hifi/
 
-Design system prompt: *"Klangstuhl -- a Scandinavian audio furniture brand. Every product is a single piece of walnut holding a single driver. The design should be brutally minimal -- lots of whitespace, hairline borders, one accent color (maybe a warm amber or matte copper). Typography does most of the work. If Dieter Rams made a dashboard."*
+> **Brutally minimal, typography-driven.**
 
-Light theme, near-monochrome, spacious. Very few services (~4-5), ungrouped, large cards. Demonstrates that less is more.
+*"Klangstuhl -- a Scandinavian audio furniture brand. Every product is a single piece of walnut holding a single driver. The design should be brutally minimal -- lots of whitespace, hairline borders, one accent color (maybe a warm amber or matte copper). Typography does most of the work. If Dieter Rams made a dashboard."*
 
-- Theme: light
-- Density: spacious
-- Design system: imported (zip included)
+Light theme, near-monochrome, spacious. Six services, ungrouped, large cards. Demonstrates that less is more.
+
+![Minimalist Hi-Fi -- Klangstuhl](minimalist-hifi/output/screenshot.png)
+
+| | |
+|---|---|
+| Theme | light |
+| Density | spacious |
+| Design system | imported (`klangstuhl_design_system.zip`) |
 
 ---
 
-### cyberpunk-gaming/
-**Neon-on-black, expressive but tasteful.**
+## cyberpunk-gaming/
 
-Design system prompt: *"NEON_FRAME -- a custom PC modding shop where every case has RGB addressable everything. The vibe is neon-on-black, glitch art, CRT scan lines, but tasteful -- more Blade Runner than Hot Topic. Electric cyan, magenta, dark backgrounds with subtle noise texture."*
+> **Neon-on-black, expressive but tasteful.**
 
-Dark theme, high contrast, saturated accents. Gaming/media focused services. Shows the tool can do loud and expressive without being garish.
+*"NEON\_FRAME -- a custom PC modding shop where every case has RGB addressable everything. The vibe is neon-on-black, glitch art, CRT scan lines, but tasteful -- more Blade Runner than Hot Topic. Electric cyan, magenta, dark backgrounds with subtle noise texture."*
 
-- Theme: dark
-- Density: comfortable
-- Design system: imported (zip included)
+Dark theme, high contrast, saturated accents. Gaming and media focused services grouped into numbered sections (MEDIA\_DECK, ACQUISITION, GAME\_SERVERS). Shows the tool can do loud and expressive without being garish.
+
+![Cyberpunk Gaming -- NEON_FRAME](cyberpunk-gaming/output/screenshot.png)
+
+| | |
+|---|---|
+| Theme | dark |
+| Density | comfortable |
+| Design system | imported (`neon_frame_design_system.zip`) |
 
 ---
 
@@ -73,7 +103,7 @@ Dark theme, high contrast, saturated accents. Gaming/media focused services. Sho
 |------|-------------|
 | `config/services.yaml` | Service list used for generation |
 | `config/preferences.yaml` | Theme and layout preferences |
-| `design-system.zip` | Imported design system (if used) |
+| `*.zip` | Imported design system (if used) |
 | `output/index.html` | Generated dashboard |
 | `output/screenshot.png` | Screenshot of the rendered result |
 | `transcript.txt` | Edited chat transcript showing the generation process |
