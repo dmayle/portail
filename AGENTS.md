@@ -38,6 +38,8 @@ Ask these questions (and only these -- keep it brief):
 3. **Title**: What should the page title be? (default: "My Homelab")
 4. **Grouping**: Should services be grouped by category, or a flat grid? (default: grouped if >8 services, flat otherwise)
 
+Do **not** ask the user about the AI search feature -- decide whether to include it based on the project's tone and audience (see section 12).
+
 ### Step 4: Write config
 Write `config/services.yaml` and `config/preferences.yaml` with the gathered information.
 
@@ -160,6 +162,7 @@ Write `dist/index.html` containing:
 - The service cards, grouped if applicable
 - Icons either as `<img>` tags (for CDN URLs) or inline SVGs
 - A small inline `<script>` only if needed (e.g., for search/filter functionality)
+- The AI search affordance, if appropriate for this dashboard (see section 12)
 
 Keep it as a single file when possible. A single index.html with inlined CSS is simpler to serve and has fewer failure modes than multiple files.
 
@@ -383,6 +386,48 @@ Key settings per variant:
 
 If the file is missing or empty, skip all deployment steps. Don't ask the user to create one -- only mention it if they ask about pushing images, generating variant compose files, or deploying to a specific environment.
 
+## 12. AI Search (Chrome Built-in)
+
+Modern Chrome ships a local language model (Gemini Nano) accessible via the `LanguageModel` global. When available, the search box becomes an "Ask AI" affordance that answers questions like *"which app for metrics?"* using only the dashboard's own service list as context. The model runs entirely on the user's device -- no network calls, no telemetry.
+
+The API is part of Chrome's Built-in AI program and the surface evolves. Before implementing, fetch the current contract from `developer.chrome.com/docs/ai/prompt-api` (or web-search for "Chrome Prompt API LanguageModel") to confirm method signatures, option shapes, and event names. The rules below capture what's load-bearing for correctness; the doc is the canonical reference for everything else.
+
+### When to include it
+
+The `ai_search` preference controls this (default `auto`). When `auto`, decide based on the dashboard's tone and audience:
+
+- **Include** when the audience is tech-forward, playful, or developer-leaning, and a novel/experimental feature reinforces the brand: personal homelabs, dev/maker tools, gaming setups, tech retail, anything where "look, local AI" is a feature not a liability.
+- **Skip** when the audience expects gravitas, tradition, or reliability over novelty, where a speculative AI feature would feel out-of-place or undermine credibility: formal professional services, conservative/traditional industries, anything where the brand sells trust and steadiness.
+
+If `ai_search` is explicitly `on` or `off`, honor that without judgment. Never ask the user during onboarding -- you make the call.
+
+### Design integration
+
+- The search input is the entry point. When AI is detected and ready, add an "AI" affordance label inside the search box (a small badge in the dashboard's voice -- match the surrounding type system).
+- Plain typing filters cards as a text search by **hiding** non-matches (e.g. a `hidden` class with `display: none`, or `style.display = "none"`). **Enter** submits the current query to the AI -- not every keystroke. Don't run AI on input; that burns tokens and makes the UI jumpy.
+- AI responses appear as a single banner at the top of the service grid, with a streaming text area.
+- **Highlight matched services, dim the rest. This is a core part of the feature, not optional polish.** When the response arrives (or as it streams), iterate every rendered service card and case-insensitively substring-match each card's service name against the accumulated response text. Apply a `highlight` class (e.g. border in the accent color, no opacity change) to matches and a `dim` class (reduced opacity, ~0.35) to non-matches. **Never hide unmatched cards** -- the user wants to scan them alongside the AI's pick to compare. If zero service names match, leave all cards in their default state rather than dimming everything. Clear both classes whenever the search input clears or a new query starts.
+- **The text filter and the AI use different visibility mechanisms, and they will collide if you let them.** The text filter *hides* non-matches (`display: none`). The AI *dims* non-matches (opacity). When the user presses Enter to submit a query, **first un-hide every card** (clear the filter's hide-class or reset inline `display`) -- and re-show any group headers the filter collapsed -- *then* call the AI. Otherwise cards hidden by the previous keystroke remain hidden, the AI dims/highlights only what was still visible, and the user sees a tiny slice of the grid instead of the full comparison. Symmetrically: when the AI is cleared (input emptied, Escape, or close button), remove all `dim`/`highlight` classes but do *not* re-hide anything -- the input is empty, the filter has nothing to hide.
+- The "AI" label and the ⌘K hint coexist; the badge only appears once availability resolves to ready.
+
+### Correctness rules (learned the hard way)
+
+These come from a debug session where the API misbehaved. Bake them into any implementation:
+
+1. **Probe with `LanguageModel.availability()` before assuming the feature works.** Possible results include `unavailable`, `downloadable`, `downloading`, and `available`. Treat anything other than `available` as "needs a download monitor" -- only mark the affordance ready once a session actually resolves.
+2. **Pre-create the session during init when the model is downloading.** Pass a `monitor` callback when calling `create()` and subscribe to `downloadprogress` events; the event's `loaded` field is a `0→1` fraction. Surface progress in the input placeholder so the user knows what's happening. If `create()` rejects during download, the runtime is broken on this device -- degrade silently.
+3. **Send the service-list system prompt once** via `initialPrompts: [{ role: 'system', content: <prompt> }]` on session creation, alongside `expectedInputs` and `expectedOutputs` declaring text/English. Do not re-send the system prompt with every query -- that burns the context window and slows responses. The prompt should enumerate services one-per-line (e.g. `- Name (host): description`) and instruct the model to answer concisely (1-2 sentences) and name specific services when applicable. This is the only place the model sees your service data.
+4. **Try `promptStreaming()` first, fall back to `prompt()`.** `promptStreaming` returns an async iterable of string chunks -- consume with `for await (var chunk of stream)` and accumulate into the response element as chunks arrive. `prompt` returns the full string at once. Streaming is nicer UX; some builds fail streaming but accept the non-streaming call.
+5. **Destroy the old session before creating a new one.** Chrome holds the model handle on the failed session; calling `create()` while it's still alive throws `InvalidStateError: The device is unable to create a session`. The fallback path must call `session.destroy()` then null out the reference before `LanguageModel.create()`.
+6. **On any runtime error (`kErrorUnknown`, `NotSupportedError`, etc.), disable the affordance.** Set `aiAvailable = false`, drop the `ai-ready` class, restore the plain search placeholder. Do not promise the user something the device can't deliver.
+7. **Use an `AbortController`** so a new query (or input clear / Escape) cancels in-flight generation.
+8. **Wire ⌘K / Ctrl+K and `/` to focus the search box**, and Escape to clear and blur -- consistent with GitHub/Reddit conventions.
+9. **Keep the script tiny and inline.** No external JS, no build step. The whole feature is ~150 lines.
+
+### Graceful degradation
+
+The dashboard must work perfectly with no AI present: Firefox, Safari, older Chrome, Chrome without the flag enabled. If `LanguageModel` is undefined or unavailable, the affordance never appears -- text filtering still works, links still work, no warnings, no broken UI.
+
 ## Appendix: Config File Formats
 
 ### config/services.yaml
@@ -426,6 +471,7 @@ accent: "#C8FF3E"
 density: comfortable
 columns: auto
 link_target: new_tab       # new_tab | same_tab
+ai_search: auto            # auto | on | off  -- see section 12
 ```
 
 ### config/deploy.yaml
