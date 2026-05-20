@@ -13,7 +13,15 @@ services:
     url: http://sync.home.local:8384
     description: File synchronization
     icon: syncthing
-  - name: Tandoor
-    url: http://recipes.home.local
-    description: Recipes
-    icon: tandoor
+  - name: Penpot
+    url: http://penpot.home.local
+    description: Design and prototyping
+    icon: penpot
+  - name: Excalidraw
+    url: http://draw.home.local
+    description: Whiteboard sketching
+    icon: excalidraw
+  - name: FreeCAD
+    url: http://freecad.home.local
+    description: Parametric 3D modeling
+    icon: freecad

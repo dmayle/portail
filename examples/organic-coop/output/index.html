@@ -1,436 +1,849 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Verdant Table — homelab dashboard">
-  <meta name="theme-color" content="#C75D3D">
-  <title>Verdant Table</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='none' stroke='%23C75D3D' stroke-width='1.6'/%3E%3Cpath d='M14 36Q32 52 50 36' fill='none' stroke='%23C75D3D' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M32 36V20' fill='none' stroke='%237A8B6F' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M32 24Q25 20 21 24Q25 26 32 26Z' fill='%237A8B6F'/%3E%3Cpath d='M32 20Q39 15 43 20Q39 23 32 22Z' fill='%237A8B6F'/%3E%3C/svg%3E">
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&family=Manrope:wght@400;500;600;700&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
-  <style>
-    /* ── Verdant Table Design Tokens ── */
-    :root {
-      --c-terracotta:   #C75D3D;
-      --c-terracotta-2: #B14F32;
-      --c-terracotta-3: #A8351E;
-      --c-sage:         #7A8B6F;
-      --c-moss:         #4F5E47;
-      --c-honey:        #D4A24C;
-      --c-cream:        #F5EFE4;
-      --c-linen:        #EAE1D0;
-      --c-line:         #D9CFBC;
-      --c-stone:        #8E867A;
-      --c-espresso:     #3D2E22;
-      --c-ink:          #2A2620;
-      --c-paper:        #FBF7EE;
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verdant Table</title>
+<meta name="description" content="A small homelab, kept the way you'd keep a garden.">
+<meta name="theme-color" content="#F5EFE4">
+<link rel="icon" href="assets/logo-mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&family=Manrope:wght@400;500;600;700&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* ---------- Verdant Table tokens (from design system) ---------- */
+:root {
+  --c-terracotta:   #C75D3D;
+  --c-terracotta-2: #B14F32;
+  --c-terracotta-3: #A8351E;
+  --c-sage:         #7A8B6F;
+  --c-moss:         #4F5E47;
+  --c-honey:        #D4A24C;
+  --c-cream:        #F5EFE4;
+  --c-linen:        #EAE1D0;
+  --c-line:         #D9CFBC;
+  --c-stone:        #8E867A;
+  --c-espresso:     #3D2E22;
+  --c-ink:          #2A2620;
+  --c-paper:        #FBF7EE;
 
-      --font-display: 'Newsreader', 'Iowan Old Style', Georgia, serif;
-      --font-body:    'Manrope', -apple-system, 'Segoe UI', sans-serif;
-      --font-hand:    'Caveat', cursive;
+  --c-bg:           var(--c-cream);
+  --c-surface:      var(--c-linen);
+  --c-surface-2:    var(--c-paper);
+  --c-fg:           var(--c-espresso);
+  --c-fg-muted:     var(--c-stone);
+  --c-border:       var(--c-line);
 
-      --r-sm:   6px;
-      --r-md:  10px;
-      --r-lg:  14px;
+  --c-accent:       var(--c-terracotta);
+  --c-accent-soft:  #F4DCD0;
+  --c-success-soft: #DDE3D3;
 
-      --shadow-card: 0 1px 0 #00000008, 0 8px 24px -8px #3D2E2222;
-      --shadow-lift: 0 2px 0 #00000010, 0 14px 32px -10px #3D2E2233;
+  --font-display: 'Newsreader', 'Iowan Old Style', Cambria, Georgia, serif;
+  --font-body:    'Manrope', -apple-system, 'Segoe UI', sans-serif;
+  --font-hand:    'Caveat', 'Bradley Hand', cursive;
 
-      --ease-settle: cubic-bezier(0.2, 0.7, 0.1, 1);
-    }
+  --r-xs:    4px;
+  --r-sm:    6px;
+  --r-md:   10px;
+  --r-lg:   14px;
+  --r-xl:   20px;
+  --r-full: 999px;
 
-    /* ── Reset & Base ── */
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  --shadow-sm:    0 1px 0 #00000008, 0 2px 6px -2px #3D2E221c;
+  --shadow-card:  0 1px 0 #00000008, 0 8px 24px -8px #3D2E2222;
+  --shadow-lift:  0 2px 0 #00000010, 0 14px 32px -10px #3D2E2233;
+  --inset-input:  inset 0 1px 0 #00000008;
 
-    html {
-      scroll-behavior: smooth;
-      -webkit-font-smoothing: antialiased;
-      text-rendering: optimizeLegibility;
-    }
+  --ease-settle: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --dur-fast:    150ms;
+  --dur-base:    240ms;
 
-    body {
-      background: var(--c-cream);
-      color: var(--c-espresso);
-      font-family: var(--font-body);
-      font-size: 16px;
-      line-height: 1.55;
-      min-height: 100vh;
-    }
+  --maxw: 1240px;
+}
 
-    /* ── Paper Texture Overlay ── */
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 100;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' width='200' height='200'%3E%3Cdefs%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 0.24 0 0 0 0 0.18 0 0 0 0 0.13 0 0 0 0.18 0'/%3E%3C/filter%3E%3C/defs%3E%3Crect width='200' height='200' fill='%23F5EFE4'/%3E%3Crect width='200' height='200' filter='url(%23g)' opacity='0.55'/%3E%3C/svg%3E");
-      opacity: 0.25;
-    }
+/* ---------- Reset & base ---------- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--c-bg);
+  color: var(--c-fg);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  min-height: 100vh;
+}
+a { color: inherit; text-decoration: none; }
+::selection { background: var(--c-accent-soft); color: var(--c-ink); }
 
-    /* ── Header ── */
-    header {
-      padding: 48px 28px 40px;
-      text-align: center;
-      position: relative;
-    }
+:focus-visible {
+  outline: 2px solid var(--c-terracotta);
+  outline-offset: 2px;
+  border-radius: var(--r-xs);
+}
 
-    .header-mark {
-      width: 52px;
-      height: 52px;
-      margin: 0 auto 16px;
-    }
+/* ---------- Header (sticky) ---------- */
+.vt-nav {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; gap: 24px;
+  padding: 16px clamp(24px, 4vw, 56px);
+  background: color-mix(in oklab, var(--c-linen) 88%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--c-line);
+}
+.vt-nav__brand {
+  display: flex; align-items: center; gap: 12px;
+  font-family: var(--font-display); font-size: 24px; font-weight: 500;
+  color: var(--c-ink); letter-spacing: -0.01em; white-space: nowrap;
+  flex-shrink: 0;
+}
+.vt-nav__brand img { width: 36px; height: 36px; display: block; }
+.vt-nav__sub {
+  font-family: var(--font-hand); font-size: 19px; color: var(--c-moss);
+  margin-left: 6px; line-height: 1; transform: translateY(2px);
+}
+.vt-nav__spacer { flex: 1; }
 
-    .header-title {
-      font-family: var(--font-display);
-      font-size: 42px;
-      font-weight: 500;
-      color: var(--c-ink);
-      letter-spacing: -0.02em;
-      line-height: 1.05;
-      margin-bottom: 6px;
-    }
+/* Search / Ask AI */
+.search-box {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--c-paper);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-md);
+  padding: 9px 14px;
+  width: clamp(220px, 32vw, 380px);
+  box-shadow: var(--inset-input);
+  transition: border-color var(--dur-fast) var(--ease-settle),
+              box-shadow var(--dur-fast) var(--ease-settle);
+}
+.search-box:focus-within {
+  border-color: var(--c-terracotta);
+  box-shadow: var(--inset-input), 0 0 0 3px color-mix(in oklab, var(--c-terracotta) 22%, transparent);
+}
+.search-box svg { width: 18px; height: 18px; stroke: var(--c-stone); stroke-width: 1.6; fill: none; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+.search-box input {
+  flex: 1; border: 0; background: transparent; outline: none;
+  font-family: var(--font-body); font-size: 14.5px; color: var(--c-fg); min-width: 0;
+}
+.search-box input::placeholder { color: var(--c-stone); }
+.search-box .ai-label {
+  font: italic 500 18px var(--font-display);
+  color: var(--c-terracotta);
+  margin: 0 2px;
+  flex-shrink: 0;
+  display: none;
+  line-height: 1;
+}
+.search-box.ai-ready .ai-label { display: inline; }
+.search-box .kbd {
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--c-stone);
+  padding: 2px 6px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-xs);
+  background: var(--c-linen);
+  letter-spacing: 0.04em;
+}
 
-    .header-tagline {
-      font-family: var(--font-hand);
-      font-size: 22px;
-      font-weight: 500;
-      color: var(--c-moss);
-      line-height: 1;
-    }
+/* ---------- Page shell ---------- */
+.page {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 0 clamp(24px, 4vw, 56px) 96px;
+}
 
-    .header-divider {
-      width: 80px;
-      height: 1.5px;
-      background: var(--c-line);
-      margin: 28px auto 0;
-      border-radius: 1px;
-    }
+/* ---------- Hero / banner ---------- */
+.banner {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 32px;
+  padding: 56px 0 48px;
+  border-bottom: 1px solid var(--c-line);
+  margin-bottom: 48px;
+  position: relative;
+}
+.banner__head .eyebrow {
+  font-family: var(--font-body);
+  font-size: 12px; font-weight: 600;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--c-moss);
+  margin-bottom: 14px;
+}
+.banner__title {
+  font-family: var(--font-display);
+  font-size: clamp(40px, 6vw, 64px);
+  font-weight: 500;
+  color: var(--c-ink);
+  letter-spacing: -0.02em;
+  line-height: 1.02;
+  text-wrap: balance;
+  max-width: 18ch;
+}
+.banner__title em {
+  font-style: italic;
+  color: var(--c-terracotta);
+}
+.banner__sub {
+  font-family: var(--font-body);
+  font-size: 15.5px;
+  color: var(--c-fg-muted);
+  margin-top: 16px;
+  max-width: 52ch;
+  line-height: 1.6;
+}
+.banner__note {
+  font-family: var(--font-hand);
+  color: var(--c-moss);
+  font-size: 28px;
+  line-height: 1.1;
+  max-width: 14ch;
+  text-align: right;
+  flex-shrink: 0;
+  display: none;
+}
+@media (min-width: 900px) { .banner__note { display: block; } }
+.banner__illo {
+  position: absolute;
+  right: -14px;
+  bottom: 18px;
+  width: 96px; height: 96px;
+  opacity: 0.55;
+  display: none;
+}
+@media (min-width: 1100px) { .banner__illo { display: block; } }
 
-    /* ── Main ── */
-    main {
-      max-width: 1240px;
-      margin: 0 auto;
-      padding: 0 28px 64px;
-    }
+/* ---------- AI response ---------- */
+.ai-response {
+  display: none;
+  background: var(--c-paper);
+  border: 1px solid color-mix(in oklab, var(--c-terracotta) 22%, var(--c-line));
+  border-radius: var(--r-lg);
+  padding: 20px 24px;
+  margin-bottom: 32px;
+  color: var(--c-fg);
+  font-size: 15px;
+  line-height: 1.65;
+  box-shadow: var(--shadow-sm);
+}
+.ai-response.visible { display: block; }
+.ai-response .ai-tag {
+  font: italic 500 17px var(--font-display);
+  color: var(--c-terracotta);
+  margin-right: 6px;
+}
+.ai-response .ai-text { white-space: pre-wrap; }
+.ai-thinking { color: var(--c-fg-muted); font-size: 14px; }
+.ai-thinking::after { content: ''; animation: dots 1.2s steps(4, end) infinite; }
+@keyframes dots {
+  0%   { content: ''; }
+  25%  { content: '.'; }
+  50%  { content: '..'; }
+  75%  { content: '...'; }
+}
 
-    /* ── Category Groups ── */
-    .group {
-      margin-bottom: 48px;
-    }
+/* ---------- Group sections ---------- */
+.group {
+  margin-bottom: 56px;
+}
+.group__head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 16px;
+  margin-bottom: 28px;
+  border-bottom: 1px solid var(--c-line);
+}
+.group__head h2 {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 500;
+  color: var(--c-ink);
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+.group__head .meta {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c-moss);
+}
 
-    .group:last-child {
-      margin-bottom: 0;
-    }
+/* ---------- Card grid ---------- */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 28px;
+}
 
-    .group-header {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 24px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--c-line);
-    }
+.svc {
+  display: flex; flex-direction: column;
+  background: var(--c-paper);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-lg);
+  padding: 24px;
+  text-decoration: none; color: inherit;
+  transition: transform var(--dur-base) var(--ease-settle),
+              box-shadow var(--dur-base) var(--ease-settle),
+              border-color var(--dur-base) var(--ease-settle);
+}
+.svc:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lift);
+  border-color: color-mix(in oklab, var(--c-terracotta) 28%, var(--c-line));
+}
+.svc:active { transform: translateY(0); }
 
-    .group-icon {
-      width: 20px;
-      height: 20px;
-      color: var(--c-sage);
-      flex-shrink: 0;
-    }
+.svc__top {
+  display: flex; align-items: center; gap: 16px;
+  margin-bottom: 16px;
+}
+.svc__icon {
+  width: 56px; height: 56px;
+  border-radius: var(--r-sm);
+  background: var(--c-linen);
+  border: 1px solid var(--c-line);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  padding: 10px;
+  overflow: hidden;
+}
+.svc__icon img {
+  width: 100%; height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.svc__title {
+  flex: 1; min-width: 0;
+}
+.svc-name {
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 500;
+  color: var(--c-ink);
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  margin-bottom: 2px;
+  display: block;
+}
+.svc__farm {
+  font-family: var(--font-hand);
+  font-size: 16px;
+  color: var(--c-moss);
+  line-height: 1;
+  display: block;
+}
+.svc-desc {
+  font-family: var(--font-body);
+  font-size: 14.5px;
+  color: var(--c-fg-muted);
+  line-height: 1.55;
+  margin-bottom: 18px;
+  flex: 1;
+}
+.svc__foot {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--c-line);
+}
+.svc-url {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--c-fg-muted);
+  letter-spacing: 0.02em;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  min-width: 0;
+}
+.svc__open {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--c-terracotta);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  display: inline-flex; align-items: center; gap: 4px;
+  flex-shrink: 0;
+}
+.svc__open svg {
+  width: 14px; height: 14px;
+  stroke: currentColor; stroke-width: 1.8; fill: none;
+  stroke-linecap: round; stroke-linejoin: round;
+  transition: transform var(--dur-fast) var(--ease-settle);
+}
+.svc:hover .svc__open svg { transform: translate(2px, -2px); }
 
-    .group-name {
-      font-family: var(--font-body);
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--c-moss);
-    }
+/* AI states */
+.svc.hidden { display: none; }
+.svc.ai-highlight {
+  border-color: var(--c-terracotta);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--c-terracotta) 22%, transparent);
+}
+.svc.ai-dim { opacity: 0.35; }
 
-    /* ── Grid ── */
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 28px;
-    }
+.no-results {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 48px 20px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  color: var(--c-fg-muted);
+}
 
-    @media (max-width: 1024px) {
-      .grid { grid-template-columns: repeat(2, 1fr); }
-    }
+/* ---------- Footer ---------- */
+.foot {
+  margin-top: 80px;
+  padding-top: 32px;
+  border-top: 1px solid var(--c-line);
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 24px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--c-fg-muted);
+  flex-wrap: wrap;
+}
+.foot__note { font-family: var(--font-hand); font-size: 20px; color: var(--c-moss); }
 
-    @media (max-width: 640px) {
-      .grid { grid-template-columns: 1fr; gap: 20px; }
-      main { padding: 0 16px 48px; }
-      header { padding: 36px 16px 32px; }
-      .header-title { font-size: 34px; }
-    }
-
-    @media (min-width: 1440px) {
-      .grid { grid-template-columns: repeat(4, 1fr); }
-    }
-
-    /* ── Cards ── */
-    .card {
-      display: flex;
-      align-items: flex-start;
-      gap: 16px;
-      background: var(--c-linen);
-      border: 1px solid var(--c-line);
-      border-radius: var(--r-lg);
-      padding: 28px;
-      text-decoration: none;
-      color: inherit;
-      transition: transform 240ms var(--ease-settle),
-                  box-shadow 240ms var(--ease-settle),
-                  border-color 150ms var(--ease-settle);
-    }
-
-    .card:hover {
-      transform: translateY(-1px);
-      box-shadow: var(--shadow-lift);
-      border-color: var(--c-terracotta);
-    }
-
-    .card:active {
-      transform: scale(0.98);
-    }
-
-    .card:focus-visible {
-      outline: 2px solid var(--c-terracotta);
-      outline-offset: 2px;
-      border-radius: var(--r-lg);
-    }
-
-    .card-icon {
-      width: 44px;
-      height: 44px;
-      flex-shrink: 0;
-      border-radius: var(--r-sm);
-      object-fit: contain;
-    }
-
-    .card-body {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .card-name {
-      font-family: var(--font-body);
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--c-ink);
-      line-height: 1.3;
-      margin-bottom: 4px;
-    }
-
-    .card-desc {
-      font-size: 14px;
-      font-weight: 400;
-      color: var(--c-stone);
-      line-height: 1.45;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    /* ── Footer ── */
-    footer {
-      text-align: center;
-      padding: 32px 28px 48px;
-    }
-
-    .footer-illo {
-      width: 48px;
-      height: 48px;
-      margin: 0 auto 8px;
-      opacity: 0.4;
-    }
-
-    .footer-text {
-      font-family: var(--font-hand);
-      font-size: 18px;
-      color: var(--c-stone);
-    }
-
-    /* ── Selection ── */
-    ::selection {
-      background: #F4DCD0;
-      color: var(--c-ink);
-    }
-  </style>
+/* ---------- Responsive ---------- */
+@media (max-width: 640px) {
+  .banner { padding: 36px 0 32px; flex-direction: column; align-items: flex-start; }
+  .group__head h2 { font-size: 23px; }
+  .vt-nav { gap: 12px; padding: 14px 20px; }
+  .vt-nav__sub { display: none; }
+  .search-box { width: auto; flex: 1; }
+  .search-box .kbd { display: none; }
+}
+</style>
 </head>
 <body>
 
-  <header>
-    <!-- Logo mark -->
-    <svg class="header-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Verdant Table">
-      <circle cx="32" cy="32" r="30" fill="none" stroke="#C75D3D" stroke-width="1.6"/>
-      <path d="M14 36 Q32 52 50 36" fill="none" stroke="#C75D3D" stroke-width="2.4" stroke-linecap="round"/>
-      <path d="M32 36 V20" fill="none" stroke="#7A8B6F" stroke-width="2.2" stroke-linecap="round"/>
-      <path d="M32 24 Q25 20 21 24 Q25 26 32 26 Z" fill="#7A8B6F"/>
-      <path d="M32 20 Q39 15 43 20 Q39 23 32 22 Z" fill="#7A8B6F"/>
-    </svg>
-    <h1 class="header-title">Verdant Table</h1>
-    <p class="header-tagline">Good food, near you</p>
-    <div class="header-divider"></div>
-  </header>
+<header class="vt-nav">
+  <a href="/" class="vt-nav__brand">
+    <img src="assets/logo-mark.svg" alt="">
+    <span>Verdant Table</span>
+    <span class="vt-nav__sub">— good food, near you</span>
+  </a>
+  <div class="vt-nav__spacer"></div>
+  <div class="search-box" id="search-box">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+    <span class="ai-label">AI</span>
+    <input id="search-input" type="search" placeholder="Search&hellip;" autocomplete="off" spellcheck="false" aria-label="Search services">
+    <span class="kbd">⌘K</span>
+  </div>
+</header>
 
-  <main>
-    <!-- Garden -->
-    <section class="group" aria-label="Garden">
-      <div class="group-header">
-        <svg class="group-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M7 20h10"/>
-          <path d="M10 20c5.5-2.5.8-6.4 3-10"/>
-          <path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/>
-          <path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/>
-        </svg>
-        <h2 class="group-name">Garden</h2>
+<main class="page">
+
+  <section class="banner">
+    <div class="banner__head">
+      <div class="eyebrow">This week, at home</div>
+      <h1 class="banner__title">Tended, <em>not</em> hosted.</h1>
+      <p class="banner__sub">A small homelab, kept the way you'd keep a garden — close enough to taste the difference. Ten services in season today.</p>
+    </div>
+    <div class="banner__note">picked&nbsp;fresh this&nbsp;morning</div>
+  </section>
+
+  <div class="ai-response" id="ai-response">
+    <span class="ai-tag">AI</span><span class="ai-text" id="ai-text"></span>
+  </div>
+
+  <div id="grid-root">
+
+    <section class="group">
+      <div class="group__head">
+        <h2>Garden</h2>
+        <span class="meta">Recipes &amp; pantry</span>
       </div>
       <div class="grid">
-        <a class="card" href="http://recipes.home.local" target="_blank" rel="noopener">
-          <img class="card-icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/mealie.svg" alt="Mealie icon">
-          <div class="card-body">
-            <div class="card-name">Mealie</div>
-            <div class="card-desc">Recipe manager and meal planner</div>
+
+        <a class="svc" href="http://recipes.home.local" target="_blank" rel="noopener">
+          <div class="svc__top">
+            <div class="svc__icon"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/mealie.svg" alt="" loading="lazy"></div>
+            <div class="svc__title">
+              <span class="svc-name">Mealie</span>
+              <span class="svc__farm">the kitchen book</span>
+            </div>
+          </div>
+          <p class="svc-desc">Recipe manager and meal planner.</p>
+          <div class="svc__foot">
+            <span class="svc-url">recipes.home.local</span>
+            <span class="svc__open">Open <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M9 7h8v8"></path></svg></span>
           </div>
         </a>
-        <a class="card" href="http://pantry.home.local" target="_blank" rel="noopener">
-          <img class="card-icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/grocy.svg" alt="Grocy icon">
-          <div class="card-body">
-            <div class="card-name">Grocy</div>
-            <div class="card-desc">Grocery and household management</div>
+
+        <a class="svc" href="http://pantry.home.local" target="_blank" rel="noopener">
+          <div class="svc__top">
+            <div class="svc__icon"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/grocy.svg" alt="" loading="lazy"></div>
+            <div class="svc__title">
+              <span class="svc-name">Grocy</span>
+              <span class="svc__farm">the pantry list</span>
+            </div>
+          </div>
+          <p class="svc-desc">Grocery and household management.</p>
+          <div class="svc__foot">
+            <span class="svc-url">pantry.home.local</span>
+            <span class="svc__open">Open <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M9 7h8v8"></path></svg></span>
           </div>
         </a>
-        <a class="card" href="http://cook.home.local" target="_blank" rel="noopener">
-          <img class="card-icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/tandoor-recipes.svg" alt="Tandoor icon">
-          <div class="card-body">
-            <div class="card-name">Tandoor</div>
-            <div class="card-desc">Recipe collection and cooking assistant</div>
+
+        <a class="svc" href="http://cook.home.local" target="_blank" rel="noopener">
+          <div class="svc__top">
+            <div class="svc__icon"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/tandoor-recipes.svg" alt="" loading="lazy"></div>
+            <div class="svc__title">
+              <span class="svc-name">Tandoor</span>
+              <span class="svc__farm">recipes, kept</span>
+            </div>
+          </div>
+          <p class="svc-desc">Recipe collection and cooking assistant.</p>
+          <div class="svc__foot">
+            <span class="svc-url">cook.home.local</span>
+            <span class="svc__open">Open <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M9 7h8v8"></path></svg></span>
           </div>
         </a>
+
       </div>
     </section>
 
-    <!-- Greenhouse -->
-    <section class="group" aria-label="Greenhouse">
-      <div class="group-header">
-        <svg class="group-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M2 22 16 8"/>
-          <path d="M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94z"/>
-          <path d="M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94z"/>
-          <path d="M11.47 4.53 13 3l1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94z"/>
-          <path d="M20 2h2v2a4 4 0 0 1-4 4h-2V6a4 4 0 0 1 4-4z"/>
-          <path d="M11.47 17.47 13 19l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L5 19l1.53-1.53a3.5 3.5 0 0 1 4.94 0z"/>
-          <path d="M15.47 13.47 17 15l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L9 15l1.53-1.53a3.5 3.5 0 0 1 4.94 0z"/>
-          <path d="M19.47 9.47 21 11l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L13 11l1.53-1.53a3.5 3.5 0 0 1 4.94 0z"/>
-        </svg>
-        <h2 class="group-name">Greenhouse</h2>
+    <section class="group">
+      <div class="group__head">
+        <h2>Greenhouse</h2>
+        <span class="meta">Sensors &amp; growing</span>
       </div>
       <div class="grid">
-        <a class="card" href="http://hass.home.local:8123" target="_blank" rel="noopener">
-          <img class="card-icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/home-assistant.svg" alt="Home Assistant icon">
-          <div class="card-body">
-            <div class="card-name">Home Assistant</div>
-            <div class="card-desc">Garden sensors and automation</div>
+
+        <a class="svc" href="http://hass.home.local:8123" target="_blank" rel="noopener">
+          <div class="svc__top">
+            <div class="svc__icon"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/home-assistant.svg" alt="" loading="lazy"></div>
+            <div class="svc__title">
+              <span class="svc-name">Home Assistant</span>
+              <span class="svc__farm">the gardener</span>
+            </div>
+          </div>
+          <p class="svc-desc">Garden sensors and automation.</p>
+          <div class="svc__foot">
+            <span class="svc-url">hass.home.local:8123</span>
+            <span class="svc__open">Open <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M9 7h8v8"></path></svg></span>
           </div>
         </a>
-        <a class="card" href="http://monitor.home.local:3000" target="_blank" rel="noopener">
-          <img class="card-icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/grafana.svg" alt="Grafana icon">
-          <div class="card-body">
-            <div class="card-name">Grafana</div>
-            <div class="card-desc">Soil moisture and climate dashboards</div>
+
+        <a class="svc" href="http://monitor.home.local:3000" target="_blank" rel="noopener">
+          <div class="svc__top">
+            <div class="svc__icon"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/grafana.svg" alt="" loading="lazy"></div>
+            <div class="svc__title">
+              <span class="svc-name">Grafana</span>
+              <span class="svc__farm">the almanac</span>
+            </div>
+          </div>
+          <p class="svc-desc">Soil moisture and climate dashboards.</p>
+          <div class="svc__foot">
+            <span class="svc-url">monitor.home.local:3000</span>
+            <span class="svc__open">Open <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M9 7h8v8"></path></svg></span>
           </div>
         </a>
+
       </div>
     </section>
 
-    <!-- Root Cellar -->
-    <section class="group" aria-label="Root Cellar">
-      <div class="group-header">
-        <svg class="group-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2z"/>
-        </svg>
-        <h2 class="group-name">Root Cellar</h2>
+    <section class="group">
+      <div class="group__head">
+        <h2>Root Cellar</h2>
+        <span class="meta">Files, photos, papers</span>
       </div>
       <div class="grid">
-        <a class="card" href="http://cloud.home.local" target="_blank" rel="noopener">
-          <img class="card-icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/nextcloud.svg" alt="Nextcloud icon">
-          <div class="card-body">
-            <div class="card-name">Nextcloud</div>
-            <div class="card-desc">Family files and photo sharing</div>
+
+        <a class="svc" href="http://cloud.home.local" target="_blank" rel="noopener">
+          <div class="svc__top">
+            <div class="svc__icon"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/nextcloud.svg" alt="" loading="lazy"></div>
+            <div class="svc__title">
+              <span class="svc-name">Nextcloud</span>
+              <span class="svc__farm">the family shelf</span>
+            </div>
+          </div>
+          <p class="svc-desc">Family files and photo sharing.</p>
+          <div class="svc__foot">
+            <span class="svc-url">cloud.home.local</span>
+            <span class="svc__open">Open <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M9 7h8v8"></path></svg></span>
           </div>
         </a>
-        <a class="card" href="http://photos.home.local:2283" target="_blank" rel="noopener">
-          <img class="card-icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/immich.svg" alt="Immich icon">
-          <div class="card-body">
-            <div class="card-name">Immich</div>
-            <div class="card-desc">Photo and video backup</div>
+
+        <a class="svc" href="http://photos.home.local:2283" target="_blank" rel="noopener">
+          <div class="svc__top">
+            <div class="svc__icon"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/immich.svg" alt="" loading="lazy"></div>
+            <div class="svc__title">
+              <span class="svc-name">Immich</span>
+              <span class="svc__farm">the photo box</span>
+            </div>
+          </div>
+          <p class="svc-desc">Photo and video backup.</p>
+          <div class="svc__foot">
+            <span class="svc-url">photos.home.local:2283</span>
+            <span class="svc__open">Open <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M9 7h8v8"></path></svg></span>
           </div>
         </a>
-        <a class="card" href="http://docs.home.local" target="_blank" rel="noopener">
-          <img class="card-icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/paperless-ngx.svg" alt="Paperless-ngx icon">
-          <div class="card-body">
-            <div class="card-name">Paperless-ngx</div>
-            <div class="card-desc">Document archive</div>
+
+        <a class="svc" href="http://docs.home.local" target="_blank" rel="noopener">
+          <div class="svc__top">
+            <div class="svc__icon"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/paperless-ngx.svg" alt="" loading="lazy"></div>
+            <div class="svc__title">
+              <span class="svc-name">Paperless-ngx</span>
+              <span class="svc__farm">the file drawer</span>
+            </div>
+          </div>
+          <p class="svc-desc">Document archive.</p>
+          <div class="svc__foot">
+            <span class="svc-url">docs.home.local</span>
+            <span class="svc__open">Open <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M9 7h8v8"></path></svg></span>
           </div>
         </a>
+
       </div>
     </section>
 
-    <!-- Potting Shed -->
-    <section class="group" aria-label="Potting Shed">
-      <div class="group-header">
-        <svg class="group-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M15.236 22a3 3 0 0 0-2.2-5"/>
-          <path d="M16 20a3 3 0 0 1 3-3h1a2 2 0 0 0 2-2v-2a4 4 0 0 0-4-4V4"/>
-          <path d="M18 4a4 4 0 0 0-8 0v5a4 4 0 0 0-4 4v2a2 2 0 0 0 2 2h1a3 3 0 0 1 3 3"/>
-          <path d="M8.764 22a3 3 0 0 1 2.2-5"/>
-          <circle cx="12" cy="9" r="2"/>
-        </svg>
-        <h2 class="group-name">Potting Shed</h2>
+    <section class="group">
+      <div class="group__head">
+        <h2>Potting Shed</h2>
+        <span class="meta">Side projects, reading</span>
       </div>
       <div class="grid">
-        <a class="card" href="http://tasks.home.local" target="_blank" rel="noopener">
-          <img class="card-icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/vikunja.svg" alt="Vikunja icon">
-          <div class="card-body">
-            <div class="card-name">Vikunja</div>
-            <div class="card-desc">Task and project tracking</div>
+
+        <a class="svc" href="http://tasks.home.local" target="_blank" rel="noopener">
+          <div class="svc__top">
+            <div class="svc__icon"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/vikunja.svg" alt="" loading="lazy"></div>
+            <div class="svc__title">
+              <span class="svc-name">Vikunja</span>
+              <span class="svc__farm">the day's rows</span>
+            </div>
+          </div>
+          <p class="svc-desc">Task and project tracking.</p>
+          <div class="svc__foot">
+            <span class="svc-url">tasks.home.local</span>
+            <span class="svc__open">Open <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M9 7h8v8"></path></svg></span>
           </div>
         </a>
-        <a class="card" href="http://books.home.local:8083" target="_blank" rel="noopener">
-          <img class="card-icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/calibre-web.svg" alt="Calibre-Web icon">
-          <div class="card-body">
-            <div class="card-name">Calibre-Web</div>
-            <div class="card-desc">E-book library</div>
+
+        <a class="svc" href="http://books.home.local:8083" target="_blank" rel="noopener">
+          <div class="svc__top">
+            <div class="svc__icon"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/calibre-web.svg" alt="" loading="lazy"></div>
+            <div class="svc__title">
+              <span class="svc-name">Calibre-Web</span>
+              <span class="svc__farm">the reading nook</span>
+            </div>
+          </div>
+          <p class="svc-desc">E-book library.</p>
+          <div class="svc__foot">
+            <span class="svc-url">books.home.local:8083</span>
+            <span class="svc__open">Open <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M9 7h8v8"></path></svg></span>
           </div>
         </a>
+
       </div>
     </section>
-  </main>
 
-  <footer>
-    <!-- Radish illustration -->
-    <svg class="footer-illo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="presentation" aria-hidden="true">
-      <g fill="none" stroke="#7A8B6F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M40 60 Q40 92 60 100 Q80 92 80 60 Q72 50 60 50 Q48 50 40 60 Z"/>
-        <path d="M60 100 Q62 108 58 116"/>
-        <path d="M60 50 Q55 32 44 24"/>
-        <path d="M44 24 Q40 30 42 36"/>
-        <path d="M44 24 Q50 22 54 28"/>
-        <path d="M60 50 Q62 32 72 22"/>
-        <path d="M72 22 Q70 28 74 34"/>
-        <path d="M72 22 Q66 22 64 28"/>
-        <path d="M60 50 Q60 36 60 22"/>
-        <path d="M60 22 Q56 26 58 32"/>
-        <path d="M60 22 Q64 26 62 32"/>
-        <path d="M48 64 Q46 72 50 80"/>
-      </g>
-    </svg>
-    <div class="footer-text">Good food, near you</div>
+  </div>
+
+  <footer class="foot">
+    <span>Ten services, kept by one neighbor.</span>
+    <span class="foot__note">tended with care.</span>
   </footer>
+
+</main>
+
+<script>
+(function() {
+  var searchBox = document.getElementById('search-box');
+  var input = document.getElementById('search-input');
+  var aiResponseEl = document.getElementById('ai-response');
+  var aiTextEl = document.getElementById('ai-text');
+  var grid = document.getElementById('grid-root');
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.svc'));
+  var aiAvailable = false;
+  var aiSession = null;
+  var aiAbort = null;
+  var noResults = null;
+
+  // Build the service list once for the system prompt.
+  var services = [];
+  cards.forEach(function(card) {
+    services.push({
+      name: card.querySelector('.svc-name').textContent,
+      desc: card.querySelector('.svc-desc').textContent,
+      url: card.querySelector('.svc-url').textContent
+    });
+  });
+
+  var serviceList = services.map(function(s) { return '- ' + s.name + ' (' + s.url + '): ' + s.desc; }).join('\n');
+  var systemContext = 'You are a homelab dashboard assistant for "Verdant Table". The user keeps these services:\n' +
+    serviceList +
+    '\n\nAnswer concisely (1-2 sentences). Name the specific service when applicable. Tone: warm, grounded, neighborly. Never use emoji.';
+  var sessionOpts = {
+    expectedInputs: [{ type: 'text', languages: ['en'] }],
+    expectedOutputs: [{ type: 'text', languages: ['en'] }],
+    initialPrompts: [{ role: 'system', content: systemContext }]
+  };
+
+  async function initAI() {
+    try {
+      if (typeof LanguageModel === 'undefined') return;
+      var langOpts = {
+        expectedInputs: [{ type: 'text', languages: ['en'] }],
+        expectedOutputs: [{ type: 'text', languages: ['en'] }]
+      };
+      var avail = await LanguageModel.availability(langOpts);
+      if (avail === 'unavailable') return;
+
+      if (avail !== 'available') {
+        input.placeholder = 'AI model downloading…';
+        try {
+          aiSession = await LanguageModel.create(Object.assign({}, sessionOpts, {
+            monitor: function(m) {
+              m.addEventListener('downloadprogress', function(e) {
+                var pct = Math.round((e.loaded || 0) * 100);
+                input.placeholder = 'AI model downloading ' + pct + '%…';
+              });
+            }
+          }));
+        } catch(downloadErr) {
+          input.placeholder = 'Search…';
+          return;
+        }
+      }
+
+      aiAvailable = true;
+      searchBox.classList.add('ai-ready');
+      input.placeholder = 'Ask AI or search…';
+    } catch(e) { /* silent */ }
+  }
+  initAI();
+
+  function filterCards(q) {
+    var visible = 0;
+    cards.forEach(function(card) {
+      var name = card.querySelector('.svc-name').textContent.toLowerCase();
+      var desc = card.querySelector('.svc-desc').textContent.toLowerCase();
+      var url = card.querySelector('.svc-url').textContent.toLowerCase();
+      var match = !q || name.indexOf(q) !== -1 || desc.indexOf(q) !== -1 || url.indexOf(q) !== -1;
+      card.classList.toggle('hidden', !match);
+      card.classList.remove('ai-highlight', 'ai-dim');
+      if (match) visible++;
+    });
+    return visible;
+  }
+
+  function clearAI() {
+    aiResponseEl.classList.remove('visible');
+    aiTextEl.textContent = '';
+    cards.forEach(function(c) { c.classList.remove('ai-highlight', 'ai-dim'); });
+    if (aiAbort) { aiAbort.abort(); aiAbort = null; }
+  }
+
+  function highlightMentioned(text) {
+    var lower = text.toLowerCase();
+    var anyMatch = false;
+    cards.forEach(function(card) {
+      var name = card.querySelector('.svc-name').textContent;
+      if (lower.indexOf(name.toLowerCase()) !== -1) {
+        card.classList.add('ai-highlight');
+        card.classList.remove('ai-dim', 'hidden');
+        anyMatch = true;
+      }
+    });
+    if (anyMatch) {
+      cards.forEach(function(card) {
+        if (!card.classList.contains('ai-highlight')) {
+          card.classList.add('ai-dim');
+          card.classList.remove('hidden');
+        }
+      });
+    }
+  }
+
+  async function askAI(query) {
+    clearAI();
+    aiResponseEl.classList.add('visible');
+    aiTextEl.innerHTML = '<span class="ai-thinking">Thinking</span>';
+
+    try {
+      if (!aiSession) {
+        aiSession = await LanguageModel.create(sessionOpts);
+      }
+      aiAbort = new AbortController();
+
+      try {
+        var stream = aiSession.promptStreaming(query, { signal: aiAbort.signal });
+        var accumulated = '';
+        aiTextEl.textContent = '';
+        for await (var chunk of stream) {
+          accumulated += chunk;
+          aiTextEl.textContent = accumulated;
+        }
+        highlightMentioned(accumulated);
+      } catch(streamErr) {
+        if (streamErr.name === 'AbortError') throw streamErr;
+        try { aiSession.destroy(); } catch(_) {}
+        aiSession = null;
+        aiSession = await LanguageModel.create(sessionOpts);
+        var result = await aiSession.prompt(query, { signal: aiAbort.signal });
+        aiTextEl.textContent = result;
+        highlightMentioned(result);
+      }
+    } catch(e) {
+      if (e.name === 'AbortError') return;
+      aiTextEl.textContent = 'AI unavailable on this device.';
+      try { if (aiSession) aiSession.destroy(); } catch(_) {}
+      aiSession = null;
+      aiAvailable = false;
+      searchBox.classList.remove('ai-ready');
+      input.placeholder = 'Search…';
+    }
+  }
+
+  input.addEventListener('input', function() {
+    var q = this.value.toLowerCase().trim();
+    if (!q) { filterCards(''); clearAI(); return; }
+    var visible = filterCards(q);
+    if (visible === 0) {
+      if (!noResults) {
+        noResults = document.createElement('div');
+        noResults.className = 'no-results';
+        noResults.textContent = aiAvailable
+          ? 'Nothing matches. Press Enter to ask AI.'
+          : 'No services match your search.';
+      }
+      if (!noResults.parentNode) grid.appendChild(noResults);
+    } else if (noResults && noResults.parentNode) {
+      noResults.parentNode.removeChild(noResults);
+    }
+  });
+
+  input.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && aiAvailable && input.value.trim()) {
+      e.preventDefault();
+      cards.forEach(function(c) { c.classList.remove('hidden'); });
+      if (noResults && noResults.parentNode) noResults.parentNode.removeChild(noResults);
+      askAI(input.value.trim());
+    }
+  });
+
+  document.addEventListener('keydown', function(e) {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+      e.preventDefault(); input.focus(); input.select();
+    }
+    if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      var t = e.target;
+      var tag = t && t.tagName;
+      var typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable);
+      if (!typing) { e.preventDefault(); input.focus(); input.select(); }
+    }
+    if (e.key === 'Escape' && document.activeElement === input) {
+      input.value = ''; filterCards(''); clearAI(); input.blur();
+    }
+  });
+})();
+</script>
 
 </body>
 </html>

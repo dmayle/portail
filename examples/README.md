@@ -16,6 +16,10 @@ This example also includes a second variant generated with the project's own des
 
 ![Default -- with design system](default/output/screenshot-design-system.png)
 
+The design-system variant also wires in **on-device AI** via [Chrome's built-in Prompt API](https://developer.chrome.com/docs/ai/prompt-api). When the user types a question and presses Enter, Gemini Nano runs locally in the browser, answers using the dashboard's service list as context, and highlights the relevant card. Press `/` or `⌘K` to focus search; press Escape to clear.
+
+The Prompt API requires a recent Chrome with the model downloaded, a secure context (HTTPS or localhost), and a supported platform. To check whether your browser is set up correctly, try the [official Chrome Prompt API playground](https://chrome.dev/web-ai-demos/prompt-api-playground/) -- if `"Hello"` works there, your browser is good. If it fails there, the dashboard's AI feature won't work either, and the page falls back to a plain searchable grid automatically.
+
 | | Without design system | With design system |
 |---|---|---|
 | Theme | dark | dark |
