@@ -37,11 +37,13 @@ Every submitted query is first **routed** with a cheap structured-output call, t
 ### The router
 
 1. At init, build a navigation map from the rendered cards: lowercased service name → URL. This map is the only source of navigation targets.
-2. On Enter, before the streaming call, classify the query with the same session:
+2. On Enter, before the streaming call, classify the query with a **dedicated router session -- never the answer session**:
    ```js
-   const route = JSON.parse(await session.prompt(routerPrompt, { responseConstraint: schema }));
+   const route = JSON.parse(await routerSession.prompt('Query: "' + q + '"', { responseConstraint: schema }));
    ```
-   where `schema` is a JSON Schema like:
+   Session history is why this separation is mandatory: every prompt/response pair persists in a session's context, so a router running on the answer session fills that conversation with its own JSON replies -- and after the first routed query the model starts answering *everything* as JSON. The symptom is unmistakable: raw `{"action": ...}` text in the answer banner. Create the router session once at init with the routing instructions and few-shot examples as its system prompt (`initialPrompts`, sent once); each per-query prompt is then just the query. If a router call fails, destroy the router session, null it, and recreate it lazily on the next query -- a router failure degrades to the answer path, it never disables the feature.
+
+   `schema` is a JSON Schema like:
    ```json
    { "type": "object",
      "properties": {
@@ -56,7 +58,7 @@ Every submitted query is first **routed** with a cheap structured-output call, t
 
 ### The router prompt
 
-A bare "does the user want to navigate or ask?" instruction fails in practice: under schema-constrained decoding, a small on-device model finds a plausible `service` for almost any query ("documents" matches the document app) and drifts toward `navigate` for everything -- every question becomes an unwanted page jump and the highlight behavior never runs. The router prompt must contain all three of:
+A bare "does the user want to navigate or ask?" instruction fails in practice: under schema-constrained decoding, a small on-device model finds a plausible `service` for almost any query ("documents" matches the document app) and drifts toward `navigate` for everything -- every question becomes an unwanted page jump and the highlight behavior never runs. These instructions live in the router session's system prompt (see step 2 above), and must contain all three of:
 
 - **The criterion: questions get answers, intents get navigation.** Interrogative phrasing ("which...", "what...", "where...", "does...") is `answer` even when exactly one service matches -- the user asked to *know*, not to *go*. `navigate` is for imperative or desire phrasing ("go to...", "open...", "I want to watch a movie") that resolves to one obvious service. Note the activity-intent case: the user doesn't have to name the service for `navigate` to be right.
 - **The tie-breaker: when unsure, `answer`.** The costs are asymmetric -- a misrouted answer costs one click on a highlighted card; a misrouted navigation hijacks the page.
@@ -94,4 +96,4 @@ These come from a debug session where the API misbehaved. Bake them into any imp
 
 The dashboard must work perfectly with no AI present: Firefox, Safari, older Chrome, Chrome without the flag enabled. If `LanguageModel` is undefined or unavailable, the affordance never appears -- text filtering still works, links still work, no warnings, no broken UI.
 
-**The screenshot eval cannot verify this feature.** Headless Chrome has no provisioned on-device model, so the screenshot always shows the no-AI state -- a broken affordance and a correctly hidden one look identical. After generating, verify by source review: check that each `availability()` state maps to the behavior in correctness rule 1, that the badge has an explicit reveal rule (the `ai-ready` class), that the router falls through to the answer path on every failure, and that the router prompt contains the question-vs-intent criterion, the answer-by-default tie-breaker, and the few-shot examples.
+**The screenshot eval cannot verify this feature.** Headless Chrome has no provisioned on-device model, so the screenshot always shows the no-AI state -- a broken affordance and a correctly hidden one look identical. After generating, verify by source review: check that each `availability()` state maps to the behavior in correctness rule 1, that the badge has an explicit reveal rule (the `ai-ready` class), that the router falls through to the answer path on every failure, and that the router prompt contains the question-vs-intent criterion, the answer-by-default tie-breaker, and the few-shot examples, and that the router runs on its own session -- JSON appearing in the answer banner means router turns are leaking into the answer session's history.
