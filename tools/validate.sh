@@ -15,12 +15,25 @@ if [[ ! -f "$CONFIG" ]]; then
     exit 1
 fi
 
-# Extract URLs from services.yaml
-# Handles both grouped (groups[].services[].url) and flat (services[].url) formats
-URLS=$(grep -E '^\s+url:' "$CONFIG" | sed 's/.*url:\s*//' | tr -d '"' | tr -d "'" || true)
-NAMES=$(grep -E '^\s+- name:' "$CONFIG" | sed 's/.*- name:\s*//' | tr -d '"' | tr -d "'" || true)
+# Extract name/url pairs from services.yaml.
+# Handles both grouped (groups[].services[].url) and flat (services[].url)
+# formats. Each url is paired with the most recent "- name:" line above it;
+# a positional zip of all names against all urls would misalign on grouped
+# configs, because group headers are "- name:" items with no url.
+NAME_ARRAY=()
+URL_ARRAY=()
+CURRENT_NAME="unknown"
+while IFS= read -r LINE; do
+    if [[ "$LINE" =~ ^[[:space:]]*-[[:space:]]+name:[[:space:]]*(.*)$ ]]; then
+        CURRENT_NAME="${BASH_REMATCH[1]}"
+    elif [[ "$LINE" =~ ^[[:space:]]+url:[[:space:]]*(.*)$ ]]; then
+        NAME_ARRAY+=("$CURRENT_NAME")
+        URL_ARRAY+=("${BASH_REMATCH[1]}")
+        CURRENT_NAME="unknown"
+    fi
+done < "$CONFIG"
 
-if [[ -z "$URLS" ]]; then
+if [[ ${#URL_ARRAY[@]} -eq 0 ]]; then
     echo "No services found in $CONFIG"
     exit 0
 fi
@@ -28,11 +41,8 @@ fi
 TOTAL=0
 FAILURES=0
 
-# Read URLs and names into arrays
-mapfile -t URL_ARRAY <<< "$URLS"
-mapfile -t NAME_ARRAY <<< "$NAMES"
-
-trim() { echo "$1" | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//'; }
+# Strip leading/trailing whitespace and surrounding quotes
+trim() { echo "$1" | sed -E "s/^[[:space:]\"']+//; s/[[:space:]\"']+\$//"; }
 
 for i in "${!URL_ARRAY[@]}"; do
     URL=$(trim "${URL_ARRAY[$i]}")
