@@ -13,7 +13,7 @@ Key files:
 - `config/preferences.yaml` -- theme and layout preferences
 - `config/deploy.yaml` -- deployment settings (registry, traefik, compose variants)
 - `features/` -- optional feature specs, one markdown file per feature (see section 12)
-- `dist/` -- generated output (index.html, styles.css, etc.)
+- `dist/` -- generated output (a single self-contained index.html, plus tooling artifacts like screenshot.png)
 - `tools/` -- shell scripts you call for discovery, validation, building, and screenshots
 - `evals/criteria.md` -- scoring rubric for self-assessment
 
@@ -138,7 +138,7 @@ When services are grouped:
 - No scrollbars on the body if content fits viewport
 - Smooth scroll behavior
 - No animations except hover transitions
-- Favicon: use the accent color to generate a simple SVG favicon (a colored square with rounded corners)
+- Favicon: use the accent color to generate a simple SVG favicon (a colored square with rounded corners), embedded as a `data:image/svg+xml,...` URI in the `<link rel="icon">` tag -- **never as a separate file**
 - Meta tags: viewport, charset, title, description, theme-color
 
 ## 5. Generation Workflow
@@ -159,13 +159,15 @@ Record the icon source (CDN URL, inline SVG, or letter avatar) for each service.
 ### Step 3: Generate HTML
 Write `dist/index.html` containing:
 - Proper HTML5 doctype and structure
-- All CSS inlined in a `<style>` tag (no external stylesheet needed for small dashboards)
+- All CSS inlined in a `<style>` tag (no external stylesheet)
 - The service cards, grouped if applicable
 - Icons either as `<img>` tags (for CDN URLs) or inline SVGs
 - A small inline `<script>` only if needed (e.g., for search/filter functionality)
 - Any optional features appropriate for this dashboard (see section 12 and the specs in `features/`)
 
-Keep it as a single file when possible. A single index.html with inlined CSS is simpler to serve and has fewer failure modes than multiple files.
+**The output must be a single self-contained `index.html` file.** No `dist/assets/` directory, no local `.svg`/`.css`/`.js`/`.png`/`.woff` files alongside index.html. The dashboard must work if you `cp dist/index.html` somewhere else by itself.
+
+This rule applies even when consuming a design system that ships SVG assets (logos, marks, illustrations, favicons, decorative icons). Read those SVGs, then **inline them directly into the HTML** -- either as `<svg>...</svg>` markup in the body, or as `data:image/svg+xml,...` URIs in `<img src>` / `background-image`. Do not copy them into `dist/assets/` and reference them by relative URL. Same rule for any CSS files the design system provides: paste their contents into the inline `<style>` block. The only external references permitted are: (1) remote CDN URLs (Google Fonts, dashboard-icons CDN, Material Symbols CDN) and (2) `data:` URIs.
 
 ### Step 4: Validate
 Run `tools/validate.sh` to verify all service URLs are reachable. Report any failures to the user but don't block generation.
@@ -264,6 +266,7 @@ Assembles the dist/ directory:
 - Reports file sizes
 - Reports total dist/ size
 - Exits with error if index.html is missing
+- Warns if dist/ contains local asset files besides index.html (screenshots and .placeholder excepted) -- the single-file rule from section 5. If it warns, inline the assets into index.html and delete the stray files.
 
 ### tools/screenshot.sh
 ```

@@ -176,7 +176,7 @@ via the agent. Most users never invoke these directly — the agent does.
 | `tools/discover.sh <host>`   | Probes a host on common homelab ports, reports `<title>` and favicon for each one that responds. Useful when you have an IP and want to know what's on it. **Doesn't see services behind a reverse proxy or inside a Docker network with no published ports.** |
 | `tools/test-discovery.sh`    | Brings up `docker-compose.test.yml` (five mock services on standard homelab ports) and exercises `discover.sh` against them. Lets you sanity-check discovery without a real homelab. |
 | `tools/validate.sh`          | Curls each URL in `config/services.yaml` and reports status. Exit code = number of failures. |
-| `tools/build.sh`             | Verifies `dist/index.html` exists, reports file sizes, sanity-checks the doctype. |
+| `tools/build.sh`             | Verifies `dist/index.html` exists, reports file sizes, sanity-checks the doctype, and warns about stray files that violate the single-file output rule. |
 | `tools/screenshot.sh`        | Headless-browser screenshot of the running dashboard. Used by the agent for visual verification (criterion 7 in `evals/criteria.md`). |
 
 ---

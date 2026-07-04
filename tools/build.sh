@@ -40,5 +40,18 @@ if ! grep -q '<!DOCTYPE html>' "$DIST_DIR/index.html" 2>/dev/null && \
     echo "WARNING: index.html may be missing DOCTYPE declaration"
 fi
 
+# Single-file rule (AGENTS.md section 5): the dashboard must be one
+# self-contained index.html. Screenshots and the repo placeholder are
+# tooling artifacts, not served assets.
+STRAY=$(find "$DIST_DIR" -mindepth 1 \
+    ! -name 'index.html' ! -name 'screenshot*.png' ! -name '.placeholder' | sort)
+if [[ -n "$STRAY" ]]; then
+    echo ""
+    echo "WARNING: dist/ contains files besides index.html:"
+    echo "$STRAY"
+    echo "The output must be a single self-contained index.html (AGENTS.md section 5)."
+    echo "Inline these assets into index.html and delete the stray files."
+fi
+
 echo ""
 echo "Build OK."
