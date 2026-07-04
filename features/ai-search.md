@@ -8,6 +8,8 @@
 
 Modern Chrome ships a local language model (Gemini Nano) accessible via the `LanguageModel` global. When available, the search box becomes an "Ask AI" affordance that answers questions like *"which app for metrics?"* using only the dashboard's own service list as context. The model runs entirely on the user's device -- no network calls, no telemetry.
 
+The AI can also **act**: a query with clear navigation intent (*"go to jellyfin"*, *"open the media server"*) navigates straight to that service instead of just highlighting it. See "Query routing and navigation" below.
+
 The API is part of Chrome's Built-in AI program and the surface evolves. Before implementing, fetch the current contract from `developer.chrome.com/docs/ai/prompt-api` (or web-search for "Chrome Prompt API LanguageModel") to confirm method signatures, option shapes, and event names. The rules below capture what's load-bearing for correctness; the doc is the canonical reference for everything else.
 
 ## When to include it
@@ -28,7 +30,39 @@ If `ai_search` is explicitly `on` or `off`, honor that without judgment. Never a
 - **The text filter and the AI use different visibility mechanisms, and they will collide if you let them.** The text filter *hides* non-matches (`display: none`). The AI *dims* non-matches (opacity). When the user presses Enter to submit a query, **first un-hide every card** (clear the filter's hide-class or reset inline `display`) -- and re-show any group headers the filter collapsed -- *then* call the AI. Otherwise cards hidden by the previous keystroke remain hidden, the AI dims/highlights only what was still visible, and the user sees a tiny slice of the grid instead of the full comparison. Symmetrically: when the AI is cleared (input emptied, Escape, or close button), remove all `dim`/`highlight` classes but do *not* re-hide anything -- the input is empty, the filter has nothing to hide.
 - The "AI" label and the ⌘K hint coexist; the badge only appears once availability resolves to ready.
 
-## Correctness rules (learned the hard way)
+## Query routing and navigation
+
+Every submitted query is first **routed** with a cheap structured-output call, then either navigates or falls through to the streaming answer path above.
+
+### The router
+
+1. At init, build a navigation map from the rendered cards: lowercased service name → URL. This map is the only source of navigation targets.
+2. On Enter, before the streaming call, classify the query with the same session:
+   ```js
+   const route = JSON.parse(await session.prompt(routerPrompt, { responseConstraint: schema }));
+   ```
+   where `schema` is a JSON Schema like:
+   ```json
+   { "type": "object",
+     "properties": {
+       "action":  { "type": "string", "enum": ["navigate", "answer"] },
+       "service": { "type": "string", "enum": ["<exact service names from the page>"] }
+     },
+     "required": ["action"] }
+   ```
+   The `service` enum is the load-bearing part: the model is grammar-constrained to the services actually on the page and cannot invent a target. The router prompt should instruct: choose `navigate` only when the user clearly asks to open/go to/launch a specific service; when unsure, choose `answer`.
+3. `action == "navigate"` with a `service` that resolves in the map: navigate. Honor the `link_target` preference -- `new_tab` → `window.open(url, "_blank", "noopener")`, `same_tab` → `location.assign(url)`. Show a brief banner ("Opening Jellyfin →") and apply the `highlight` class to that card so the action is legible, especially when opening in a new tab.
+4. Anything else -- `action == "answer"`, an unresolvable service name, `JSON.parse` failure, or the router call rejecting -- falls through to the normal streaming answer path. Navigation **fails closed**: never guess a target, never navigate to a URL that didn't come from the map.
+
+### Navigation safety rules
+
+- Navigate only from an explicitly submitted query (Enter, or a final voice transcript from [audio-input](audio-input.md)) -- never from passive typing or interim transcripts.
+- The model never sees or produces URLs; it only selects a service *name*, and the page resolves that name through the map it built itself.
+- The `responseConstraint` schema counts against the input quota; the docs describe an `omitResponseConstraintInput` option that skips that cost if you also describe the expected JSON in the prompt -- check the current docs and use it if available.
+
+### Why not the `tools` API?
+
+The Prompt API spec does define tool calling -- `LanguageModel.create({ tools: [{ name, description, inputSchema, async execute(args) {...} }] })` -- and a `navigate` tool would be the natural fit. Do not rely on it yet. As of mid-2026 it is experimental (documented in the webmachinelearning spec, absent from Chrome's stable docs), and it cannot be feature-detected: unknown dictionary members are silently dropped, so on an unsupported build `create({tools})` succeeds and the tool is simply never called -- navigation would silently break with no error to catch. The router above achieves the same capability on the documented stable surface, with the target list grammar-enforced. Re-check the current docs when implementing; if tool calling has reached stable *and* is detectable, it is a reasonable replacement for the router -- keep the map-only URL resolution and fail-closed rules either way.
 
 These come from a debug session where the API misbehaved. Bake them into any implementation:
 
@@ -38,9 +72,9 @@ These come from a debug session where the API misbehaved. Bake them into any imp
 4. **Try `promptStreaming()` first, fall back to `prompt()`.** `promptStreaming` returns an async iterable of string chunks -- consume with `for await (var chunk of stream)` and accumulate into the response element as chunks arrive. `prompt` returns the full string at once. Streaming is nicer UX; some builds fail streaming but accept the non-streaming call.
 5. **Destroy the old session before creating a new one.** Chrome holds the model handle on the failed session; calling `create()` while it's still alive throws `InvalidStateError: The device is unable to create a session`. The fallback path must call `session.destroy()` then null out the reference before `LanguageModel.create()`.
 6. **On any runtime error (`kErrorUnknown`, `NotSupportedError`, etc.), disable the affordance.** Set `aiAvailable = false`, drop the `ai-ready` class, restore the plain search placeholder. Do not promise the user something the device can't deliver.
-7. **Use an `AbortController`** so a new query (or input clear / Escape) cancels in-flight generation.
+7. **Use an `AbortController`** so a new query (or input clear / Escape) cancels in-flight generation -- the router call and the streaming answer both.
 8. **Wire ⌘K / Ctrl+K and `/` to focus the search box**, and Escape to clear and blur -- consistent with GitHub/Reddit conventions.
-9. **Keep the script tiny and inline.** No external JS, no build step. The whole feature is ~150 lines.
+9. **Keep the script tiny and inline.** No external JS, no build step. The whole feature is ~200 lines including the router.
 
 ## Graceful degradation
 

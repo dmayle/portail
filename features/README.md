@@ -8,7 +8,7 @@ Features are always progressive enhancements. A dashboard must be fully function
 
 | Feature | Preference key | What it does | Include when (`auto`) |
 |---------|---------------|--------------|----------------------|
-| [AI Search](ai-search.md) | `ai_search` | The search box gains an "Ask AI" mode: press Enter and Chrome's built-in on-device model (Gemini Nano) answers questions like *"which app for metrics?"* from your service list, highlighting the matches. Fully local, no network calls. Requires a search input. | Tech-forward, playful, or developer-leaning audience where "look, local AI" is a feature. Skip for formal/conservative brands that sell trust and steadiness. |
+| [AI Search](ai-search.md) | `ai_search` | The search box gains an "Ask AI" mode: press Enter and Chrome's built-in on-device model (Gemini Nano) answers questions like *"which app for metrics?"* from your service list, highlighting the matches -- or navigates straight to a service on clear intent (*"go to jellyfin"*). Fully local, no network calls. Requires a search input. | Tech-forward, playful, or developer-leaning audience where "look, local AI" is a feature. Skip for formal/conservative brands that sell trust and steadiness. |
 | [Audio Input](audio-input.md) | `audio_input` | A microphone button in the search box: speak, and the Web Speech API transcribes into the search input. The final transcript filters cards or submits to AI Search if present. Requires a search input and HTTPS/localhost. | Tech-forward, hands-free, or kiosk-style setups (wall displays, kitchen dashboards). Skip on plain-HTTP LAN deployments (mic can never work) and for privacy-toned projects if only cloud-backed recognition is available. |
 
 ## Controlling features
