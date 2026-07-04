@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f1115">
+<title>portail — not generated yet</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23C8FF3E'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: hsl(220, 10%, 9%);
+    --surface: hsl(220, 10%, 13%);
+    --border: hsl(220, 8%, 22%);
+    --text: hsl(220, 10%, 93%);
+    --muted: hsl(220, 8%, 62%);
+    --accent: #C8FF3E;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: grid;
+    place-items: center;
+    padding: 24px;
+  }
+  main {
+    max-width: 640px;
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 36px 36px 32px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .brand .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    background: var(--accent);
+  }
+  h1 {
+    margin: 0 0 12px;
+    font-size: 1.7rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  h1 .accent { color: var(--accent); }
+  p { margin: 0 0 14px; color: var(--muted); line-height: 1.55; }
+  p.lead { color: var(--text); }
+  ol { padding-left: 20px; margin: 16px 0 8px; color: var(--muted); line-height: 1.7; }
+  ol li::marker { color: var(--accent); font-weight: 700; }
+  code {
+    font-family: var(--mono);
+    font-size: 0.88rem;
+    background: hsl(220, 10%, 18%);
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: var(--text);
+  }
+  .hint {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<main>
+  <span class="brand"><span class="dot"></span>portail</span>
+  <h1>Your dashboard <span class="accent">hasn't been generated yet.</span></h1>
+  <p class="lead">The container is serving — that confirms Docker, nginx, and port 8080 all work. Now ask your AI coding agent to build the real thing.</p>
+  <ol>
+    <li>Open this repo in <a href="https://docs.claude.com/en/docs/claude-code">Claude Code</a>, <a href="https://github.com/google-gemini/gemini-cli">Gemini CLI</a>, or your preferred agent.</li>
+    <li>Say: <code>create a dashboard for my homelab</code></li>
+    <li>The agent will read <code>AGENTS.md</code>, walk you through onboarding, and overwrite this page.</li>
+  </ol>
+  <p class="hint">If you'd rather skip the conversation, populate <code>config/services.yaml</code> by hand and ask the agent to <em>regenerate</em>.</p>
+</main>
+</body>
+</html>

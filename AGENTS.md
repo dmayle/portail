@@ -238,6 +238,14 @@ Probes a host on common homelab ports. Returns one line per discovered service w
 
 Default ports if none specified: 80, 443, 8080, 8443, 3000, 8096, 9000, 8123, 32400, 19999, 9090, 8989, 7878, 8686, 6767, 5055
 
+**What discover.sh can and cannot find.** It works well for services that bind directly to a host on one of the default ports (a bare-metal Plex on 32400, a Pi-hole on 80, etc.). It cannot see services that only exist behind a reverse proxy on a shared port (Traefik/Caddy routing many subdomains through 443), services running inside Docker on internal networks without published ports, or anything firewalled off ICMP+TCP. For those topologies, prefer Option B (import an existing dashboard config) or Option A (the user lists hosts directly).
+
+### tools/test-discovery.sh
+```
+Usage: tools/test-discovery.sh [--down|--clean]
+```
+Brings up `docker-compose.test.yml` -- five `nginx:alpine` containers pretending to be Jellyfin, Home Assistant, Portainer, Sonarr, and Plex on their canonical ports -- then runs `discover.sh localhost` against them. Use this to sanity-check that the discovery probe still works after changes, or to demo what successful discovery output looks like without a real homelab. `--clean` tears the stack down after probing; `--down` just stops it.
+
 ### tools/validate.sh
 ```
 Usage: tools/validate.sh [path/to/services.yaml]

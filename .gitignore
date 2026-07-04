@@ -1,4 +1,13 @@
-dist/
+# Generated dashboard output — everything in dist/ is per-user; only the
+# .placeholder marker is tracked so the directory exists on fresh clone.
+dist/*
+!dist/.placeholder
+
 assets/icons/
 .env
 config/deploy.yaml
+
+# Local sandboxes / tooling artefacts
+*.swp
+*.swo
+.DS_Store

@@ -1,0 +1,101 @@
+# Mock services for exercising tools/discover.sh without a real homelab.
+#
+# Each container serves a tiny page with a <title> and favicon so the
+# discovery probe sees something realistic. Ports match the defaults
+# in tools/discover.sh.
+#
+# Usage:
+#   docker compose -f docker-compose.test.yml up -d
+#   tools/discover.sh localhost
+#   docker compose -f docker-compose.test.yml down
+
+services:
+  mock-jellyfin:
+    image: nginx:alpine
+    container_name: portail-mock-jellyfin
+    ports:
+      - "8096:80"
+    command:
+      - /bin/sh
+      - -c
+      - |
+        cat > /usr/share/nginx/html/index.html <<EOF
+        <!doctype html><meta charset=utf-8><title>Jellyfin</title>
+        <link rel=icon href=/favicon.ico>
+        <body style="font-family:sans-serif;padding:2rem;background:#101418;color:#eee">
+        <h1>Jellyfin (mock)</h1><p>Pretend this is a media server.</p>
+        EOF
+        printf 'mock' > /usr/share/nginx/html/favicon.ico
+        exec nginx -g 'daemon off;'
+
+  mock-home-assistant:
+    image: nginx:alpine
+    container_name: portail-mock-home-assistant
+    ports:
+      - "8123:80"
+    command:
+      - /bin/sh
+      - -c
+      - |
+        cat > /usr/share/nginx/html/index.html <<EOF
+        <!doctype html><meta charset=utf-8><title>Home Assistant</title>
+        <link rel=icon href=/favicon.ico>
+        <body style="font-family:sans-serif;padding:2rem;background:#fafafa">
+        <h1>Home Assistant (mock)</h1><p>Pretend this runs your house.</p>
+        EOF
+        printf 'mock' > /usr/share/nginx/html/favicon.ico
+        exec nginx -g 'daemon off;'
+
+  mock-portainer:
+    image: nginx:alpine
+    container_name: portail-mock-portainer
+    ports:
+      - "9000:80"
+    command:
+      - /bin/sh
+      - -c
+      - |
+        cat > /usr/share/nginx/html/index.html <<EOF
+        <!doctype html><meta charset=utf-8><title>Portainer</title>
+        <link rel=icon href=/favicon.ico>
+        <body style="font-family:sans-serif;padding:2rem;background:#13bef9;color:#fff">
+        <h1>Portainer (mock)</h1><p>Pretend this manages your containers.</p>
+        EOF
+        printf 'mock' > /usr/share/nginx/html/favicon.ico
+        exec nginx -g 'daemon off;'
+
+  mock-sonarr:
+    image: nginx:alpine
+    container_name: portail-mock-sonarr
+    ports:
+      - "8989:80"
+    command:
+      - /bin/sh
+      - -c
+      - |
+        cat > /usr/share/nginx/html/index.html <<EOF
+        <!doctype html><meta charset=utf-8><title>Sonarr</title>
+        <link rel=icon href=/favicon.ico>
+        <body style="font-family:sans-serif;padding:2rem;background:#35c5f4;color:#fff">
+        <h1>Sonarr (mock)</h1><p>Pretend this grabs TV shows.</p>
+        EOF
+        printf 'mock' > /usr/share/nginx/html/favicon.ico
+        exec nginx -g 'daemon off;'
+
+  mock-plex:
+    image: nginx:alpine
+    container_name: portail-mock-plex
+    ports:
+      - "32400:80"
+    command:
+      - /bin/sh
+      - -c
+      - |
+        cat > /usr/share/nginx/html/index.html <<EOF
+        <!doctype html><meta charset=utf-8><title>Plex</title>
+        <link rel=icon href=/favicon.ico>
+        <body style="font-family:sans-serif;padding:2rem;background:#1f1f1f;color:#e5a00d">
+        <h1>Plex (mock)</h1><p>Pretend this streams media.</p>
+        EOF
+        printf 'mock' > /usr/share/nginx/html/favicon.ico
+        exec nginx -g 'daemon off;'

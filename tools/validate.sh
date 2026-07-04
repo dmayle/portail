@@ -32,11 +32,11 @@ FAILURES=0
 mapfile -t URL_ARRAY <<< "$URLS"
 mapfile -t NAME_ARRAY <<< "$NAMES"
 
+trim() { echo "$1" | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//'; }
+
 for i in "${!URL_ARRAY[@]}"; do
-    URL="${URL_ARRAY[$i]}"
-    NAME="${NAME_ARRAY[$i]:-unknown}"
-    URL=$(echo "$URL" | tr -d '[:space:]')
-    NAME=$(echo "$NAME" | tr -d '[:space:]')
+    URL=$(trim "${URL_ARRAY[$i]}")
+    NAME=$(trim "${NAME_ARRAY[$i]:-unknown}")
 
     if [[ -z "$URL" ]]; then
         continue

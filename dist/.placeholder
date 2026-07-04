@@ -1,0 +1,12 @@
+This directory holds the generated dashboard.
+
+On a fresh clone it's empty (apart from this file). The container
+serves `assets/welcome.html` from the project root as a placeholder
+until your AI agent writes `dist/index.html`.
+
+Files that will appear here once you generate:
+  index.html      The dashboard
+  screenshot.png  Captured by tools/screenshot.sh after generation
+  assets/         Anything the agent decides to drop alongside
+
+Everything except this `.placeholder` file is gitignored.
