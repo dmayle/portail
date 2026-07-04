@@ -79,3 +79,5 @@ These come from a debug session where the API misbehaved. Bake them into any imp
 ## Graceful degradation
 
 The dashboard must work perfectly with no AI present: Firefox, Safari, older Chrome, Chrome without the flag enabled. If `LanguageModel` is undefined or unavailable, the affordance never appears -- text filtering still works, links still work, no warnings, no broken UI.
+
+**The screenshot eval cannot verify this feature.** Headless Chrome has no provisioned on-device model, so the screenshot always shows the no-AI state -- a broken affordance and a correctly hidden one look identical. After generating, verify by source review: check that each `availability()` state maps to the behavior in correctness rule 1, that the badge has an explicit reveal rule (the `ai-ready` class), and that the router falls through to the answer path on every failure.

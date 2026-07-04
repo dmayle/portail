@@ -416,6 +416,8 @@ During generation Step 3:
 
 - Features are progressive enhancements. The dashboard must be fully functional -- links, layout, text filtering -- with every feature absent or failing. No warnings, no broken UI, no visible dead controls.
 - Feature-detect at runtime; never assume a browser API exists. An unavailable feature's affordance simply never appears.
+- "The API exists" is not "usable right now". Availability probes are multi-state (`available` / `downloadable` / `downloading` / `unavailable` -- both the Prompt API and on-device speech use this shape); map every state deliberately as the feature spec directs. Collapsing them to "not `unavailable`" enables the feature against a model that isn't there yet.
+- A hidden-by-default affordance needs exactly one explicit reveal rule: a CSS state class (e.g. `.ready`) that JS adds once support is confirmed. Clearing the `hidden` attribute does not override a `display: none` class rule -- if you can't point at the rule that maps "supported" → visible, the affordance is dead everywhere.
 - All feature code is inline in `dist/index.html` (see the single-file rule in section 5). No external scripts, no build step. Feature specs give a target line count -- treat it as a budget.
 - Honor each spec's "fetch the current docs before implementing" instruction. These features ride on evolving browser APIs; the spec captures what's load-bearing, the vendor doc is canonical for signatures.
 
