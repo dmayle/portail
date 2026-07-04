@@ -37,7 +37,8 @@ Every submitted query is first **routed** with a cheap structured-output call, t
 ### The router
 
 1. At init, build a navigation map from the rendered cards: lowercased service name → URL. This map is the only source of navigation targets.
-2. On Enter, before the streaming call, classify the query with a **dedicated router session -- never the answer session**:
+2. **Deterministic prefilter: questions never reach the router.** If the trimmed query begins with an interrogative -- which / what / where / who / whose / why / how, or an auxiliary like does / do / did / is / are / was / were (word list in the dashboard's language) -- skip routing entirely and go straight to the answer path. A question can never navigate, and a lexical check is free, instant, and immune to model drift. Do not ask a probabilistic model something the query's first word already answers: in testing, a small model routed "where can I find my documents" to navigation because *where* reads as a location request, despite instructions and examples saying otherwise.
+3. Otherwise, classify the query with a **dedicated router session -- never the answer session**:
    ```js
    const route = JSON.parse(await routerSession.prompt('Query: "' + q + '"', { responseConstraint: schema }));
    ```
@@ -53,8 +54,8 @@ Every submitted query is first **routed** with a cheap structured-output call, t
      "required": ["action"] }
    ```
    The `service` enum is the load-bearing part: the model is grammar-constrained to the services actually on the page and cannot invent a target. The router prompt decides whether this feature works at all -- build it per "The router prompt" below.
-3. `action == "navigate"` with a `service` that resolves in the map: navigate. Honor the `link_target` preference -- `new_tab` → `window.open(url, "_blank", "noopener")`, `same_tab` → `location.assign(url)`. Show a brief banner ("Opening Jellyfin →") and apply the `highlight` class to that card so the action is legible, especially when opening in a new tab.
-4. Anything else -- `action == "answer"`, an unresolvable service name, `JSON.parse` failure, or the router call rejecting -- falls through to the normal streaming answer path. Navigation **fails closed**: never guess a target, never navigate to a URL that didn't come from the map.
+4. `action == "navigate"` with a `service` that resolves in the map: navigate. Honor the `link_target` preference -- `new_tab` → `window.open(url, "_blank", "noopener")`, `same_tab` → `location.assign(url)`. Show a brief banner ("Opening Jellyfin →") and apply the `highlight` class to that card so the action is legible, especially when opening in a new tab.
+5. Anything else -- `action == "answer"`, an unresolvable service name, `JSON.parse` failure, or the router call rejecting -- falls through to the normal streaming answer path. Navigation **fails closed**: never guess a target, never navigate to a URL that didn't come from the map.
 
 ### The router prompt
 
@@ -64,9 +65,12 @@ A bare "does the user want to navigate or ask?" instruction fails in practice: u
 - **The tie-breaker: when unsure, `answer`.** The costs are asymmetric -- a misrouted answer costs one click on a highlighted card; a misrouted navigation hijacks the page.
 - **Few-shot examples covering both classes**, written with the dashboard's actual service names. At minimum these four patterns:
   - "which site has my documents?" → `{"action":"answer"}`
+  - "where can I find my documents?" → `{"action":"answer"}`
   - "what can I use for backups?" → `{"action":"answer"}`
   - "go to jellyfin" → `{"action":"navigate","service":"Jellyfin"}`
   - "I want to watch a movie" → `{"action":"navigate","service":"Jellyfin"}`
+
+  The prefilter (step 2) already catches leading interrogatives; the question examples still matter for interrogatives the prefilter can't see ("ok, so where is my music?").
 
   The examples do more of the work than the instructions. The case the model gets wrong without them is a *question* that names or implies exactly one service ("which site has documents?") -- the first example exists precisely for that. Do not skip them.
 
