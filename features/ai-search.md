@@ -50,9 +50,23 @@ Every submitted query is first **routed** with a cheap structured-output call, t
      },
      "required": ["action"] }
    ```
-   The `service` enum is the load-bearing part: the model is grammar-constrained to the services actually on the page and cannot invent a target. The router prompt should instruct: choose `navigate` only when the user clearly asks to open/go to/launch a specific service; when unsure, choose `answer`.
+   The `service` enum is the load-bearing part: the model is grammar-constrained to the services actually on the page and cannot invent a target. The router prompt decides whether this feature works at all -- build it per "The router prompt" below.
 3. `action == "navigate"` with a `service` that resolves in the map: navigate. Honor the `link_target` preference -- `new_tab` → `window.open(url, "_blank", "noopener")`, `same_tab` → `location.assign(url)`. Show a brief banner ("Opening Jellyfin →") and apply the `highlight` class to that card so the action is legible, especially when opening in a new tab.
 4. Anything else -- `action == "answer"`, an unresolvable service name, `JSON.parse` failure, or the router call rejecting -- falls through to the normal streaming answer path. Navigation **fails closed**: never guess a target, never navigate to a URL that didn't come from the map.
+
+### The router prompt
+
+A bare "does the user want to navigate or ask?" instruction fails in practice: under schema-constrained decoding, a small on-device model finds a plausible `service` for almost any query ("documents" matches the document app) and drifts toward `navigate` for everything -- every question becomes an unwanted page jump and the highlight behavior never runs. The router prompt must contain all three of:
+
+- **The criterion: questions get answers, intents get navigation.** Interrogative phrasing ("which...", "what...", "where...", "does...") is `answer` even when exactly one service matches -- the user asked to *know*, not to *go*. `navigate` is for imperative or desire phrasing ("go to...", "open...", "I want to watch a movie") that resolves to one obvious service. Note the activity-intent case: the user doesn't have to name the service for `navigate` to be right.
+- **The tie-breaker: when unsure, `answer`.** The costs are asymmetric -- a misrouted answer costs one click on a highlighted card; a misrouted navigation hijacks the page.
+- **Few-shot examples covering both classes**, written with the dashboard's actual service names. At minimum these four patterns:
+  - "which site has my documents?" → `{"action":"answer"}`
+  - "what can I use for backups?" → `{"action":"answer"}`
+  - "go to jellyfin" → `{"action":"navigate","service":"Jellyfin"}`
+  - "I want to watch a movie" → `{"action":"navigate","service":"Jellyfin"}`
+
+  The examples do more of the work than the instructions. The case the model gets wrong without them is a *question* that names or implies exactly one service ("which site has documents?") -- the first example exists precisely for that. Do not skip them.
 
 ### Navigation safety rules
 
@@ -80,4 +94,4 @@ These come from a debug session where the API misbehaved. Bake them into any imp
 
 The dashboard must work perfectly with no AI present: Firefox, Safari, older Chrome, Chrome without the flag enabled. If `LanguageModel` is undefined or unavailable, the affordance never appears -- text filtering still works, links still work, no warnings, no broken UI.
 
-**The screenshot eval cannot verify this feature.** Headless Chrome has no provisioned on-device model, so the screenshot always shows the no-AI state -- a broken affordance and a correctly hidden one look identical. After generating, verify by source review: check that each `availability()` state maps to the behavior in correctness rule 1, that the badge has an explicit reveal rule (the `ai-ready` class), and that the router falls through to the answer path on every failure.
+**The screenshot eval cannot verify this feature.** Headless Chrome has no provisioned on-device model, so the screenshot always shows the no-AI state -- a broken affordance and a correctly hidden one look identical. After generating, verify by source review: check that each `availability()` state maps to the behavior in correctness rule 1, that the badge has an explicit reveal rule (the `ai-ready` class), that the router falls through to the answer path on every failure, and that the router prompt contains the question-vs-intent criterion, the answer-by-default tie-breaker, and the few-shot examples.
