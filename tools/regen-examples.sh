@@ -35,6 +35,10 @@ RUNS=(
   "minimalist-hifi|claude|examples/minimalist-hifi|examples/minimalist-hifi/klangstuhl_design_system.zip|"
 )
 
+# Gemini CLI regression: without an explicit model flag it only offers
+# older 2.5-era models. Pin the current one.
+GEMINI_ARGS=(--model gemini-3.1-pro)
+
 PROMPT_PLAIN="Let's create a dashboard for my homelab.  I've included the list of services and preferences in the config directory."
 PROMPT_DS="Let's create a dashboard for my homelab.  I've included the list of services and preferences in the config directory.  Please use the design system at @design_system.zip"
 PROMPT_DEFAULT_DS="Let's create a dashboard for my homelab.  I've included the list of services and preferences; please use the design system at @design_system.zip ."
@@ -123,6 +127,11 @@ do_run() {
     # Fresh dist for a from-scratch generation.
     find dist -mindepth 1 ! -name '.placeholder' -delete 2>/dev/null || true
 
+    # Sessions unpack design systems into /tmp and don't clean up after
+    # themselves; stale files there can leak a previous run's design system
+    # into this one.
+    rm -rf /tmp/design*system* /tmp/Design*System* 2>/dev/null || true
+
     # Pick the prompt.
     local prompt="$PROMPT_PLAIN"
     if [[ $needs_ds -eq 1 ]]; then
@@ -152,7 +161,12 @@ do_run() {
     read -r -p "Press Enter to launch $agent... "
 
     touch .regen-stamp
-    "$agent" || true          # the session's exit code doesn't gate the copy-back
+    # The session's exit code doesn't gate the copy-back.
+    if [[ "$agent" == "gemini" ]]; then
+        "$agent" "${GEMINI_ARGS[@]}" || true
+    else
+        "$agent" || true
+    fi
     echo ""
 
     # Collect the transcript: newest root-level .txt/.md created since launch.
@@ -198,9 +212,12 @@ case "${1:-}" in
     restore)   restore_personal ;;
     all)
         for run in "${RUNS[@]}"; do
-            IFS='|' read -r id _ _ _ _ <<< "$run"
+            IFS='|' read -r id agent _ _ _ <<< "$run"
+            read -r -p "Run '$id' ($agent)? [Y/n] " ans || ans=""
+            case "$ans" in
+                [nN]*) echo "(run '$id' skipped)"; continue ;;
+            esac
             do_run "$id" || echo "(run '$id' skipped)"
-            read -r -p "Press Enter for the next run (Ctrl-C to stop here)... " || true
         done
         echo "All runs complete. Now: tools/regen-examples.sh restore"
         ;;
