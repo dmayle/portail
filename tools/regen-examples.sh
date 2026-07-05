@@ -27,12 +27,12 @@ BACKUP=.regen-backup
 # Suffix "" -> index.html, screenshot.png, transcript.txt; "-design-system"
 # -> the -design-system names.
 RUNS=(
-  "default|claude|examples/default||"
-  "default-ds|gemini|examples/default|DEFAULT_DS_ZIP|-design-system"
-  "cyberpunk-gaming|claude|examples/cyberpunk-gaming|examples/cyberpunk-gaming/neon_frame_design_system.zip|"
-  "organic-coop|gemini|examples/organic-coop|examples/organic-coop/verdant_table_design_system.zip|"
-  "law-firm|claude|examples/law-firm|examples/law-firm/whitmore_and_associates_design_system.zip|"
-  "minimalist-hifi|gemini|examples/minimalist-hifi|examples/minimalist-hifi/klangstuhl_design_system.zip|"
+  "default|gemini|examples/default||"
+  "default-ds|claude|examples/default|DEFAULT_DS_ZIP|-design-system"
+  "cyberpunk-gaming|gemini|examples/cyberpunk-gaming|examples/cyberpunk-gaming/neon_frame_design_system.zip|"
+  "organic-coop|claude|examples/organic-coop|examples/organic-coop/verdant_table_design_system.zip|"
+  "law-firm|gemini|examples/law-firm|examples/law-firm/whitmore_and_associates_design_system.zip|"
+  "minimalist-hifi|claude|examples/minimalist-hifi|examples/minimalist-hifi/klangstuhl_design_system.zip|"
 )
 
 PROMPT_PLAIN="Let's create a dashboard for my homelab.  I've included the list of services and preferences in the config directory."
@@ -70,11 +70,13 @@ restore_personal() {
 
 list_runs() {
     echo "Run order (tools/regen-examples.sh <run-id>):"
-    local i=1
+    local i=1 shown
     for run in "${RUNS[@]}"; do
         IFS='|' read -r id agent dir zip suffix <<< "$run"
+        shown="$zip"
+        [[ "$zip" == "DEFAULT_DS_ZIP" ]] && shown="${DEFAULT_DS_ZIP:-\$DEFAULT_DS_ZIP (currently unset)}"
         printf "  %d. %-18s %-7s %s%s\n" "$i" "$id" "$agent" "$dir" \
-            "$([[ -n "$zip" ]] && echo "  (ds: $zip)")"
+            "$([[ -n "$shown" ]] && echo "  (ds: $shown)")"
         i=$((i+1))
     done
     echo ""
@@ -88,14 +90,10 @@ do_run() {
         [[ "$rid" == "$id" ]] && { found=1; break; }
     done
     [[ $found -eq 1 ]] || { echo "Unknown run id: $id"; list_runs; exit 1; }
-    if [[ "$zip" == "DEFAULT_DS_ZIP" ]]; then
-        zip="${DEFAULT_DS_ZIP:-}"
-        if [[ -z "$zip" ]]; then
-            echo "ERROR: run '$id' uses a design system that is not part of this repo."
-            echo "Provide it via:  DEFAULT_DS_ZIP=/path/to/zip tools/regen-examples.sh $id"
-            exit 1
-        fi
-    fi
+
+    local needs_ds=0
+    [[ -n "$zip" ]] && needs_ds=1
+    [[ "$zip" == "DEFAULT_DS_ZIP" ]] && zip="${DEFAULT_DS_ZIP:-}"
     zip="${zip/#\~/$HOME}"
 
     command -v "$agent" >/dev/null || { echo "ERROR: '$agent' CLI not found on PATH"; exit 1; }
@@ -107,11 +105,19 @@ do_run() {
     cp "$dir/config/services.yaml"    config/services.yaml
     rm -f config/deploy.yaml
 
-    # Stage (or clear) the design system slot at the repo root.
+    # Stage (or clear) the design system slot at the repo root. Never bail
+    # out mid-sequence over a missing zip -- ask for it instead.
     rm -f design_system.zip
-    if [[ -n "$zip" ]]; then
-        [[ -f "$zip" ]] || { echo "ERROR: design system not found: $zip"; exit 1; }
+    if [[ $needs_ds -eq 1 ]]; then
+        while [[ -z "$zip" || ! -f "$zip" ]]; do
+            [[ -n "$zip" ]] && echo "Design system not found: $zip"
+            echo "Run '$id' needs a design system zip (not part of this repo)."
+            read -r -e -p "Path to the zip (empty skips this run): " zip
+            [[ -z "$zip" ]] && { echo "Skipped run '$id'."; return 1; }
+            zip="${zip/#\~/$HOME}"
+        done
         cp "$zip" design_system.zip
+        echo "staged design system: $zip -> design_system.zip ($(du -h design_system.zip | cut -f1))"
     fi
 
     # Fresh dist for a from-scratch generation.
@@ -119,7 +125,7 @@ do_run() {
 
     # Pick the prompt.
     local prompt="$PROMPT_PLAIN"
-    if [[ -n "$zip" ]]; then
+    if [[ $needs_ds -eq 1 ]]; then
         prompt="$PROMPT_DS"
         [[ "$id" == "default-ds" ]] && prompt="$PROMPT_DEFAULT_DS"
     fi
@@ -127,6 +133,7 @@ do_run() {
     echo ""
     echo "================================================================"
     echo " Run: $id   agent: $agent   example: $dir"
+    echo " Staged: config from $dir/config/ · design system: $([[ -f design_system.zip ]] && echo "design_system.zip in place" || echo none)"
     echo "================================================================"
     echo ""
     echo "Paste this prompt:"
@@ -192,7 +199,7 @@ case "${1:-}" in
     all)
         for run in "${RUNS[@]}"; do
             IFS='|' read -r id _ _ _ _ <<< "$run"
-            do_run "$id"
+            do_run "$id" || echo "(run '$id' skipped)"
             read -r -p "Press Enter for the next run (Ctrl-C to stop here)... " || true
         done
         echo "All runs complete. Now: tools/regen-examples.sh restore"
