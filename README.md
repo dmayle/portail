@@ -25,7 +25,7 @@ telemetry, no external dependencies beyond CDN icons.
 Each example below is the result of one conversation with an AI agent
 from the same starting repo — the only thing that changed is the
 service list, the preferences, and (sometimes) an imported design
-system. Click through to [`examples/`](examples/README.md) for the
+system. Each one is a live page on the [project site](https://dmayle.github.io/portail/), with the
 exact prompts and configs used.
 
 ### Default — no design system
@@ -33,7 +33,7 @@ exact prompts and configs used.
 What you get out of the box: dark theme, acid chartreuse accent, flat
 grid.
 
-![Default dashboard](examples/default/output/screenshot.png)
+![Default dashboard](https://dmayle.github.io/portail/examples/default/output/screenshot.png)
 
 ### Default — with the project's own design system applied
 
@@ -41,35 +41,35 @@ Same service list, same config — with the project's design system
 imported. Adds a sidebar, summary stats, search bar, richer cards, and
 on-device AI search via Chrome's Prompt API.
 
-![Default with design system](examples/default/output/screenshot-design-system.png)
+![Default with design system](https://dmayle.github.io/portail/examples/default/output/screenshot-design-system.png)
 
 ### Cyberpunk gaming — *NEON_FRAME*
 
 > "Neon-on-black, glitch art, CRT scan lines, but tasteful — more Blade
 > Runner than Hot Topic."
 
-![NEON_FRAME](examples/cyberpunk-gaming/output/screenshot.png)
+![NEON_FRAME](https://dmayle.github.io/portail/examples/cyberpunk-gaming/output/screenshot.png)
 
 ### Organic co-op — *Verdant Table*
 
 > "Warm, grounded, inviting. Terracotta, sage green, cream,
 > sun-bleached wood. Farmer's market website, not a tech company."
 
-![Verdant Table](examples/organic-coop/output/screenshot.png)
+![Verdant Table](https://dmayle.github.io/portail/examples/organic-coop/output/screenshot.png)
 
 ### Law firm — *Whitmore & Associates*
 
 > "Restrained, authoritative, timeless. Navy, charcoal, ivory, subtle
 > gold. Wood-paneled library, not WeWork."
 
-![Whitmore & Associates](examples/law-firm/output/screenshot.png)
+![Whitmore & Associates](https://dmayle.github.io/portail/examples/law-firm/output/screenshot.png)
 
 ### Minimalist hi-fi — *Klangstuhl*
 
 > "Brutally minimal — lots of whitespace, hairline borders, one accent
 > color. If Dieter Rams made a dashboard."
 
-![Klangstuhl](examples/minimalist-hifi/output/screenshot.png)
+![Klangstuhl](https://dmayle.github.io/portail/examples/minimalist-hifi/output/screenshot.png)
 
 ---
 
@@ -159,10 +159,10 @@ repo root, and tell the agent:
 
 The agent unpacks the bundle, reads the tokens, layout patterns, and
 asset guidelines, and produces a dashboard that uses them end-to-end.
-`examples/cyberpunk-gaming`, `examples/organic-coop`,
-`examples/law-firm`, and `examples/minimalist-hifi` each include the
-design system bundle that produced them and the prompt that produced
-the design system — useful as reference material.
+The [examples on the project site](https://dmayle.github.io/portail/#examples)
+for the cyberpunk, co-op, law firm, and hi-fi dashboards each include
+the design system bundle that produced them and the prompt that
+produced the design system — useful as reference material.
 
 ---
 
@@ -219,7 +219,6 @@ dist/
   index.html               Generated dashboard (gitignored)
   screenshot.png           Captured by tools/screenshot.sh (gitignored)
 evals/criteria.md          Self-evaluation rubric (the agent scores itself out of 14)
-examples/                  Five worked examples with prompts, configs, transcripts, screenshots
 tools/                     discover.sh, test-discovery.sh, validate.sh, build.sh, screenshot.sh
 ```
 

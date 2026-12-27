@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# regen-examples.sh - Interactively regenerate the examples/ dashboards.
+# regen-examples.sh - Interactively regenerate the example dashboards on the project site.
 #
 # Usage:
 #   tools/regen-examples.sh              # list runs and their order
@@ -19,6 +19,13 @@ cd "$(dirname "$0")/.."
 
 BACKUP=.regen-backup
 
+# The examples live on the gh-pages branch, not here: a fresh clone of main
+# must not contain finished dashboards for an agent to copy. Check that
+# branch out beside this repo (git worktree add ../portail-site gh-pages)
+# or point PORTAIL_EXAMPLES at wherever its examples/ directory is.
+EX="${PORTAIL_EXAMPLES:-../portail-site/examples}"
+[[ -d "$EX" ]] || { echo "No examples directory at $EX -- see the comment above EX in this script." >&2; exit 1; }
+
 # id | agent | example dir | design system zip ("" = none) | output suffix
 # The zip path is relative to the repo root; a leading ~ is expanded. The
 # default-ds variant's design system is intentionally not part of this repo:
@@ -27,12 +34,12 @@ BACKUP=.regen-backup
 # Suffix "" -> index.html, screenshot.png, transcript.txt; "-design-system"
 # -> the -design-system names.
 RUNS=(
-  "default|gemini|examples/default||"
-  "default-ds|claude|examples/default|DEFAULT_DS_ZIP|-design-system"
-  "cyberpunk-gaming|gemini|examples/cyberpunk-gaming|examples/cyberpunk-gaming/neon_frame_design_system.zip|"
-  "organic-coop|claude|examples/organic-coop|examples/organic-coop/verdant_table_design_system.zip|"
-  "law-firm|gemini|examples/law-firm|examples/law-firm/whitmore_and_associates_design_system.zip|"
-  "minimalist-hifi|claude|examples/minimalist-hifi|examples/minimalist-hifi/klangstuhl_design_system.zip|"
+  "default|gemini|$EX/default||"
+  "default-ds|claude|$EX/default|DEFAULT_DS_ZIP|-design-system"
+  "cyberpunk-gaming|gemini|$EX/cyberpunk-gaming|$EX/cyberpunk-gaming/neon_frame_design_system.zip|"
+  "organic-coop|claude|$EX/organic-coop|$EX/organic-coop/verdant_table_design_system.zip|"
+  "law-firm|gemini|$EX/law-firm|$EX/law-firm/whitmore_and_associates_design_system.zip|"
+  "minimalist-hifi|claude|$EX/minimalist-hifi|$EX/minimalist-hifi/klangstuhl_design_system.zip|"
 )
 
 # Gemini CLI regression: without an explicit model flag it only offers
