@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Whitmore &amp; Associates — Firm Portal. Internal systems and document services.">
+  <meta name="theme-color" content="#0F1E33">
+  <title>Whitmore &amp; Associates · Firm Portal</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="colors_and_type.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg-page);
+      color: var(--fg-primary);
+      font-family: var(--font-serif);
+      font-size: var(--fs-400);
+      line-height: var(--lh-loose);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    img { display: block; max-width: 100%; }
+
+    /* ---------- top bar -------------------------------------------------- */
+    .topbar {
+      background: var(--w-navy);
+      color: var(--w-ivory);
+      border-bottom: 1px solid var(--w-rule-ivory);
+    }
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 18px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      text-decoration: none;
+    }
+    .brand-name,
+    .brand-amp {
+      font-family: var(--font-display);
+      font-size: 17px;
+      letter-spacing: 0.06em;
+      font-weight: 500;
+      color: var(--w-ivory);
+    }
+    .brand-amp {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--w-gold);
+      letter-spacing: 0;
+    }
+    .topbar-meta {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(246, 241, 230, 0.62);
+    }
+    .topbar-meta .pip {
+      display: inline-block;
+      width: 6px; height: 6px;
+      border-radius: 999px;
+      background: var(--w-gold);
+      margin-right: 10px;
+      vertical-align: middle;
+    }
+
+    /* ---------- masthead ------------------------------------------------- */
+    main { flex: 1; }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+    .masthead {
+      padding: 72px 0 56px;
+      border-bottom: 1px solid var(--rule-fine);
+    }
+    .masthead-inner {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 56px;
+      align-items: end;
+    }
+    .eyebrow {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--w-gold);
+      display: block;
+      margin-bottom: 12px;
+    }
+    .rule {
+      display: block;
+      width: 28px;
+      height: 2px;
+      background: var(--w-gold);
+      margin-bottom: 22px;
+    }
+    h1.masthead-title {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: clamp(40px, 5.4vw, 64px);
+      line-height: 1.08;
+      letter-spacing: -0.015em;
+      color: var(--w-navy);
+      margin: 0 0 22px;
+    }
+    h1.masthead-title em {
+      font-style: italic;
+      font-weight: 400;
+    }
+    h1.masthead-title .amp {
+      color: var(--w-gold);
+      font-style: italic;
+    }
+    .lede {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 19px;
+      line-height: 1.6;
+      color: var(--w-charcoal-2);
+      max-width: 48ch;
+      margin: 0;
+    }
+    .colophon {
+      border-left: 1px solid var(--rule-fine);
+      padding-left: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .colophon-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    .colophon-row .label { color: var(--fg-muted); }
+    .colophon-row .value { color: var(--w-navy); font-weight: 500; }
+
+    /* ---------- groups & sections --------------------------------------- */
+    .groups {
+      padding: 56px 0 80px;
+      display: flex;
+      flex-direction: column;
+      gap: 56px;
+    }
+    .group-head {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      gap: 24px;
+      margin-bottom: 22px;
+    }
+    .group-head .titleblock { display: flex; flex-direction: column; }
+    .group-head h2 {
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: 30px;
+      line-height: 1.15;
+      letter-spacing: -0.005em;
+      color: var(--w-navy);
+      margin: 0;
+    }
+    .group-count {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--fg-muted);
+      padding-bottom: 6px;
+    }
+    .group-count strong {
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: 20px;
+      letter-spacing: 0;
+      color: var(--w-navy);
+      margin-right: 6px;
+    }
+
+    /* ---------- cards ---------------------------------------------------- */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    @media (min-width: 1024px) {
+      .cards { grid-template-columns: repeat(3, 1fr); }
+    }
+    .card {
+      background: var(--w-paper);
+      border: 1px solid var(--rule-fine);
+      padding: 20px 22px 22px;
+      border-radius: 3px;
+      box-shadow: var(--shadow-card);
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: box-shadow 200ms var(--ease-standard),
+                  border-color 200ms var(--ease-standard);
+      position: relative;
+    }
+    .card:hover,
+    .card:focus-visible {
+      border-color: var(--w-gold);
+      box-shadow: 0 2px 0 rgba(15, 30, 51, 0.05), 0 6px 18px rgba(15, 30, 51, 0.08);
+      outline: none;
+    }
+    .card:hover .card-action,
+    .card:focus-visible .card-action {
+      color: var(--w-gold-deep);
+    }
+    .card-rule {
+      display: block;
+      width: 24px;
+      height: 2px;
+      background: var(--w-gold);
+      margin-bottom: 2px;
+    }
+    .card-eyebrow {
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--w-charcoal-3);
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 2px;
+    }
+    .card-icon {
+      flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--w-ivory);
+      border: 1px solid var(--rule-fine);
+      border-radius: 3px;
+      padding: 5px;
+    }
+    .card-icon img {
+      width: 20px;
+      height: 20px;
+      object-fit: contain;
+    }
+    .card-title {
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: 19px;
+      line-height: 1.2;
+      color: var(--w-navy);
+      margin: 0;
+      letter-spacing: -0.005em;
+    }
+    .card-desc {
+      font-family: var(--font-serif);
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--w-charcoal-2);
+      margin: 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 6px;
+      padding-top: 12px;
+      border-top: 1px solid var(--rule-fine);
+    }
+    .card-host {
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      text-transform: lowercase;
+      color: var(--fg-muted);
+      font-variant-numeric: tabular-nums;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 60%;
+    }
+    .card-action {
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--w-navy);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: color 120ms var(--ease-standard);
+    }
+    .card-action svg {
+      transition: transform 200ms var(--ease-standard);
+    }
+    .card:hover .card-action svg,
+    .card:focus-visible .card-action svg {
+      transform: translateX(2px);
+    }
+
+    /* ---------- footer --------------------------------------------------- */
+    footer {
+      background: var(--w-ivory-2);
+      border-top: 1px solid var(--rule-fine);
+      padding: 40px 0 32px;
+      margin-top: auto;
+    }
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .footer-seal { display: flex; align-items: center; gap: 16px; }
+    .footer-seal img { width: 52px; height: 52px; }
+    .footer-text {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--w-charcoal-2);
+      max-width: 32ch;
+      margin: 0;
+    }
+    .footer-meta {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--fg-muted);
+      text-align: right;
+    }
+    .footer-meta .line { display: block; }
+
+    /* ---------- responsive ---------------------------------------------- */
+    @media (max-width: 760px) {
+      .topbar-inner { padding: 16px 20px; gap: 12px; }
+      .topbar-meta { display: none; }
+      .container { padding: 0 20px; }
+      .footer-inner { padding: 0 20px; flex-direction: column; align-items: flex-start; }
+      .footer-meta { text-align: left; }
+      .masthead { padding: 48px 0 40px; }
+      .masthead-inner {
+        grid-template-columns: 1fr;
+        gap: 32px;
+        align-items: start;
+      }
+      .colophon {
+        border-left: none;
+        border-top: 1px solid var(--rule-fine);
+        padding-left: 0;
+        padding-top: 20px;
+      }
+      h1.masthead-title { font-size: 38px; }
+      .cards { grid-template-columns: 1fr; }
+      .group-head { grid-template-columns: 1fr; gap: 6px; }
+      .group-count { padding-bottom: 0; }
+    }
+
+    ::selection { background: var(--w-gold-soft); color: var(--w-navy); }
+  </style>
+</head>
+<body>
+  <header class="topbar" role="banner">
+    <div class="topbar-inner">
+      <a class="brand" href="#" aria-label="Whitmore and Associates">
+        <span class="brand-name">WHITMORE</span>
+        <span class="brand-amp">&amp;</span>
+        <span class="brand-name">ASSOCIATES</span>
+      </a>
+      <span class="topbar-meta"><span class="pip" aria-hidden="true"></span>Firm Portal · Internal</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="masthead">
+      <div class="container">
+        <div class="masthead-inner">
+          <div>
+            <span class="eyebrow">Counsel · Since 1965</span>
+            <span class="rule" aria-hidden="true"></span>
+            <h1 class="masthead-title">The firm<span class="amp">,</span> <em>at hand.</em></h1>
+            <p class="lede">A directory of the systems the practice runs on. Document archives, internal references, and the credentials and identity infrastructure that ties them together.</p>
+          </div>
+          <aside class="colophon" aria-label="Portal metadata">
+            <div class="colophon-row">
+              <span class="label">Office</span>
+              <span class="value">New York</span>
+            </div>
+            <div class="colophon-row">
+              <span class="label">Updated</span>
+              <span class="value">20 May 2026</span>
+            </div>
+            <div class="colophon-row">
+              <span class="label">Services</span>
+              <span class="value">Five on file</span>
+            </div>
+            <div class="colophon-row">
+              <span class="label">Access</span>
+              <span class="value">Members of the firm</span>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="groups" aria-label="Services">
+      <div class="container">
+
+        <div class="group">
+          <div class="group-head">
+            <div class="titleblock">
+              <span class="eyebrow">I · Records</span>
+              <span class="rule" aria-hidden="true"></span>
+              <h2>Document Management</h2>
+            </div>
+            <span class="group-count"><strong>02</strong> services</span>
+          </div>
+          <div class="cards">
+            <a class="card" href="http://docs.firm.local">
+              <span class="card-rule" aria-hidden="true"></span>
+              <span class="card-eyebrow">Archive</span>
+              <div class="card-head">
+                <span class="card-icon"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/paperless-ngx.svg" alt="" width="20" height="20" loading="lazy"></span>
+                <h3 class="card-title">Paperless-ngx</h3>
+              </div>
+              <p class="card-desc">Case file and document archive. Indexed correspondence, filings, and engagement letters.</p>
+              <div class="card-foot">
+                <span class="card-host">docs.firm.local</span>
+                <span class="card-action">Open
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 5l7 7-7 7"/></svg>
+                </span>
+              </div>
+            </a>
+
+            <a class="card" href="http://wiki.firm.local">
+              <span class="card-rule" aria-hidden="true"></span>
+              <span class="card-eyebrow">Knowledge</span>
+              <div class="card-head">
+                <span class="card-icon"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/bookstack.svg" alt="" width="20" height="20" loading="lazy"></span>
+                <h3 class="card-title">Bookstack</h3>
+              </div>
+              <p class="card-desc">Internal knowledge base. Practice notes, precedent, and procedural references maintained by the firm.</p>
+              <div class="card-foot">
+                <span class="card-host">wiki.firm.local</span>
+                <span class="card-action">Open
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 5l7 7-7 7"/></svg>
+                </span>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="group-head">
+            <div class="titleblock">
+              <span class="eyebrow">II · Infrastructure</span>
+              <span class="rule" aria-hidden="true"></span>
+              <h2>Internal Systems</h2>
+            </div>
+            <span class="group-count"><strong>03</strong> services</span>
+          </div>
+          <div class="cards">
+            <a class="card" href="http://git.firm.local:3000">
+              <span class="card-rule" aria-hidden="true"></span>
+              <span class="card-eyebrow">Versioning</span>
+              <div class="card-head">
+                <span class="card-icon"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/gitea.svg" alt="" width="20" height="20" loading="lazy"></span>
+                <h3 class="card-title">Gitea</h3>
+              </div>
+              <p class="card-desc">Policy and template versioning. Source of record for engagement templates and procedural materials.</p>
+              <div class="card-foot">
+                <span class="card-host">git.firm.local:3000</span>
+                <span class="card-action">Open
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 5l7 7-7 7"/></svg>
+                </span>
+              </div>
+            </a>
+
+            <a class="card" href="http://vault.firm.local">
+              <span class="card-rule" aria-hidden="true"></span>
+              <span class="card-eyebrow">Credentials</span>
+              <div class="card-head">
+                <span class="card-icon"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/vaultwarden.svg" alt="" width="20" height="20" loading="lazy"></span>
+                <h3 class="card-title">Vaultwarden</h3>
+              </div>
+              <p class="card-desc">Credential management. Shared secrets for client systems, retained under the firm's security protocols.</p>
+              <div class="card-foot">
+                <span class="card-host">vault.firm.local</span>
+                <span class="card-action">Open
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 5l7 7-7 7"/></svg>
+                </span>
+              </div>
+            </a>
+
+            <a class="card" href="http://auth.firm.local">
+              <span class="card-rule" aria-hidden="true"></span>
+              <span class="card-eyebrow">Identity</span>
+              <div class="card-head">
+                <span class="card-icon"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/authelia.svg" alt="" width="20" height="20" loading="lazy"></span>
+                <h3 class="card-title">Authelia</h3>
+              </div>
+              <p class="card-desc">Single sign-on portal. Member authentication and access control across the firm's internal systems.</p>
+              <div class="card-foot">
+                <span class="card-host">auth.firm.local</span>
+                <span class="card-action">Open
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 5l7 7-7 7"/></svg>
+                </span>
+              </div>
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-seal">
+        <img src="assets/seal.svg" alt="Whitmore and Associates seal" width="52" height="52">
+        <p class="footer-text">Counsel for the boardroom, since 1965.</p>
+      </div>
+      <div class="footer-meta">
+        <span class="line">© MMXXVI Whitmore &amp; Associates</span>
+        <span class="line">Internal use only · Attorney work product</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

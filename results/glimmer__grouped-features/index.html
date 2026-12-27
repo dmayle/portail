@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lighthouse Row</title>
+<meta name="description" content="Lighthouse Row homelab dashboard">
+<meta name="theme-color" content="#FAF6F0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23E4572E'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+<style>
+:root{
+  --bg:#FAF6F0; --surface:#FFFFFF; --border:#E3D9CB; --text:#241A12; --secondary:#6B5A4D;
+  --accent:#E4572E; --accent-dark:#B93E1A; --accent-muted:rgba(228,87,46,.12);
+  --gap:20px; --pad:20px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;line-height:1.45}
+.wrap{max-width:1400px;margin:0 auto;padding:24px}
+header{margin-bottom:20px}
+h1{font-size:1.5rem;font-weight:700;margin:0 0 4px}
+.tagline{color:var(--secondary);font-size:.9rem;margin:0}
+.search-wrap{display:flex;align-items:center;gap:8px;margin-top:16px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:6px 12px;max-width:560px}
+.search-wrap:focus-within{border-color:var(--accent);outline:2px solid var(--accent-muted)}
+.search-wrap input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:.95rem;color:var(--text)}
+.ai-badge{display:none;align-items:center;font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--accent);border-radius:999px;padding:3px 8px;flex:none}
+.search-wrap.ai-ready .ai-badge{display:inline-flex}
+kbd.hint{font-family:inherit;font-size:.75rem;color:var(--secondary);border:1px solid var(--border);border-radius:6px;padding:2px 6px;flex:none}
+.mic{display:none;align-items:center;justify-content:center;flex:none;width:32px;height:32px;border:0;background:transparent;color:var(--secondary);border-radius:50%;cursor:pointer;padding:0}
+.mic.ready{display:inline-flex}
+.mic:hover{color:var(--accent)}
+.mic.listening{color:var(--accent);animation:pulse 1.2s ease-in-out infinite}
+.mic svg{width:20px;height:20px;fill:currentColor}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+#ai-banner{display:none;margin:0 0 16px;background:var(--surface);border:1px solid var(--accent);border-left:4px solid var(--accent);border-radius:12px;padding:14px 16px;max-width:900px}
+#ai-banner.show{display:block}
+#ai-banner p{margin:0;font-size:.95rem}
+#ai-banner .close{float:right;border:0;background:none;color:var(--secondary);cursor:pointer;font-size:1.1rem;line-height:1;padding:2px 4px}
+.group{margin-bottom:32px}
+.group h2{font-size:1.1rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--accent-dark);border-bottom:1px solid var(--border);padding-bottom:8px;margin:0 0 16px}
+.grid{display:grid;gap:var(--gap);grid-template-columns:1fr}
+.card{display:flex;gap:14px;align-items:flex-start;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:var(--pad);text-decoration:none;color:var(--text);transition:border-color 150ms,background 150ms}
+.card:hover{border-color:var(--accent);background:#FFF9F4}
+.card .icon{flex:none;width:40px;height:40px;display:flex;align-items:center;justify-content:center}
+.card .icon img{width:40px;height:40px;object-fit:contain;display:block}
+.card .icon .material-symbols-outlined{font-size:40px;color:var(--accent-dark)}
+.card .body{min-width:0}
+.card .name{display:block;font-size:1rem;font-weight:600}
+.card .desc{display:block;font-size:.85rem;color:var(--secondary);margin-top:3px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.card.hidden{display:none}
+.group.hidden{display:none}
+.card.dim{opacity:.35}
+.card.highlight{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-muted)}
+@media (min-width:640px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:1024px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:1440px){.grid{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:639px){.wrap{padding:16px}kbd.hint{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Lighthouse Row</h1>
+    <p class="tagline">Home, family and lab services in one place.</p>
+    <div class="search-wrap" id="searchWrap">
+      <input type="search" id="search" placeholder="Search services…  (press Enter to ask AI)" aria-label="Search services" autocomplete="off">
+      <span class="ai-badge" id="aiBadge">AI</span>
+      <kbd class="hint">⌘K</kbd>
+      <button type="button" class="mic" id="micBtn" aria-label="Search by voice" title="Search by voice">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <div id="ai-banner" role="status" aria-live="polite"><button class="close" id="aiClose" aria-label="Dismiss AI answer">×</button><p id="aiText"></p></div>
+
+    <section class="group" data-group>
+      <h2>Media</h2>
+      <div class="grid">
+        <a class="card" href="https://movies.lighthouse.example" target="_blank" rel="noopener" data-name="Movie Night" data-url="https://movies.lighthouse.example"><span class="icon"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/plex-light.svg" alt="" loading="lazy"></span><span class="body"><span class="name">Movie Night</span><span class="desc">Plex media server</span></span></a>
+        <a class="card" href="https://requests.lighthouse.example" target="_blank" rel="noopener" data-name="Ask for a Film" data-url="https://requests.lighthouse.example"><span class="icon"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/overseerr.svg" alt="" loading="lazy"></span><span class="body"><span class="name">Ask for a Film</span><span class="desc">Overseerr request queue</span></span></a>
+        <a class="card" href="https://listen.lighthouse.example" target="_blank" rel="noopener" data-name="Audiobooks" data-url="https://listen.lighthouse.example"><span class="icon"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/audiobookshelf.svg" alt="" loading="lazy"></span><span class="body"><span class="name">Audiobooks</span><span class="desc">Audiobookshelf library</span></span></a>
+        <a class="card" href="https://music.lighthouse.example" target="_blank" rel="noopener" data-name="Music" data-url="https://music.lighthouse.example"><span class="icon"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/navidrome-light.svg" alt="" loading="lazy"></span><span class="body"><span class="name">Music</span><span class="desc">Navidrome music streaming</span></span></a>
+      </div>
+    </section>
+
+    <section class="group" data-group>
+      <h2>Family</h2>
+      <div class="grid">
+        <a class="card" href="https://photos.lighthouse.example" target="_blank" rel="noopener" data-name="Photos" data-url="https://photos.lighthouse.example"><span class="icon"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/immich.svg" alt="" loading="lazy"></span><span class="body"><span class="name">Photos</span><span class="desc">Immich photo library</span></span></a>
+        <a class="card" href="https://recipes.lighthouse.example" target="_blank" rel="noopener" data-name="Recipes" data-url="https://recipes.lighthouse.example"><span class="icon"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/mealie.svg" alt="" loading="lazy"></span><span class="body"><span class="name">Recipes</span><span class="desc">Mealie recipe box</span></span></a>
+        <a class="card" href="https://files.lighthouse.example" target="_blank" rel="noopener" data-name="Files" data-url="https://files.lighthouse.example"><span class="icon"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/nextcloud.svg" alt="" loading="lazy"></span><span class="body"><span class="name">Files</span><span class="desc">Nextcloud shared files</span></span></a>
+      </div>
+    </section>
+
+    <section class="group" data-group>
+      <h2>Reference</h2>
+      <div class="grid">
+        <a class="card" href="https://vault.lighthouse.example" target="_blank" rel="noopener" data-name="Passwords" data-url="https://vault.lighthouse.example"><span class="icon"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/vaultwarden-light.svg" alt="" loading="lazy"></span><span class="body"><span class="name">Passwords</span><span class="desc">Vaultwarden password manager</span></span></a>
+        <a class="card" href="https://manual.lighthouse.example" target="_blank" rel="noopener" data-name="House Manual" data-url="https://manual.lighthouse.example"><span class="icon"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/bookstack.svg" alt="" loading="lazy"></span><span class="body"><span class="name">House Manual</span><span class="desc">BookStack wiki for how the house works</span></span></a>
+      </div>
+    </section>
+
+    <section class="group" data-group>
+      <h2>House</h2>
+      <div class="grid">
+        <a class="card" href="https://home.lighthouse.example" target="_blank" rel="noopener" data-name="Lights and Heating" data-url="https://home.lighthouse.example"><span class="icon"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/home-assistant.svg" alt="" loading="lazy"></span><span class="body"><span class="name">Lights and Heating</span><span class="desc">Home Assistant automation</span></span></a>
+        <a class="card" href="https://cameras.lighthouse.example" target="_blank" rel="noopener" data-name="Cameras" data-url="https://cameras.lighthouse.example"><span class="icon"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/frigate-light.svg" alt="" loading="lazy"></span><span class="body"><span class="name">Cameras</span><span class="desc">Frigate camera recorder</span></span></a>
+        <a class="card" href="https://zigbee.lighthouse.example" target="_blank" rel="noopener" data-name="Sensors" data-url="https://zigbee.lighthouse.example"><span class="icon"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/zigbee2mqtt-light.svg" alt="" loading="lazy"></span><span class="body"><span class="name">Sensors</span><span class="desc">Zigbee2MQTT device bridge</span></span></a>
+      </div>
+    </section>
+
+    <section class="group" data-group>
+      <h2>Admin</h2>
+      <div class="grid">
+        <a class="card" href="https://graphs.lighthouse.example" target="_blank" rel="noopener" data-name="Graphs" data-url="https://graphs.lighthouse.example"><span class="icon"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/grafana.svg" alt="" loading="lazy"></span><span class="body"><span class="name">Graphs</span><span class="desc">Grafana monitoring dashboards</span></span></a>
+        <a class="card" href="https://status.lighthouse.example" target="_blank" rel="noopener" data-name="Is It Up?" data-url="https://status.lighthouse.example"><span class="icon"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/uptime-kuma.svg" alt="" loading="lazy"></span><span class="body"><span class="name">Is It Up?</span><span class="desc">Uptime Kuma status checks</span></span></a>
+        <a class="card" href="https://dns.lighthouse.example" target="_blank" rel="noopener" data-name="Ad Blocker" data-url="https://dns.lighthouse.example"><span class="icon"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/pi-hole.svg" alt="" loading="lazy"></span><span class="body"><span class="name">Ad Blocker</span><span class="desc">Pi-hole DNS filter</span></span></a>
+        <a class="card" href="https://machines.lighthouse.example" target="_blank" rel="noopener" data-name="Machines" data-url="https://machines.lighthouse.example"><span class="icon"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/proxmox-light.svg" alt="" loading="lazy"></span><span class="body"><span class="name">Machines</span><span class="desc">Proxmox virtual machine host</span></span></a>
+      </div>
+    </section>
+
+    <section class="group" data-group>
+      <h2>Dev</h2>
+      <div class="grid">
+        <a class="card" href="https://code.lighthouse.example" target="_blank" rel="noopener" data-name="Code" data-url="https://code.lighthouse.example"><span class="icon"><span class="material-symbols-outlined" aria-hidden="true">code</span></span><span class="body"><span class="name">Code</span><span class="desc">Forgejo git hosting</span></span></a>
+        <a class="card" href="https://editor.lighthouse.example" target="_blank" rel="noopener" data-name="Editor" data-url="https://editor.lighthouse.example"><span class="icon"><span class="material-symbols-outlined" aria-hidden="true">terminal</span></span><span class="body"><span class="name">Editor</span><span class="desc">code-server editor in the browser</span></span></a>
+        <a class="card" href="https://builds.lighthouse.example" target="_blank" rel="noopener" data-name="Builds" data-url="https://builds.lighthouse.example"><span class="icon"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/woodpecker-ci.svg" alt="" loading="lazy"></span><span class="body"><span class="name">Builds</span><span class="desc">Woodpecker CI pipelines</span></span></a>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function(){
+"use strict";
+var input=document.getElementById('search'), wrap=document.getElementById('searchWrap');
+var banner=document.getElementById('ai-banner'), aiText=document.getElementById('aiText');
+var cards=Array.prototype.slice.call(document.querySelectorAll('.card'));
+var groups=Array.prototype.slice.call(document.querySelectorAll('[data-group]'));
+var DEFAULT_PLACEHOLDER=input.placeholder;
+var navMap={}, serviceLines=[];
+cards.forEach(function(c){
+  navMap[c.getAttribute('data-name').toLowerCase()]=c.getAttribute('data-url');
+  var desc=c.querySelector('.desc')?c.querySelector('.desc').textContent:'';
+  serviceLines.push('- '+c.getAttribute('data-name')+': '+desc);
+});
+function unhideAll(){cards.forEach(function(c){c.classList.remove('hidden');c.classList.remove('dim');c.classList.remove('highlight');});groups.forEach(function(g){g.classList.remove('hidden');});}
+function filterCards(q){
+  q=q.trim().toLowerCase();
+  if(!q){unhideAll();return;}
+  cards.forEach(function(c){
+    var hay=(c.getAttribute('data-name')+' '+(c.querySelector('.desc')?c.querySelector('.desc').textContent:'')).toLowerCase();
+    c.classList.toggle('hidden', hay.indexOf(q)===-1);
+  });
+  groups.forEach(function(g){g.classList.toggle('hidden', !g.querySelector('.card:not(.hidden)'));});
+}
+function clearAi(){
+  if(window.__aiAbort){window.__aiAbort.abort();window.__aiAbort=null;}
+  banner.classList.remove('show'); aiText.textContent='';
+  cards.forEach(function(c){c.classList.remove('dim');c.classList.remove('highlight');});
+}
+input.addEventListener('input',function(){
+  if(!input.value.trim()){clearAi();filterCards('');}
+  else filterCards(input.value);
+});
+document.getElementById('aiClose').addEventListener('click',function(){clearAi();input.value='';filterCards('');input.focus();});
+
+/* ---------- AI Search (Prompt API) ---------- */
+var aiAvailable=false, answerSession=null, routerSession=null, aiController=null;
+var expectedInputs=[{type:'text',languages:['en']}], expectedOutputs=[{type:'text',languages:['en']}];
+function disableAi(){aiAvailable=false;answerSession=null;wrap.classList.remove('ai-ready');input.placeholder=DEFAULT_PLACEHOLDER;}
+function escapeRegExp(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
+function highlightFromText(text){
+  var matched=false;
+  cards.forEach(function(c){
+    var name=c.getAttribute('data-name');
+    var hit=new RegExp('\\b'+escapeRegExp(name)+'\\b','i').test(text);
+    if(hit){matched=true;c.classList.add('highlight');c.classList.remove('dim');}
+    else if(matched){/* second pass handles dimming */} 
+  });
+  if(!matched){cards.forEach(function(c){c.classList.remove('dim');c.classList.remove('highlight');});return;}
+  cards.forEach(function(c){
+    if(!c.classList.contains('highlight')) c.classList.add('dim');
+  });
+}
+function showBanner(text){aiText.textContent=text.replace(/[*_`]/g,'');banner.classList.add('show');}
+async function createAnswerSession(monitor){
+  if(answerSession){try{answerSession.destroy();}catch(e){} answerSession=null;}
+  var prompt='You answer questions about a home dashboard using only this service list. Each line is "Name: what it is".\n'+serviceLines.join('\n')+'\nAlways say the service\'s Name exactly as written before the colon; you may add what it is in brackets. Answer in 1-2 sentences of plain text, no markdown. Do not mention the dashboard itself or any hostnames.\nExample: "where are my photos?" -> "Photos (Immich photo library) has them."';
+  var opts={initialPrompts:[{role:'system',content:prompt}],expectedInputs:expectedInputs,expectedOutputs:expectedOutputs};
+  if(monitor) opts.monitor=monitor;
+  answerSession=await LanguageModel.create(opts);
+}
+async function ensureRouter(){
+  if(routerSession) return routerSession;
+  if(routerSession===null && window.__routerFailed) {}
+  var prompt='Route the user query. Questions get answers, intents get navigation. Interrogative phrasing ("which...", "what...", "where...", "does...") is answer even when exactly one service matches. navigate is only for imperative or desire phrasing ("go to...", "open...", "I want to watch a movie") that resolves to one obvious service. When unsure, answer.\nServices:\n'+serviceLines.join('\n')+'\nReply with only a JSON object {"action":"navigate"|"answer","service":"<exact service name>"}.\nExamples:\n"which site has my documents?" -> {"action":"answer"}\n"where can I find my photos?" -> {"action":"answer"}\n"what can I use for metrics?" -> {"action":"answer"}\n"go to Movie Night" -> {"action":"navigate","service":"Movie Night"}\n"I want to watch a movie" -> {"action":"navigate","service":"Movie Night"}\n"open Lights and Heating" -> {"action":"navigate","service":"Lights and Heating"}';
+  try{
+    routerSession=await LanguageModel.create({initialPrompts:[{role:'system',content:prompt}],expectedInputs:expectedInputs,expectedOutputs:expectedOutputs});
+  }catch(e){routerSession=null;throw e;}
+  return routerSession;
+}
+function isQuestion(q){
+  var first=q.trim().split(/\s+/)[0].toLowerCase().replace(/[^a-z]/g,'');
+  return ['which','what','where','who','whose','why','how','does','do','did','is','are','was','were','can','could','should','would','will'].indexOf(first)!==-1;
+}
+async function submitQuery(){
+  var q=input.value.trim();
+  if(!q||!aiAvailable||!answerSession) return;
+  unhideAll(); /* Enter: un-hide before AI, so highlight/dim applies to full grid */
+  if(window.__aiAbort) window.__aiAbort.abort();
+  var ctrl=new AbortController(); window.__aiAbort=ctrl; aiController=ctrl;
+  try{
+    if(!isQuestion(q)){
+      try{
+        var router=await ensureRouter();
+        var schema={type:'object',properties:{action:{type:'string',enum:['navigate','answer']},service:{type:'string',enum:cards.map(function(c){return c.getAttribute('data-name');})}},required:['action']};
+        var raw=await router.prompt('Query: "'+q+'" (Reply with only JSON: {"action":"navigate"|"answer","service":"<exact service name>"})',{responseConstraint:schema,omitResponseConstraintInput:true,signal:ctrl.signal});
+        var route=JSON.parse(raw);
+        if(route && route.action==='navigate' && route.service){
+          var url=navMap[String(route.service).toLowerCase()];
+          if(url){
+            cards.forEach(function(c){if(c.getAttribute('data-name')===route.service) c.classList.add('highlight');});
+            showBanner('Opening '+route.service+' →');
+            window.open(url,'_blank','noopener');
+            return;
+          }
+        }
+      }catch(e){
+        if(routerSession){try{routerSession.destroy();}catch(_){} routerSession=null;}
+        if(ctrl.signal.aborted) return;
+        /* router failure degrades to answer path */
+      }
+    }
+    var acc='';
+    try{
+      var stream=answerSession.promptStreaming(q,{signal:ctrl.signal});
+      for await (var chunk of stream){acc+=chunk; showBanner(acc); highlightFromText(acc);}
+    }catch(streamErr){
+      if(ctrl.signal.aborted) return;
+      var full=await answerSession.prompt(q,{signal:ctrl.signal});
+      acc=full; showBanner(acc); highlightFromText(acc);
+    }
+  }catch(err){
+    if(ctrl.signal.aborted) return;
+    disableAi();
+  }
+}
+input.addEventListener('keydown',function(e){
+  if(e.key==='Enter'){e.preventDefault(); submitQuery();}
+  else if(e.key==='Escape'){
+    if(window.__recog && window.__listening){try{window.__recog.stop();}catch(_){}}
+    clearAi(); input.value=''; filterCards(''); input.blur();
+  }
+});
+document.addEventListener('keydown',function(e){
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();input.focus();}
+  else if(e.key==='/'&&document.activeElement!==input){e.preventDefault();input.focus();}
+});
+if('LanguageModel' in window){
+  LanguageModel.availability({expectedInputs:expectedInputs,expectedOutputs:expectedOutputs}).then(async function(state){
+    if(state==='unavailable'){return;}
+    try{
+      var opts={};
+      if(state==='downloadable'||state==='downloading'){
+        opts.monitor=function(m){m.addEventListener('downloadprogress',function(ev){input.placeholder='Downloading local AI model… '+Math.round((ev.loaded||0)*100)+'%';});};
+      }
+      /* createAnswerSession accepts monitor; pass via wrapper */
+      var monitor=opts.monitor?function(m){m.addEventListener('downloadprogress',function(ev){input.placeholder='Downloading local AI model… '+Math.round((ev.loaded||0)*100)+'%';});}:null;
+      await createAnswerSession(monitor);
+      aiAvailable=true; wrap.classList.add('ai-ready'); input.placeholder='Search services…  (press Enter to ask AI)';
+    }catch(e){disableAi();}
+  }).catch(function(){});
+}
+
+/* ---------- Audio Input (Web Speech API) ---------- */
+var micBtn=document.getElementById('micBtn');
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR && window.isSecureContext){
+  micBtn.classList.add('ready');
+  var processLocally=false, speechState='unknown';
+  if(typeof SR.available==='function'){
+    SR.available({langs:['en-US'],processLocally:true}).then(function(s){
+      speechState=s;
+      if(s==='available') processLocally=true;
+      /* downloadable/downloading/unavailable/other: leave processLocally unset */
+    }).catch(function(){speechState='unknown';});
+  }
+  var recognition=null, listening=false;
+  function newRecognition(){
+    var r=new SR();
+    r.continuous=false; r.interimResults=true; r.lang='en-US';
+    if(processLocally) r.processLocally=true;
+    r.onresult=function(ev){
+      var transcript='', finalText='';
+      for(var i=0;i<ev.results.length;i++){
+        transcript+=ev.results[i][0].transcript;
+        if(ev.results[i].isFinal) finalText=ev.results[i][0].transcript;
+      }
+      input.value=transcript;
+      filterCards(transcript);
+      if(finalText){ input.value=finalText; filterCards(finalText); if(aiAvailable&&answerSession) submitQuery(); }
+    };
+    r.onerror=function(ev){
+      if(ev.error==='not-allowed'||ev.error==='audio-capture'||ev.error==='network'){micBtn.classList.remove('ready');}
+      /* no-speech: reset quietly in onend */
+    };
+    r.onend=function(){listening=false; micBtn.classList.remove('listening');};
+    return r;
+  }
+  micBtn.addEventListener('click',function(){
+    if(listening){
+      if(recognition){try{recognition.stop();}catch(_){}}
+      return;
+    }
+    if(!recognition) recognition=newRecognition();
+    if(speechState==='downloadable' && typeof SR.install==='function'){
+      try{ SR.install({langs:['en-US'],processLocally:true}).catch(function(){}); }catch(_){}
+    }
+    try{recognition.start(); listening=true; micBtn.classList.add('listening');}catch(e){listening=false;}
+  });
+  Object.defineProperty(window,'__recog',{get:function(){return recognition;}});
+  Object.defineProperty(window,'__listening',{get:function(){return listening;}});
+}
+})();
+</script>
+</body>
+</html>

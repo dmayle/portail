@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Klangstuhl</title>
+<meta name="description" content="Klangstuhl homelab dashboard">
+<meta name="theme-color" content="#F4F1EA">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23171513'/%3E%3Ctext x='8' y='12' text-anchor='middle' font-family='Geist, system-ui, sans-serif' font-weight='500' font-size='11' fill='%23F4F1EA'%3EK%3C/text%3E%3Ccircle cx='12' cy='13.5' r='0.9' fill='%23B5683D'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper:    #F4F1EA;
+  --ivory:    #FBF8F2;
+  --ink:      #171513;
+  --graphite: #5B5751;
+  --quiet:    #8B867E;
+  --hairline: #D9D3C7;
+  --copper:   #B5683D;
+  --copper-deep: #8C4F2D;
+  --font-sans: 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, monospace;
+  --fs-xs: 11px;
+  --fs-sm: 13px;
+  --fs-base: 15px;
+  --fs-lg: 22px;
+  --fs-xl: 32px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --dur: 300ms;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--fs-base);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 48px;
+}
+
+@media (max-width: 900px) {
+  .container { padding: 0 32px; }
+}
+
+/* Header */
+header {
+  padding: var(--space-7) 0 var(--space-6);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  position: relative;
+}
+
+.wordmark-text {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.wordmark-dot {
+  width: 3px;
+  height: 3px;
+  background: var(--copper);
+  margin-left: 1px;
+  align-self: flex-end;
+  margin-bottom: 2px;
+}
+
+/* Search */
+.search-wrap {
+  margin-top: var(--space-5);
+  position: relative;
+  max-width: 480px;
+}
+
+.search-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--hairline);
+  background: var(--ivory);
+  font-family: var(--font-sans);
+  font-size: var(--fs-base);
+  color: var(--ink);
+  outline: none;
+  transition: border-color var(--dur) var(--ease);
+}
+
+.search-input::placeholder {
+  color: var(--quiet);
+}
+
+.search-input:focus {
+  border-color: var(--copper);
+}
+
+/* Main */
+main {
+  padding: var(--space-7) 0;
+}
+
+/* Grid */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 24px;
+}
+
+@media (max-width: 640px) {
+  .grid { grid-template-columns: 1fr; }
+}
+
+/* Card */
+.card {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  border: 1px solid var(--hairline);
+  background: var(--ivory);
+  padding: var(--space-5);
+  transition: border-color var(--dur) var(--ease), opacity var(--dur) var(--ease);
+}
+
+.card:hover {
+  border-color: var(--ink);
+}
+
+.card:focus-visible {
+  outline: 1px solid var(--copper);
+  outline-offset: 2px;
+}
+
+.card.dim {
+  opacity: 0.35;
+}
+
+.card.highlight {
+  border-color: var(--copper);
+}
+
+.card.hidden {
+  display: none;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.card-icon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+}
+
+.card-title {
+  font-size: var(--fs-base);
+  font-weight: 500;
+  color: var(--ink);
+  margin: 0;
+}
+
+.card-desc {
+  font-size: var(--fs-sm);
+  color: var(--graphite);
+  line-height: 1.4;
+  margin: 0;
+}
+
+/* Footer */
+footer {
+  border-top: 1px solid var(--hairline);
+  padding: var(--space-6) 0;
+  margin-top: var(--space-7);
+}
+
+.footer-text {
+  font-size: var(--fs-sm);
+  color: var(--quiet);
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="wordmark">
+      <span class="wordmark-text">Klangstuhl</span>
+      <span class="wordmark-dot"></span>
+    </div>
+    <div class="search-wrap">
+      <input type="text" class="search-input" placeholder="Search services..." aria-label="Search services">
+    </div>
+  </header>
+
+  <main>
+    <div class="grid">
+      <a href="http://media.home.local:8096" target="_blank" rel="noopener" class="card">
+        <div class="card-header">
+          <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/jellyfin.svg" alt="" class="card-icon">
+          <h2 class="card-title">Jellyfin</h2>
+        </div>
+        <p class="card-desc">Music and film library.</p>
+      </a>
+
+      <a href="http://photos.home.local:2283" target="_blank" rel="noopener" class="card">
+        <div class="card-header">
+          <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/immich.svg" alt="" class="card-icon">
+          <h2 class="card-title">Immich</h2>
+        </div>
+        <p class="card-desc">Photo archive.</p>
+      </a>
+
+      <a href="http://sync.home.local:8384" target="_blank" rel="noopener" class="card">
+        <div class="card-header">
+          <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/syncthing.svg" alt="" class="card-icon">
+          <h2 class="card-title">Syncthing</h2>
+        </div>
+        <p class="card-desc">File synchronization.</p>
+      </a>
+
+      <a href="http://penpot.home.local" target="_blank" rel="noopener" class="card">
+        <div class="card-header">
+          <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/penpot.svg" alt="" class="card-icon">
+          <h2 class="card-title">Penpot</h2>
+        </div>
+        <p class="card-desc">Design and prototyping.</p>
+      </a>
+
+      <a href="http://draw.home.local" target="_blank" rel="noopener" class="card">
+        <div class="card-header">
+          <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/excalidraw.svg" alt="" class="card-icon">
+          <h2 class="card-title">Excalidraw</h2>
+        </div>
+        <p class="card-desc">Whiteboard sketching.</p>
+      </a>
+
+      <a href="http://freecad.home.local" target="_blank" rel="noopener" class="card">
+        <div class="card-header">
+          <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/freecad.svg" alt="" class="card-icon">
+          <h2 class="card-title">FreeCAD</h2>
+        </div>
+        <p class="card-desc">Parametric 3D modeling.</p>
+      </a>
+    </div>
+  </main>
+
+  <footer>
+    <p class="footer-text">Klangstuhl homelab · 6 services</p>
+  </footer>
+</div>
+
+<script>
+(function() {
+  const searchInput = document.querySelector('.search-input');
+  const cards = document.querySelectorAll('.card');
+
+  searchInput.addEventListener('input', function() {
+    const query = this.value.toLowerCase().trim();
+    
+    cards.forEach(card => {
+      const title = card.querySelector('.card-title').textContent.toLowerCase();
+      const desc = card.querySelector('.card-desc').textContent.toLowerCase();
+      
+      if (query === '' || title.includes(query) || desc.includes(query)) {
+        card.classList.remove('hidden');
+      } else {
+        card.classList.add('hidden');
+      }
+    });
+  });
+
+  searchInput.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      this.value = '';
+      cards.forEach(card => card.classList.remove('hidden'));
+      this.blur();
+    }
+  });
+
+  document.addEventListener('keydown', function(e) {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+      e.preventDefault();
+      searchInput.focus();
+    }
+    if (e.key === '/' && document.activeElement !== searchInput) {
+      e.preventDefault();
+      searchInput.focus();
+    }
+  });
+})();
+</script>
+</body>
+</html>

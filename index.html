@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>portail: a homelab dashboard with no code in it</title>
+<meta name="description" content="portail is a page of instructions you hand to your own AI agent. It builds a dashboard for the services on your network.">
+<meta name="theme-color" content="#0f100c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23C8FF3E'/%3E%3C/svg%3E">
+<style>
+:root { --bg:#0f100c; --panel:#17180f; --line:#2b2d1f; --ink:#ecebdf; --dim:#a3a28f; --acc:#C8FF3E; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+a { color:var(--acc); text-underline-offset:3px; }
+.wrap { max-width:1120px; margin:0 auto; padding:0 24px; }
+.serif { font-family:"Iowan Old Style",Palatino,"Palatino Linotype",Georgia,serif; }
+code, pre, .mono { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+
+header.top { display:flex; justify-content:space-between; align-items:center; padding:22px 0; font-size:.92rem; }
+.mark { display:flex; align-items:center; gap:10px; font-weight:600; color:var(--ink); text-decoration:none; }
+.mark i { width:14px; height:14px; border-radius:3px; background:var(--acc); display:block; }
+nav a { margin-left:22px; color:var(--dim); text-decoration:none; }
+nav a:hover { color:var(--acc); }
+
+.hero { padding:72px 0 56px; border-bottom:1px solid var(--line); }
+.hero h1 { font-size:clamp(2.4rem,6vw,4.2rem); line-height:1.05; font-weight:500; letter-spacing:-.02em; margin:0 0 24px; max-width:16ch; }
+.hero h1 em { color:var(--acc); font-style:italic; }
+.hero p { max-width:60ch; color:var(--dim); font-size:1.12rem; margin:0 0 14px; }
+.hero p strong { color:var(--ink); font-weight:600; }
+
+section { padding:64px 0; border-bottom:1px solid var(--line); }
+h2 { font-size:1.9rem; font-weight:500; letter-spacing:-.01em; margin:0 0 10px; }
+.sub { color:var(--dim); max-width:66ch; margin:0 0 30px; }
+
+.steps { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:18px; counter-reset:s; padding:0; margin:0; list-style:none; }
+.steps li { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:20px; counter-increment:s; }
+.steps li::before { content:counter(s); display:block; color:var(--acc); font:italic 1.5rem "Iowan Old Style",Palatino,Georgia,serif; margin-bottom:6px; }
+.steps h3 { margin:0 0 8px; font-size:1.02rem; }
+.steps p { margin:0 0 10px; color:var(--dim); font-size:.94rem; }
+pre { margin:0; padding:12px 14px; background:#0a0b07; border:1px solid var(--line); border-radius:6px; font-size:.82rem; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; color:var(--ink); }
+pre .c { color:var(--dim); }
+
+.parts { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:0; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+.parts div { padding:20px; border-right:1px solid var(--line); background:var(--panel); }
+.parts div:last-child { border-right:0; }
+.parts b { display:block; margin-bottom:6px; color:var(--acc); font:500 .9rem ui-monospace,Menlo,Consolas,monospace; }
+.parts p { margin:0; color:var(--dim); font-size:.93rem; }
+
+.gallery { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:18px; }
+.card { background:var(--panel); border:1px solid var(--line); border-radius:8px; overflow:hidden; text-decoration:none; color:inherit; display:block; }
+.card:hover { border-color:var(--acc); }
+.card img { display:block; width:100%; height:auto; border-bottom:1px solid var(--line); }
+.card div { padding:14px 16px 16px; }
+.card b { display:block; margin-bottom:2px; }
+.card span { color:var(--dim); font-size:.9rem; }
+
+.strip { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin:0 0 22px; }
+.strip a { display:block; border:1px solid var(--line); border-radius:6px; overflow:hidden; text-decoration:none; background:var(--panel); }
+.strip a:hover { border-color:var(--acc); }
+.strip img { display:block; width:100%; height:auto; }
+.strip span { display:block; padding:6px 8px; color:var(--dim); font:.74rem ui-monospace,Menlo,Consolas,monospace; }
+@media (max-width:760px) { .strip { grid-template-columns:repeat(2,1fr); } nav a:first-child { margin-left:0; } }
+
+.btn { display:inline-block; padding:10px 18px; border:1px solid var(--acc); border-radius:6px; text-decoration:none; font-weight:600; font-size:.95rem; }
+.btn.solid { background:var(--acc); color:#10110a; }
+.btn + .btn { margin-left:10px; }
+footer { padding:36px 0 64px; color:var(--dim); font-size:.88rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <a class="mark" href="./"><i></i>portail</a>
+  <nav>
+    <a href="#examples">Examples</a>
+    <a href="results/">Agent results</a>
+    <a href="https://github.com/dmayle/portail">GitHub</a>
+  </nav>
+</header>
+
+<div class="hero">
+  <h1 class="serif">A homelab dashboard with <em>no code in it.</em></h1>
+  <p><strong>portail is a page of instructions.</strong> You clone it, open your own AI agent in the directory,
+  and ask for a dashboard. The agent reads the page, finds your services, and builds one HTML file
+  that it serves from a small container on your network.</p>
+  <p>There is no app to install, no template, and no config format to learn. What you get depends on
+  what you ask for and on the agent you ask.</p>
+  <p style="margin-top:28px">
+    <a class="btn solid" href="https://github.com/dmayle/portail">Get the page</a>
+    <a class="btn" href="results/">See what five agents built</a>
+  </p>
+</div>
+
+<section>
+  <h2 class="serif">How you use it</h2>
+  <p class="sub">You need Docker and an AI coding agent that can run shell commands: Claude Code, Gemini CLI,
+  Codex, opencode with a local model, or anything else that reads <code>AGENTS.md</code>.</p>
+  <ol class="steps">
+    <li><h3>Get the page</h3>
+      <p>Clone the repository. It is a few text files and five short shell scripts.</p>
+      <pre>git clone https://github.com/dmayle/portail
+cd portail</pre></li>
+    <li><h3>Ask your agent</h3>
+      <p>Start your agent there and say what you want, in your own words.</p>
+      <pre><span class="c">&gt;</span> Let's create a dashboard for my homelab.
+<span class="c">&gt;</span> Find what's running on 192.168.1.10.</pre></li>
+    <li><h3>Open it</h3>
+      <p>The agent builds the page, starts the container, looks at a screenshot of its own work, and tells you where it is.</p>
+      <pre>http://localhost:8080</pre></li>
+  </ol>
+</section>
+
+<section>
+  <h2 class="serif">What is on the page</h2>
+  <p class="sub">Everything the agent needs to do the job of a frontend developer for one small site, and nothing it can copy from.</p>
+  <div class="parts">
+    <div><b>AGENTS.md</b><p>The instructions: how to ask you about your setup, find services, lay out cards, pick icons, and check the result before showing it to you.</p></div>
+    <div><b>tools/</b><p>Five shell scripts the agent calls: probe a host for services, validate URLs, build, screenshot, and a mock lab to test against.</p></div>
+    <div><b>features/</b><p>Optional recipes the agent can add: search answered by the AI model built into your browser, and voice input.</p></div>
+    <div><b>evals/</b><p>A rubric the agent scores itself against, and a harness for running the page against any agent you like.</p></div>
+  </div>
+</section>
+
+<section id="examples">
+  <h2 class="serif">Examples</h2>
+  <p class="sub">Each of these was made from the same instructions. The only things that changed were the list of
+  services and, for most of them, a design system handed to the agent as a zip file. Each one opens as a live page.</p>
+  <div class="gallery">
+    <a class="card" href="examples/default/"><img loading="lazy" src="examples/default/screenshot.png" alt="Default dark dashboard with six services">
+      <div><b>Default</b><span>No design system. What you get if you only list your services.</span></div></a>
+    <a class="card" href="examples/default/index-design-system.html"><img loading="lazy" src="examples/default/screenshot-design-system.png" alt="Default services with the project's own design system">
+      <div><b>Default, with a design system</b><span>The same six services with a sidebar, stats, and search.</span></div></a>
+    <a class="card" href="examples/minimalist-hifi/"><img loading="lazy" src="examples/minimalist-hifi/screenshot.png" alt="Klangstuhl minimalist dashboard">
+      <div><b>Klangstuhl</b><span>A hi-fi maker's design system: paper tones, thin rules, quiet type.</span></div></a>
+    <a class="card" href="examples/organic-coop/"><img loading="lazy" src="examples/organic-coop/screenshot.png" alt="Verdant Table earthy dashboard">
+      <div><b>Verdant Table</b><span>An organic grocery co-op: terracotta, sage, and cream.</span></div></a>
+    <a class="card" href="examples/law-firm/"><img loading="lazy" src="examples/law-firm/screenshot.png" alt="Whitmore and Associates formal dashboard">
+      <div><b>Whitmore &amp; Associates</b><span>A sixty-year-old law firm: navy, ivory, and serif headings.</span></div></a>
+    <a class="card" href="examples/cyberpunk-gaming/"><img loading="lazy" src="examples/cyberpunk-gaming/screenshot.png" alt="Neon Frame cyberpunk dashboard">
+      <div><b>Neon Frame</b><span>A gaming brand: neon on black.</span></div></a>
+  </div>
+</section>
+
+<section>
+  <h2 class="serif">Does it work with my agent?</h2>
+  <p class="sub">The same page was handed to two hosted models and three models running on one desktop GPU. Each started
+  from a fresh clone with no earlier dashboard to look at. Below is what each made from the default six services.</p>
+  <div class="strip">
+    <a href="results/fable__default/"><img loading="lazy" src="results/fable__default/desktop.png" alt="Dashboard built by Claude Fable"><span>fable</span></a>
+    <a href="results/opus__default/"><img loading="lazy" src="results/opus__default/desktop.png" alt="Dashboard built by Claude Opus"><span>opus</span></a>
+    <a href="results/qwen4__default/"><img loading="lazy" src="results/qwen4__default/desktop.png" alt="Dashboard built by Qwen4 running locally"><span>qwen4 (local)</span></a>
+    <a href="results/glimmer__default/"><img loading="lazy" src="results/glimmer__default/desktop.png" alt="Dashboard built by Muse Glimmer running locally"><span>glimmer (local)</span></a>
+    <a href="results/flash-next__default/"><img loading="lazy" src="results/flash-next__default/desktop.png" alt="Dashboard built by Qwen Flash Next running locally"><span>flash-next (local)</span></a>
+  </div>
+  <p><a class="btn" href="results/">All scenarios, scores, and costs</a></p>
+</section>
+
+<footer>
+  portail is MIT licensed. <a href="https://github.com/dmayle/portail">github.com/dmayle/portail</a>
+</footer>
+
+</div>
+</body>
+</html>

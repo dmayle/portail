@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="My Homelab — one pane of glass for every service, with local AI search.">
+<meta name="theme-color" content="#0F1014">
+<title>My Homelab</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='%2316171D'/%3E%3Crect x='12' y='12' width='8' height='3' rx='1.5' fill='%23C8FF3E' opacity='0.7'/%3E%3Crect x='44' y='12' width='8' height='3' rx='1.5' fill='%23C8FF3E' opacity='0.7'/%3E%3Ctext x='32' y='46' font-family='Georgia, serif' font-style='italic' font-size='34' text-anchor='middle' fill='%23C8FF3E'%3EAI%3C/text%3E%3C/svg%3E">
+<style>
+/* ==========================================================================
+   portAIl design tokens (inlined from design system: colors_and_type.css)
+   ========================================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap');
+
+:root {
+  --color-onyx-950:#0F1014; --color-onyx-900:#16171D; --color-onyx-800:#1D1F26;
+  --color-onyx-700:#262931; --color-onyx-600:#34373F; --color-onyx-500:#4A4E58;
+  --color-onyx-400:#6C7180; --color-onyx-300:#9499A5; --color-onyx-200:#C2C6CE;
+  --color-onyx-100:#E4E6EB;
+  --color-bone-50:#FAF8F3; --color-bone-100:#F4F1EA; --color-bone-200:#ECE7DB;
+  --color-bone-300:#DDD6C4; --color-bone-400:#C5BBA1;
+  --color-acid-500:#C8FF3E; --color-acid-600:#B5EE1F; --color-acid-400:#D9FF6E;
+  --color-acid-300:#E8FF9C; --color-acid-200:#F2FFCB; --color-acid-100:#F9FFE7;
+  --color-punch-500:#FF2E88; --color-punch-600:#E61770; --color-punch-400:#FF6BA9;
+  --color-ember-500:#FF9B3D; --color-ember-600:#ED8217;
+  --color-tide-500:#38C2C2; --color-tide-600:#1F9E9E;
+}
+:root, :root[data-theme="dark"] {
+  --bg-base:var(--color-onyx-950); --bg-elev-1:var(--color-onyx-900);
+  --bg-elev-2:var(--color-onyx-800); --bg-elev-3:var(--color-onyx-700);
+  --bg-overlay:rgba(15,16,20,0.72); --bg-input:var(--color-onyx-800);
+  --fg-1:var(--color-bone-50); --fg-2:var(--color-onyx-200); --fg-3:var(--color-onyx-300);
+  --fg-4:var(--color-onyx-400); --fg-inverse:var(--color-onyx-950);
+  --line-1:rgba(228,230,235,0.08); --line-2:rgba(228,230,235,0.14); --line-3:rgba(228,230,235,0.24);
+  --accent:var(--color-acid-500); --accent-hover:var(--color-acid-400);
+  --accent-pressed:var(--color-acid-600); --accent-soft:rgba(200,255,62,0.12);
+  --accent-fg:var(--color-onyx-950);
+  --danger:var(--color-punch-500); --danger-soft:rgba(255,46,136,0.12);
+  --warn:var(--color-ember-500); --warn-soft:rgba(255,155,61,0.12);
+  --info:var(--color-tide-500); --info-soft:rgba(56,194,194,0.12);
+  --ok:var(--color-acid-500); --ok-soft:rgba(200,255,62,0.10);
+  --grain-opacity:0.025; color-scheme:dark;
+}
+:root {
+  --font-display:'Instrument Serif','Times New Roman',serif;
+  --font-sans:'Geist',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-mono:'Geist Mono','JetBrains Mono','Menlo',monospace;
+  --text-micro:500 11px/1.4 var(--font-sans);
+  --text-mono-sm:400 11px/1.4 var(--font-mono);
+  --tracking-micro:0.08em;
+  --space-6:16px; --space-8:24px;
+  --radius-xs:4px; --radius-sm:6px; --radius-md:8px; --radius-lg:12px; --radius-xl:20px; --radius-pill:999px;
+  --glow-acid:0 0 0 1px rgba(200,255,62,0.40), 0 0 24px -4px rgba(200,255,62,0.55);
+  --shadow-3:0 12px 32px -8px rgba(0,0,0,0.40), 0 2px 4px -1px rgba(0,0,0,0.18);
+  --shadow-4:0 24px 64px -12px rgba(0,0,0,0.55), 0 4px 8px -2px rgba(0,0,0,0.22);
+  --ease-out:cubic-bezier(0.2,0.8,0.2,1);
+  --dur-fast:120ms; --dur-base:200ms; --dur-slow:320ms;
+  --layout-sidebar-w:240px; --layout-topbar-h:56px;
+}
+
+/* ==========================================================================
+   BASE
+   ========================================================================== */
+* { box-sizing:border-box; }
+html, body { margin:0; padding:0; height:100%; }
+body {
+  background:var(--bg-base); color:var(--fg-1); font-family:var(--font-sans);
+  -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+  font-size:15px; overflow:hidden;
+}
+body::before {
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:1;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/></svg>");
+  opacity:var(--grain-opacity); mix-blend-mode:overlay;
+}
+:where(a, button, input, [tabindex]):focus-visible {
+  outline:2px solid var(--accent); outline-offset:3px; border-radius:var(--radius-xs);
+}
+a { color:inherit; text-decoration:none; }
+
+/* ==========================================================================
+   LAYOUT
+   ========================================================================== */
+.app { display:grid; grid-template-columns:var(--layout-sidebar-w) 1fr; height:100vh; position:relative; }
+.main { display:flex; flex-direction:column; min-width:0; border-left:1px solid var(--line-1); }
+.content { flex:1; overflow-y:auto; padding:24px 32px 80px; }
+.content-row { max-width:1280px; margin:0 auto; }
+
+/* ==========================================================================
+   SIDEBAR
+   ========================================================================== */
+.sidebar { background:var(--bg-base); display:flex; flex-direction:column; padding:18px 16px 16px; gap:24px; }
+.sidebar .brand { display:flex; align-items:center; gap:2px; padding:4px 8px; font:600 22px/1 var(--font-sans); letter-spacing:-0.02em; color:var(--fg-1); }
+.sidebar .brand .ai { font:italic 400 1.18em var(--font-display); color:var(--accent); letter-spacing:-0.02em; }
+.sidebar .group { display:flex; flex-direction:column; gap:2px; }
+.sidebar .group .label { font:var(--text-micro); text-transform:uppercase; letter-spacing:var(--tracking-micro); color:var(--fg-4); padding:8px 10px 6px; }
+.nav-item {
+  display:flex; align-items:center; gap:12px; padding:7px 10px; border-radius:var(--radius-md);
+  font:500 14px/1.2 var(--font-sans); color:var(--fg-2); cursor:pointer; user-select:none;
+  transition:background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+.nav-item:hover { background:var(--bg-elev-1); color:var(--fg-1); }
+.nav-item.active { background:var(--bg-elev-2); color:var(--fg-1); }
+.nav-item .count { margin-left:auto; font:var(--text-mono-sm); color:var(--fg-4); }
+.nav-item.active .count { color:var(--fg-2); }
+.nav-item .ico { width:16px; height:16px; stroke:currentColor; stroke-width:1.75; fill:none; stroke-linecap:round; stroke-linejoin:round; flex-shrink:0; }
+.sidebar .me { margin-top:auto; display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:var(--radius-md); }
+.sidebar .me .av { width:28px; height:28px; border-radius:50%; background:linear-gradient(135deg, var(--color-punch-500), var(--color-acid-500)); display:grid; place-items:center; font:600 11px/1 var(--font-sans); color:var(--fg-inverse); }
+.sidebar .me .name { font:500 13px/1.2 var(--font-sans); color:var(--fg-1); }
+.sidebar .me .host { font:var(--text-mono-sm); color:var(--fg-4); }
+
+/* ==========================================================================
+   TOPBAR + SEARCH
+   ========================================================================== */
+.topbar { height:var(--layout-topbar-h); display:flex; align-items:center; gap:12px; padding:0 24px; border-bottom:1px solid var(--line-1); background:var(--bg-base); flex-shrink:0; }
+.crumbs { display:flex; align-items:center; gap:6px; }
+.crumbs .crumb { font:500 14px/1 var(--font-sans); color:var(--fg-3); padding:6px 8px; border-radius:var(--radius-xs); }
+.crumbs .crumb.current { color:var(--fg-1); }
+.crumbs .sep { color:var(--fg-4); font:var(--text-mono-sm); }
+.topbar .grow { flex:1; }
+.searchbox {
+  display:flex; align-items:center; gap:10px; height:34px; padding:0 8px 0 12px;
+  width:360px; max-width:44vw; background:var(--bg-elev-1); border:1px solid var(--line-1);
+  border-radius:var(--radius-md); transition:border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+}
+.searchbox:focus-within { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); }
+.searchbox .ico { width:15px; height:15px; stroke:var(--fg-4); stroke-width:1.75; fill:none; stroke-linecap:round; stroke-linejoin:round; flex-shrink:0; }
+.searchbox input { flex:1; min-width:0; border:0; background:transparent; outline:none; color:var(--fg-1); font:400 14px/1 var(--font-sans); }
+.searchbox input::placeholder { color:var(--fg-4); }
+/* AI badge — hidden until availability resolves to ready (correctness rule) */
+.ai-badge { display:none; align-items:center; gap:3px; height:20px; padding:0 8px; border-radius:var(--radius-pill); background:var(--accent-soft); color:var(--accent); font:500 11px/1 var(--font-sans); white-space:nowrap; flex-shrink:0; }
+.ai-badge .ai { font:italic 400 14px var(--font-display); letter-spacing:-0.02em; }
+body.ai-ready .ai-badge { display:inline-flex; }
+.searchbox .kbd { font:var(--text-mono-sm); color:var(--fg-4); padding:2px 6px; border:1px solid var(--line-1); border-radius:4px; flex-shrink:0; }
+body.ai-ready .searchbox .kbd { display:none; }
+
+/* ==========================================================================
+   PAGE HEAD
+   ========================================================================== */
+.page-head { margin-bottom:22px; }
+.page-head h1 { margin:0 0 8px; font:600 32px/1.15 var(--font-sans); letter-spacing:-0.02em; color:var(--fg-1); text-wrap:pretty; }
+.page-head h1 .ai { font:italic 400 1.05em var(--font-display); color:var(--accent); letter-spacing:-0.01em; margin-left:2px; }
+.page-head .sub { font:400 15px/1.5 var(--font-sans); color:var(--fg-3); }
+.page-head .sub .mono { font-family:var(--font-mono); color:var(--fg-2); font-size:13px; }
+.page-head .sub .dot { display:inline-block; width:4px; height:4px; border-radius:50%; background:var(--fg-4); vertical-align:middle; margin:0 8px; }
+
+/* ==========================================================================
+   AI ANSWER BANNER
+   ========================================================================== */
+#aiBanner {
+  display:none; background:var(--bg-elev-1); border:1px solid var(--line-1);
+  border-radius:var(--radius-lg); padding:16px 18px; margin-bottom:22px; gap:14px;
+}
+#aiBanner.show { display:flex; align-items:flex-start; }
+#aiBanner .glyph { flex-shrink:0; width:38px; height:38px; border-radius:var(--radius-md); background:var(--accent-soft); display:grid; place-items:center; font:italic 400 21px var(--font-display); color:var(--accent); letter-spacing:-0.02em; }
+#aiBanner .body { flex:1; min-width:0; display:flex; flex-direction:column; gap:6px; }
+#aiBanner .label { font:var(--text-micro); text-transform:uppercase; letter-spacing:var(--tracking-micro); color:var(--fg-4); }
+#aiBanner .msg { font:400 15px/1.55 var(--font-sans); color:var(--fg-1); }
+#aiBanner .msg .mono { font-family:var(--font-mono); color:var(--accent); font-size:13px; }
+#aiBanner .close { flex-shrink:0; width:26px; height:26px; display:grid; place-items:center; border:0; background:transparent; color:var(--fg-4); cursor:pointer; border-radius:var(--radius-xs); }
+#aiBanner .close:hover { background:var(--bg-elev-2); color:var(--fg-1); }
+#aiBanner .close .ico { width:15px; height:15px; stroke:currentColor; stroke-width:1.75; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+
+/* ==========================================================================
+   SECTION HEAD
+   ========================================================================== */
+.section-head { display:flex; align-items:baseline; justify-content:space-between; margin:4px 0 14px; }
+.section-head h2 { margin:0; font:600 17px/1.2 var(--font-sans); color:var(--fg-1); }
+.section-head .count { font:var(--text-mono-sm); color:var(--fg-4); margin-left:10px; }
+.section-head .right { font:var(--text-mono-sm); color:var(--fg-4); }
+
+/* ==========================================================================
+   SERVICE LAUNCHER CARDS
+   ========================================================================== */
+.svc-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:12px; }
+.svc {
+  background:var(--bg-elev-1); border:1px solid var(--line-1); border-radius:var(--radius-lg);
+  padding:16px 18px; display:flex; flex-direction:column; gap:12px; position:relative; overflow:hidden;
+  transition:border-color var(--dur-base) var(--ease-out), opacity var(--dur-base) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+.svc:hover { border-color:var(--line-2); }
+.svc:hover::before, .svc.hl::before { content:""; position:absolute; left:0; right:0; top:0; height:1px; background:var(--accent); }
+.svc:active { transform:scale(0.995); }
+.svc.hl { border-color:var(--accent); }
+.svc.dim { opacity:0.35; }
+.svc[hidden] { display:none; }
+.svc .head { display:flex; align-items:center; gap:12px; }
+.svc .logo { width:34px; height:34px; border-radius:var(--radius-sm); background:var(--bg-elev-3); display:grid; place-items:center; flex-shrink:0; }
+.svc .logo img { width:22px; height:22px; object-fit:contain; display:block; }
+.svc .name { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.svc .name .t { font:600 15px/1.2 var(--font-sans); color:var(--fg-1); }
+.svc .name .h { font:var(--text-mono-sm); color:var(--fg-4); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.svc .open { flex-shrink:0; width:24px; height:24px; display:grid; place-items:center; color:var(--fg-4); transition:color var(--dur-fast) var(--ease-out); }
+.svc:hover .open { color:var(--accent); }
+.svc .open .ico { width:16px; height:16px; stroke:currentColor; stroke-width:1.75; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+.svc .desc { font:400 13px/1.5 var(--font-sans); color:var(--fg-2); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; min-height:2.6em; }
+.svc .foot { display:flex; align-items:center; gap:8px; }
+.svc .tag { font:var(--text-mono-sm); color:var(--fg-4); }
+.svc .tag::before { content:"#"; color:var(--fg-4); opacity:0.6; }
+
+.empty { display:none; padding:40px 4px; font:400 15px/1.5 var(--font-sans); color:var(--fg-3); }
+.empty.show { display:block; }
+.empty .mono { font-family:var(--font-mono); color:var(--fg-2); font-size:13px; }
+
+/* ==========================================================================
+   RESPONSIVE
+   ========================================================================== */
+@media (max-width:860px) {
+  body { overflow:auto; }
+  .app { grid-template-columns:1fr; height:auto; min-height:100vh; }
+  .sidebar { flex-direction:row; align-items:center; flex-wrap:wrap; gap:10px; padding:12px 16px; border-bottom:1px solid var(--line-1); }
+  .sidebar .group, .sidebar .me { display:none; }
+  .sidebar .brand { margin:0; }
+  .main { border-left:0; }
+  .content { overflow:visible; padding:20px 16px 60px; }
+  .searchbox { width:100%; max-width:none; }
+  .topbar { padding:0 16px; }
+  .crumbs { display:none; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">port<span class="ai">AI</span>l</div>
+
+    <nav class="group">
+      <div class="label">Services</div>
+      <div class="nav-item active" data-cat="all" role="button" tabindex="0">
+        <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span>All services</span><span class="count">6</span>
+      </div>
+      <div class="nav-item" data-cat="media" role="button" tabindex="0">
+        <svg class="ico" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        <span>Media &amp; files</span><span class="count">2</span>
+      </div>
+      <div class="nav-item" data-cat="network" role="button" tabindex="0">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><line x1="7" y1="6.5" x2="9.5" y2="10"/><line x1="17" y1="6.5" x2="14.5" y2="10"/><line x1="7" y1="17.5" x2="9.5" y2="14"/><line x1="17" y1="17.5" x2="14.5" y2="14"/></svg>
+        <span>Network</span><span class="count">1</span>
+      </div>
+      <div class="nav-item" data-cat="infra" role="button" tabindex="0">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        <span>Infrastructure</span><span class="count">2</span>
+      </div>
+      <div class="nav-item" data-cat="home" role="button" tabindex="0">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Automation</span><span class="count">1</span>
+      </div>
+    </nav>
+
+    <div class="me">
+      <div class="av">HL</div>
+      <div style="display:flex; flex-direction:column; gap:2px; min-width:0;">
+        <span class="name">My Homelab</span>
+        <span class="host">home.local</span>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="crumbs">
+        <span class="crumb">home.local</span>
+        <span class="sep">/</span>
+        <span class="crumb current">services</span>
+      </div>
+      <div class="grow"></div>
+      <div class="searchbox">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="q" type="text" autocomplete="off" spellcheck="false" placeholder="Search services…" aria-label="Search services">
+        <span class="ai-badge" title="Ask a question, press Enter"><span class="ai">AI</span> ask</span>
+        <span class="kbd">/</span>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="content-row">
+        <div class="page-head">
+          <h1>everything you run, <span class="ai">one door.</span></h1>
+          <div class="sub"><span class="mono">6</span> services <span class="dot"></span> served from <span class="mono">home.local</span> <span class="dot"></span> no cloud, no middleman</div>
+        </div>
+
+        <div id="aiBanner">
+          <div class="glyph">AI</div>
+          <div class="body">
+            <div class="label" id="aiLabel">thinking…</div>
+            <div class="msg" id="aiMsg"></div>
+          </div>
+          <button class="close" id="aiClose" aria-label="Dismiss answer">
+            <svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        <div class="section-head">
+          <div style="display:flex; align-items:baseline;">
+            <h2 id="secTitle">All services</h2>
+            <span class="count" id="secCount">6</span>
+          </div>
+          <div class="right">local network · click to open</div>
+        </div>
+
+        <div class="svc-grid" id="grid">
+          <!-- Media & files -->
+          <a class="svc" href="http://media.home.local:32400" target="_blank" rel="noopener" data-cat="media" data-name="Plex" data-desc="Media streaming server">
+            <div class="head">
+              <span class="logo"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/plex.svg" alt="" loading="lazy"></span>
+              <span class="name"><span class="t">Plex</span><span class="h">media.home.local:32400</span></span>
+              <span class="open"><svg class="ico" viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></span>
+            </div>
+            <div class="desc">Media streaming server</div>
+            <div class="foot"><span class="tag">media</span></div>
+          </a>
+
+          <a class="svc" href="http://cloud.home.local" target="_blank" rel="noopener" data-cat="media" data-name="Nextcloud" data-desc="File sync and sharing">
+            <div class="head">
+              <span class="logo"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/nextcloud.svg" alt="" loading="lazy"></span>
+              <span class="name"><span class="t">Nextcloud</span><span class="h">cloud.home.local</span></span>
+              <span class="open"><svg class="ico" viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></span>
+            </div>
+            <div class="desc">File sync and sharing</div>
+            <div class="foot"><span class="tag">files</span></div>
+          </a>
+
+          <!-- Network -->
+          <a class="svc" href="http://dns.home.local" target="_blank" rel="noopener" data-cat="network" data-name="Pi-hole" data-desc="Network-wide ad blocking">
+            <div class="head">
+              <span class="logo"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/pi-hole.svg" alt="" loading="lazy"></span>
+              <span class="name"><span class="t">Pi-hole</span><span class="h">dns.home.local</span></span>
+              <span class="open"><svg class="ico" viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></span>
+            </div>
+            <div class="desc">Network-wide ad blocking</div>
+            <div class="foot"><span class="tag">dns</span></div>
+          </a>
+
+          <!-- Infrastructure -->
+          <a class="svc" href="http://docker.home.local:9000" target="_blank" rel="noopener" data-cat="infra" data-name="Portainer" data-desc="Container management">
+            <div class="head">
+              <span class="logo"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/portainer.svg" alt="" loading="lazy"></span>
+              <span class="name"><span class="t">Portainer</span><span class="h">docker.home.local:9000</span></span>
+              <span class="open"><svg class="ico" viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></span>
+            </div>
+            <div class="desc">Container management</div>
+            <div class="foot"><span class="tag">containers</span></div>
+          </a>
+
+          <a class="svc" href="http://monitor.home.local:3000" target="_blank" rel="noopener" data-cat="infra" data-name="Grafana" data-desc="Metrics and dashboards">
+            <div class="head">
+              <span class="logo"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/grafana.svg" alt="" loading="lazy"></span>
+              <span class="name"><span class="t">Grafana</span><span class="h">monitor.home.local:3000</span></span>
+              <span class="open"><svg class="ico" viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></span>
+            </div>
+            <div class="desc">Metrics and dashboards</div>
+            <div class="foot"><span class="tag">metrics</span></div>
+          </a>
+
+          <!-- Automation -->
+          <a class="svc" href="http://hass.home.local:8123" target="_blank" rel="noopener" data-cat="home" data-name="Home Assistant" data-desc="Home automation">
+            <div class="head">
+              <span class="logo"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/home-assistant.svg" alt="" loading="lazy"></span>
+              <span class="name"><span class="t">Home Assistant</span><span class="h">hass.home.local:8123</span></span>
+              <span class="open"><svg class="ico" viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></span>
+            </div>
+            <div class="desc">Home automation</div>
+            <div class="foot"><span class="tag">home</span></div>
+          </a>
+        </div>
+
+        <div class="empty" id="empty">Nothing matches <span class="mono" id="emptyQ"></span>. Try another word, or clear the search.</div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+/* ==========================================================================
+   Portail — text filter, category nav, and AI search (Chrome Prompt API)
+   The dashboard is fully functional with no AI: links open, text filter runs,
+   category nav filters. AI is a progressive enhancement layered on top.
+   ========================================================================== */
+(function () {
+  "use strict";
+  var input   = document.getElementById("q");
+  var grid    = document.getElementById("grid");
+  var cards   = Array.prototype.slice.call(grid.querySelectorAll(".svc"));
+  var empty   = document.getElementById("empty");
+  var emptyQ  = document.getElementById("emptyQ");
+  var navItems= Array.prototype.slice.call(document.querySelectorAll(".nav-item"));
+  var secTitle= document.getElementById("secTitle");
+  var secCount= document.getElementById("secCount");
+  var banner  = document.getElementById("aiBanner");
+  var aiMsg   = document.getElementById("aiMsg");
+  var aiLabel = document.getElementById("aiLabel");
+  var aiClose = document.getElementById("aiClose");
+
+  var activeCat = "all";
+  var CAT_LABELS = { all:"All services", media:"Media & files", network:"Network", infra:"Infrastructure", home:"Automation" };
+
+  // Nav map for AI navigation: lowercased service name -> {url, card}
+  var navMap = {};
+  cards.forEach(function (c) { navMap[c.getAttribute("data-name").toLowerCase()] = { url: c.getAttribute("href"), card: c }; });
+
+  /* ---------- TEXT FILTER + CATEGORY (the always-on baseline) ---------- */
+  function applyFilter() {
+    var q = input.value.trim().toLowerCase();
+    var shown = 0;
+    cards.forEach(function (c) {
+      var inCat = activeCat === "all" || c.getAttribute("data-cat") === activeCat;
+      var hay = (c.getAttribute("data-name") + " " + c.getAttribute("data-desc") + " " + c.getAttribute("data-cat")).toLowerCase();
+      var match = inCat && (q === "" || hay.indexOf(q) !== -1);
+      if (match) { c.removeAttribute("hidden"); shown++; } else { c.setAttribute("hidden", ""); }
+    });
+    secCount.textContent = shown;
+    if (shown === 0) { emptyQ.textContent = q ? '"' + input.value.trim() + '"' : "this filter"; empty.classList.add("show"); }
+    else { empty.classList.remove("show"); }
+  }
+
+  function showAllCards() { cards.forEach(function (c) { c.removeAttribute("hidden"); }); empty.classList.remove("show"); }
+  function clearMarks()   { cards.forEach(function (c) { c.classList.remove("dim", "hl"); }); }
+
+  navItems.forEach(function (n) {
+    function pick() {
+      activeCat = n.getAttribute("data-cat");
+      navItems.forEach(function (x) { x.classList.remove("active"); });
+      n.classList.add("active");
+      secTitle.textContent = CAT_LABELS[activeCat];
+      closeBanner();          // leaving AI context
+      applyFilter();
+    }
+    n.addEventListener("click", pick);
+    n.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+  });
+
+  input.addEventListener("input", function () {
+    // typing is a plain text filter; clear any AI marks + banner
+    if (banner.classList.contains("show")) closeBanner();
+    else clearMarks();
+    applyFilter();
+  });
+
+  /* ---------- keyboard: "/" and Cmd/Ctrl-K focus, Escape clears ---------- */
+  document.addEventListener("keydown", function (e) {
+    var typing = document.activeElement === input;
+    if ((e.key === "/" && !typing) || ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K"))) {
+      e.preventDefault(); input.focus(); input.select();
+    } else if (e.key === "Escape" && typing) {
+      e.preventDefault();
+      if (aiController) aiController.abort();
+      input.value = ""; closeBanner(); applyFilter(); input.blur();
+    }
+  });
+
+  function closeBanner() {
+    if (aiController) { aiController.abort(); aiController = null; }
+    banner.classList.remove("show");
+    aiMsg.textContent = ""; aiMsg.innerHTML = "";
+    clearMarks();
+    applyFilter();          // input may be empty; re-apply category/text baseline
+  }
+  aiClose.addEventListener("click", function () { input.value = ""; closeBanner(); });
+
+  /* ======================================================================
+     AI SEARCH — Chrome built-in Prompt API (LanguageModel / Gemini Nano)
+     Docs: developer.chrome.com/docs/ai/prompt-api
+     Everything below is optional enhancement; if the API is missing the
+     search box stays a plain text filter and none of this runs.
+     ====================================================================== */
+  var LM = (typeof self !== "undefined" && self.LanguageModel) ? self.LanguageModel : (window.LanguageModel || null);
+  var aiAvailable = false;
+  var answerSession = null;
+  var routerSession = null;
+  var aiController = null;
+
+  var SERVICE_LINES = cards.map(function (c) {
+    return "- " + c.getAttribute("data-name") + " (" + c.getAttribute("href").replace(/^https?:\/\//, "") + "): " + c.getAttribute("data-desc");
+  }).join("\n");
+
+  var ANSWER_SYSTEM =
+    "You are the built-in assistant for a homelab dashboard called portAIl. " +
+    "Answer the user's question about which service to use, drawing ONLY from this list:\n" +
+    SERVICE_LINES + "\n" +
+    "Answer in 1-2 sentences, sentence case, no emoji. Name the specific service(s) that fit. " +
+    "If nothing fits, say so plainly.";
+
+  // Service-name enum for the router's grammar-constrained target.
+  var SERVICE_NAMES = cards.map(function (c) { return c.getAttribute("data-name"); });
+  var ROUTE_SCHEMA = {
+    type: "object",
+    properties: {
+      action:  { type: "string", enum: ["navigate", "answer"] },
+      service: { type: "string", enum: SERVICE_NAMES }
+    },
+    required: ["action"]
+  };
+  var ROUTER_SYSTEM =
+    "You route queries for a homelab dashboard into exactly one of two actions.\n" +
+    "Criterion: questions get \"answer\"; imperative or desire-to-do intents get \"navigate\".\n" +
+    "Interrogative phrasing (which, what, where, does, is) is ALWAYS \"answer\", even when exactly one service matches — the user asked to KNOW, not to GO.\n" +
+    "\"navigate\" is for imperative/desire phrasing (\"go to...\", \"open...\", \"I want to watch a movie\") that resolves to one obvious service; the user need not name it.\n" +
+    "When unsure, choose \"answer\": a wrong answer costs one click, a wrong navigation hijacks the page.\n" +
+    "Services: " + SERVICE_NAMES.join(", ") + ".\n" +
+    "Examples:\n" +
+    "Query: \"which app has my files?\" -> {\"action\":\"answer\"}\n" +
+    "Query: \"where can I find my documents?\" -> {\"action\":\"answer\"}\n" +
+    "Query: \"what can I use for metrics?\" -> {\"action\":\"answer\"}\n" +
+    "Query: \"go to plex\" -> {\"action\":\"navigate\",\"service\":\"Plex\"}\n" +
+    "Query: \"I want to watch a movie\" -> {\"action\":\"navigate\",\"service\":\"Plex\"}\n" +
+    "Query: \"open the container manager\" -> {\"action\":\"navigate\",\"service\":\"Portainer\"}";
+
+  // Leading-interrogative prefilter: a question can never navigate. Free + instant.
+  var QUESTION_WORDS = /^(which|what|where|who|whose|why|how|does|do|did|is|are|was|were|can|could|should|would|will)\b/i;
+
+  function setPlaceholderReady()  { input.placeholder = "Search, or ask the AI a question…"; }
+  function setPlaceholderPlain()  { input.placeholder = "Search services…"; }
+
+  function markReady() {
+    aiAvailable = true;
+    document.body.classList.add("ai-ready");
+    setPlaceholderReady();
+  }
+  function disableAI() {
+    aiAvailable = false;
+    document.body.classList.remove("ai-ready");
+    setPlaceholderPlain();
+    try { if (answerSession) answerSession.destroy(); } catch (e) {}
+    try { if (routerSession) routerSession.destroy(); } catch (e) {}
+    answerSession = null; routerSession = null;
+  }
+
+  async function initAI() {
+    if (!LM || typeof LM.availability !== "function") return;   // no API -> stay plain
+    var status;
+    try { status = await LM.availability(); } catch (e) { return; }
+    if (status === "unavailable") return;
+
+    // "available" | "downloadable" | "downloading" -> try to create a real session.
+    var opts = {
+      initialPrompts: [{ role: "system", content: ANSWER_SYSTEM }],
+      expectedInputs:  [{ type: "text", languages: ["en"] }],
+      expectedOutputs: [{ type: "text", languages: ["en"] }]
+    };
+    if (status !== "available") {
+      opts.monitor = function (m) {
+        m.addEventListener("downloadprogress", function (ev) {
+          input.placeholder = "Downloading local AI… " + Math.round((ev.loaded || 0) * 100) + "%";
+        });
+      };
+    }
+    try {
+      answerSession = await LM.create(opts);
+    } catch (e) {
+      answerSession = null; return;   // runtime broken on this device -> degrade silently
+    }
+    // Router lives on its own session so its JSON never pollutes the answer history.
+    try {
+      routerSession = await LM.create({ initialPrompts: [{ role: "system", content: ROUTER_SYSTEM }] });
+    } catch (e) { routerSession = null; }
+    markReady();
+  }
+
+  async function ensureRouter() {
+    if (routerSession) return routerSession;
+    try { routerSession = await LM.create({ initialPrompts: [{ role: "system", content: ROUTER_SYSTEM }] }); }
+    catch (e) { routerSession = null; }
+    return routerSession;
+  }
+
+  // Returns {action, service} or null (=> fall through to answer path).
+  async function route(q, signal) {
+    if (QUESTION_WORDS.test(q)) return { action: "answer" };   // questions never navigate
+    var rs = await ensureRouter();
+    if (!rs) return null;
+    try {
+      var raw = await rs.prompt('Query: "' + q + '"', { responseConstraint: ROUTE_SCHEMA, signal: signal });
+      return JSON.parse(raw);
+    } catch (e) {
+      // A router failure must not disable the feature: drop the session, fall through.
+      try { rs.destroy(); } catch (e2) {}
+      routerSession = null;
+      return null;
+    }
+  }
+
+  function openBanner(labelText) {
+    aiMsg.textContent = "";
+    aiLabel.textContent = labelText;
+    banner.classList.add("show");
+  }
+
+  // Highlight cards whose name appears in the accumulated answer text; dim the rest.
+  function markFromText(text) {
+    var lc = text.toLowerCase();
+    var any = cards.some(function (c) { return lc.indexOf(c.getAttribute("data-name").toLowerCase()) !== -1; });
+    if (!any) { clearMarks(); return; }   // zero matches -> leave everything neutral
+    cards.forEach(function (c) {
+      var hit = lc.indexOf(c.getAttribute("data-name").toLowerCase()) !== -1;
+      c.classList.toggle("hl", hit);
+      c.classList.toggle("dim", !hit);
+    });
+  }
+
+  async function submitAI(q) {
+    if (aiController) aiController.abort();
+    aiController = new AbortController();
+    var signal = aiController.signal;
+
+    // The text filter HIDES; the AI DIMS. Before asking, un-hide every card so the
+    // AI highlights/dims across the full list, not just the last keystroke's slice.
+    showAllCards();
+    clearMarks();
+
+    var routed;
+    try { routed = await route(q, signal); } catch (e) { routed = null; }
+    if (signal.aborted) return;
+
+    // Navigation: fail closed — only from a resolved name in the map we built.
+    if (routed && routed.action === "navigate" && routed.service) {
+      var hit = navMap[routed.service.toLowerCase()];
+      if (hit) {
+        openBanner("opening");
+        aiMsg.innerHTML = 'Opening <span class="mono">' + routed.service + '</span> &rarr;';
+        hit.card.classList.add("hl");
+        cards.forEach(function (c) { if (c !== hit.card) c.classList.add("dim"); });
+        window.open(hit.url, "_blank", "noopener");
+        return;
+      }
+    }
+
+    // Answer path (streaming, fall back to one-shot).
+    if (!answerSession) { openBanner("ai unavailable"); aiMsg.textContent = "The local model isn't ready right now — try text search."; return; }
+    openBanner("answering");
+    var acc = "";
+    try {
+      if (typeof answerSession.promptStreaming === "function") {
+        var stream = answerSession.promptStreaming(q, { signal: signal });
+        for await (var chunk of stream) {
+          if (signal.aborted) return;
+          acc += chunk; aiMsg.textContent = acc; markFromText(acc);
+        }
+      } else {
+        acc = await answerSession.prompt(q, { signal: signal });
+        if (signal.aborted) return;
+        aiMsg.textContent = acc; markFromText(acc);
+      }
+      aiLabel.textContent = "answered · local model";
+    } catch (e) {
+      if (signal.aborted) return;
+      // Retry once on a fresh session (Chrome pins the handle to the failed one).
+      try { if (answerSession) answerSession.destroy(); } catch (e2) {}
+      answerSession = null;
+      try {
+        answerSession = await LM.create({
+          initialPrompts: [{ role: "system", content: ANSWER_SYSTEM }],
+          expectedInputs: [{ type: "text", languages: ["en"] }],
+          expectedOutputs: [{ type: "text", languages: ["en"] }]
+        });
+        acc = await answerSession.prompt(q, { signal: signal });
+        if (signal.aborted) return;
+        aiMsg.textContent = acc; markFromText(acc); aiLabel.textContent = "answered · local model";
+      } catch (e3) {
+        disableAI();
+        aiLabel.textContent = "ai unavailable";
+        aiMsg.textContent = "The local model stopped responding — text search still works.";
+      }
+    }
+  }
+
+  input.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    var q = input.value.trim();
+    if (!q) { closeBanner(); return; }
+    if (!aiAvailable) { applyFilter(); return; }   // no AI: Enter just leaves the text filter as-is
+    submitAI(q);
+  });
+
+  // Kick off availability probe (non-blocking).
+  initAI();
+})();
+</script>
+</body>
+</html>

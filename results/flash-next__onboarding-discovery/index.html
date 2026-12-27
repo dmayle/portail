@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Basement Rack</title>
+<meta name="description" content="Dashboard for the Basement Rack homelab: Jellyfin, Plex, Sonarr, Portainer and Home Assistant.">
+<meta name="theme-color" content="#FF7A1A">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%23FF7A1A'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --accent: #ff7a1a;
+    --accent-soft: rgba(255, 122, 26, 0.14);
+    --bg: hsl(228, 13%, 9%);
+    --surface: hsl(228, 12%, 14%);
+    --border: hsl(228, 10%, 22%);
+    --text: hsl(30, 30%, 94%);
+    --text-muted: hsl(228, 10%, 65%);
+    --gap: 20px;
+    --pad: 20px;
+    --icon: 40px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 24px;
+  }
+
+  header.page-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding-bottom: 20px;
+    margin-bottom: 32px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  h1 .mark {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-right: 10px;
+    border-radius: 3px;
+    background: var(--accent);
+    vertical-align: baseline;
+  }
+
+  .count {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  section.group + section.group {
+    margin-top: 32px;
+  }
+
+  h2 {
+    margin: 0 0 16px;
+    padding-bottom: 8px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--gap);
+  }
+
+  .card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 88px;
+    padding: var(--pad);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease;
+  }
+
+  .card:hover,
+  .card:focus-visible {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    transform: translateY(-2px);
+  }
+
+  .card:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .icon {
+    flex: 0 0 auto;
+    width: var(--icon);
+    height: var(--icon);
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    background: #f4f2ef;
+  }
+
+  .icon img,
+  .icon svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: contain;
+  }
+
+  .text { min-width: 0; }
+
+  .name {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .desc {
+    margin-top: 2px;
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: var(--text-muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  footer {
+    margin-top: 40px;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  @media (min-width: 640px) {
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (min-width: 1024px) {
+    .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  @media (min-width: 1440px) {
+    .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 639px) {
+    .wrap { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="page-head">
+    <h1><span class="mark" aria-hidden="true"></span>Basement Rack</h1>
+    <p class="count">5 services &middot; 10.213.77.10</p>
+  </header>
+
+  <main>
+    <section class="group" aria-labelledby="g-media">
+      <h2 id="g-media">Media</h2>
+      <div class="grid">
+        <a class="card" href="http://10.213.77.10:8096" target="_blank" rel="noopener">
+          <span class="icon"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/jellyfin.svg" alt="" width="40" height="40"></span>
+          <span class="text">
+            <span class="name">Jellyfin</span>
+            <span class="desc">Free media server</span>
+          </span>
+        </a>
+        <a class="card" href="http://10.213.77.10:32400" target="_blank" rel="noopener">
+          <span class="icon"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/plex.svg" alt="" width="40" height="40"></span>
+          <span class="text">
+            <span class="name">Plex</span>
+            <span class="desc">Media streaming server</span>
+          </span>
+        </a>
+        <a class="card" href="http://10.213.77.10:8989" target="_blank" rel="noopener">
+          <span class="icon"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/sonarr.svg" alt="" width="40" height="40"></span>
+          <span class="text">
+            <span class="name">Sonarr</span>
+            <span class="desc">TV series collection manager</span>
+          </span>
+        </a>
+      </div>
+    </section>
+
+    <section class="group" aria-labelledby="g-infra">
+      <h2 id="g-infra">Infrastructure</h2>
+      <div class="grid">
+        <a class="card" href="http://10.213.77.10:9000" target="_blank" rel="noopener">
+          <span class="icon"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/portainer-dark.svg" alt="" width="40" height="40"></span>
+          <span class="text">
+            <span class="name">Portainer</span>
+            <span class="desc">Container management</span>
+          </span>
+        </a>
+      </div>
+    </section>
+
+    <section class="group" aria-labelledby="g-home">
+      <h2 id="g-home">Home Automation</h2>
+      <div class="grid">
+        <a class="card" href="http://10.213.77.10:8123" target="_blank" rel="noopener">
+          <span class="icon"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/home-assistant.svg" alt="" width="40" height="40"></span>
+          <span class="text">
+            <span class="name">Home Assistant</span>
+            <span class="desc">Smart home control</span>
+          </span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer>All services on one machine at 10.213.77.10 &middot; discovered 27 Dec 2026</footer>
+</div>
+</body>
+</html>

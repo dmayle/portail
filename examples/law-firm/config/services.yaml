@@ -1,0 +1,28 @@
+title: "Whitmore & Associates"
+
+groups:
+  - name: Document Management
+    services:
+      - name: Paperless-ngx
+        url: http://docs.firm.local
+        description: Case file and document archive
+        icon: paperless-ngx
+      - name: Bookstack
+        url: http://wiki.firm.local
+        description: Internal knowledge base
+        icon: bookstack
+
+  - name: Internal Systems
+    services:
+      - name: Gitea
+        url: http://git.firm.local:3000
+        description: Policy and template versioning
+        icon: gitea
+      - name: Vaultwarden
+        url: http://vault.firm.local
+        description: Credential management
+        icon: vaultwarden
+      - name: Authelia
+        url: http://auth.firm.local
+        description: Single sign-on portal
+        icon: authelia

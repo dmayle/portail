@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEON_FRAME</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%2322F0FF%22/></svg>">
+    <style>
+        :root {
+            --bg-color: #17171b;
+            --surface-color: #202026;
+            --border-color: #34343d;
+            --text-primary: #e8e8ea;
+            --text-secondary: #9a9a9f;
+            --accent-color: #22F0FF;
+            --accent-muted: rgba(34, 240, 255, 0.1);
+            --density-gap: 20px;
+            --density-padding: 20px;
+        }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 24px;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 32px;
+        }
+        .group {
+            margin-bottom: 32px;
+        }
+        .group-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--accent-color);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
+            margin-bottom: 24px;
+        }
+        .service-grid {
+            display: grid;
+            gap: var(--density-gap);
+        }
+        .service-card {
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: var(--density-padding);
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            color: var(--text-primary);
+            transition: all 150ms ease-in-out;
+        }
+        .service-card:hover {
+            border-color: var(--accent-color);
+            background-color: var(--accent-muted);
+        }
+        .service-icon {
+            width: 40px;
+            height: 40px;
+            margin-right: 16px;
+            flex-shrink: 0;
+        }
+        .service-info {
+            overflow: hidden;
+        }
+        .service-name {
+            font-size: 1rem;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .service-description {
+            font-size: 0.85rem;
+            font-weight: 400;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        @media (min-width: 640px) {
+            .service-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        @media (min-width: 1024px) {
+            .service-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        @media (min-width: 1440px) {
+            .service-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+        @media (max-width: 639px) {
+             body {
+                padding: 16px;
+             }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>NEON_FRAME</h1>
+        <div class="group">
+            <h2 class="group-title">Media Deck</h2>
+            <div class="service-grid">
+                <a href="http://media.lan:32400" target="_blank" rel="noopener" class="service-card">
+                    <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/plex.svg" class="service-icon" alt="Plex">
+                    <div class="service-info">
+                        <div class="service-name">Plex</div>
+                        <div class="service-description">Movie and TV streaming</div>
+                    </div>
+                </a>
+                <a href="http://media.lan:8181" target="_blank" rel="noopener" class="service-card">
+                    <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/tautulli.svg" class="service-icon" alt="Tautulli">
+                    <div class="service-info">
+                        <div class="service-name">Tautulli</div>
+                        <div class="service-description">Plex monitoring and stats</div>
+                    </div>
+                </a>
+                <a href="http://request.lan:5055" target="_blank" rel="noopener" class="service-card">
+                    <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/overseerr.svg" class="service-icon" alt="Overseerr">
+                    <div class="service-info">
+                        <div class="service-name">Overseerr</div>
+                        <div class="service-description">Media request management</div>
+                    </div>
+                </a>
+            </div>
+        </div>
+        <div class="group">
+            <h2 class="group-title">Acquisition</h2>
+            <div class="service-grid">
+                <a href="http://arr.lan:8989" target="_blank" rel="noopener" class="service-card">
+                    <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/sonarr.svg" class="service-icon" alt="Sonarr">
+                    <div class="service-info">
+                        <div class="service-name">Sonarr</div>
+                        <div class="service-description">TV series automation</div>
+                    </div>
+                </a>
+                <a href="http://arr.lan:7878" target="_blank" rel="noopener" class="service-card">
+                    <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/radarr.svg" class="service-icon" alt="Radarr">
+                    <div class="service-info">
+                        <div class="service-name">Radarr</div>
+                        <div class="service-description">Movie automation</div>
+                    </div>
+                </a>
+                <a href="http://dl.lan:8080" target="_blank" rel="noopener" class="service-card">
+                    <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/qbittorrent.svg" class="service-icon" alt="qBittorrent">
+                    <div class="service-info">
+                        <div class="service-name">qBittorrent</div>
+                        <div class="service-description">Torrent client</div>
+                    </div>
+                </a>
+            </div>
+        </div>
+        <div class="group">
+            <h2 class="group-title">Game Servers</h2>
+            <div class="service-grid">
+                <a href="http://games.lan:8443" target="_blank" rel="noopener" class="service-card">
+                    <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/crafty-controller.svg" class="service-icon" alt="Crafty Controller">
+                    <div class="service-info">
+                        <div class="service-name">Crafty Controller</div>
+                        <div class="service-description">Minecraft server manager</div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

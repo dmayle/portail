@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Lab</title>
+<meta name="description" content="The Lab: links to every service in the homelab">
+<meta name="theme-color" content="#FAF8F5">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F766E'/%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #FAF8F5; --surface: #FFFFFF; --surface-hover: #F4FAF8; --border: #E6E1D9;
+  --text: #1F1B16; --text-2: #6B645A; --accent: #0F766E; --accent-muted: rgba(15, 118, 110, .12);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--text); line-height: 1.4;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+.page { max-width: 1400px; margin: 0 auto; padding: 16px; }
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 24px; }
+h1 { margin: 0; font-size: 1.5rem; font-weight: 700; letter-spacing: -.01em; }
+.search {
+  display: flex; align-items: center; gap: 8px; width: 100%; height: 44px; padding: 0 12px;
+  background: var(--surface); border: 1px solid #8F877B; border-radius: 10px; color: var(--text-2);
+}
+.search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-muted); }
+.search svg { flex: none; width: 18px; height: 18px; }
+.search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--text); font: inherit; }
+.search input::placeholder { color: var(--text-2); opacity: 1; }
+.search input::-webkit-search-cancel-button { display: none; }
+kbd { flex: none; padding: 1px 7px; border: 1px solid var(--border); border-radius: 5px; font: inherit; font-size: .75rem; }
+.ai-badge { display: none; flex: none; padding: 2px 8px; border-radius: 5px; background: var(--accent); color: #fff; font-size: .75rem; font-weight: 600; }
+.ai-ready .ai-badge { display: inline-block; }
+.banner { display: none; align-items: flex-start; gap: 12px; margin-bottom: 24px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--accent); border-radius: 12px; }
+.banner.show { display: flex; }
+.banner p { flex: 1; margin: 0; overflow-wrap: anywhere; }
+.banner a { color: var(--accent); font-weight: 600; }
+.banner button { flex: none; border: 0; background: none; color: var(--text-2); font: inherit; font-size: .85rem; cursor: pointer; text-decoration: underline; }
+.group { margin-bottom: 32px; }
+.group:last-of-type { margin-bottom: 0; }
+h2 { margin: 0 0 14px; padding-bottom: 8px; border-bottom: 1px solid var(--border); color: var(--accent); font-size: 1.1rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; margin: 0; padding: 0; list-style: none; }
+.card {
+  display: flex; align-items: center; gap: 14px; height: 100%; padding: 20px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  color: inherit; text-decoration: none; transition: border-color 150ms, background-color 150ms, opacity 150ms;
+}
+.card:hover, .card.highlight { border-color: var(--accent); background: var(--surface-hover); }
+.card.highlight { box-shadow: 0 0 0 1px var(--accent); }
+.card.dim { opacity: .35; }
+.card:focus-visible, .banner a:focus-visible, .banner button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.icon { flex: none; width: 40px; height: 40px; object-fit: contain; }
+svg.icon { fill: var(--accent); }
+.text { min-width: 0; }
+.name { display: block; font-size: 1rem; font-weight: 600; }
+.desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--text-2); font-size: .85rem; }
+.hidden { display: none; }
+.empty { margin: 32px 0; color: var(--text-2); text-align: center; }
+@media (min-width: 640px) {
+  .page { padding: 24px; }
+  .search { width: 340px; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1441px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (hover: none) { kbd { display: none; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .card { transition: none; } }
+</style>
+</head>
+<body>
+<div class="page">
+<header>
+  <h1>The Lab</h1>
+  <div class="search" id="box" role="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+    <input id="q" type="search" placeholder="Search services" aria-label="Search services" autocomplete="off" spellcheck="false">
+    <span class="ai-badge">AI</span>
+    <kbd aria-hidden="true">/</kbd>
+  </div>
+</header>
+<main>
+<div class="banner" id="banner"><p id="answer" role="status"></p><button type="button" id="close">Close</button></div>
+<section class="group" aria-labelledby="g-media">
+  <h2 id="g-media">Media</h2>
+  <ul class="grid">
+    <li><a class="card" href="https://watch.lab.example" target="_blank" rel="noopener"><img class="icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/jellyfin.svg" alt="Watch icon" width="40" height="40"><span class="text"><span class="name">Watch</span><span class="desc">Jellyfin media server</span></span></a></li>
+    <li><a class="card" href="https://movies.lab.example" target="_blank" rel="noopener"><img class="icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/radarr.svg" alt="Movies icon" width="40" height="40"><span class="text"><span class="name">Movies</span><span class="desc">Radarr movie library manager</span></span></a></li>
+    <li><a class="card" href="https://tv.lab.example" target="_blank" rel="noopener"><img class="icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/sonarr.svg" alt="TV icon" width="40" height="40"><span class="text"><span class="name">TV</span><span class="desc">Sonarr TV series manager</span></span></a></li>
+    <li><a class="card" href="https://listen.lab.example" target="_blank" rel="noopener"><img class="icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/audiobookshelf.svg" alt="Listen icon" width="40" height="40"><span class="text"><span class="name">Listen</span><span class="desc">Audiobookshelf audiobooks and podcasts</span></span></a></li>
+  </ul>
+</section>
+<section class="group" aria-labelledby="g-household">
+  <h2 id="g-household">Household</h2>
+  <ul class="grid">
+    <li><a class="card" href="https://home.lab.example" target="_blank" rel="noopener"><img class="icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/home-assistant.svg" alt="Home icon" width="40" height="40"><span class="text"><span class="name">Home</span><span class="desc">Home Assistant automation</span></span></a></li>
+    <li><a class="card" href="https://photos.lab.example" target="_blank" rel="noopener"><img class="icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/immich.svg" alt="Photos icon" width="40" height="40"><span class="text"><span class="name">Photos</span><span class="desc">Immich photo library</span></span></a></li>
+    <li><a class="card" href="https://paper.lab.example" target="_blank" rel="noopener"><img class="icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/paperless-ngx.svg" alt="Paper icon" width="40" height="40"><span class="text"><span class="name">Paper</span><span class="desc">Paperless document archive</span></span></a></li>
+    <li><a class="card" href="https://recipes.lab.example" target="_blank" rel="noopener"><img class="icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/mealie.svg" alt="Recipes icon" width="40" height="40"><span class="text"><span class="name">Recipes</span><span class="desc">Mealie recipes and meal planning</span></span></a></li>
+    <li><a class="card" href="https://vault.lab.example" target="_blank" rel="noopener"><img class="icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/vaultwarden.svg" alt="Vault icon" width="40" height="40"><span class="text"><span class="name">Vault</span><span class="desc">Vaultwarden password manager</span></span></a></li>
+  </ul>
+</section>
+<section class="group" aria-labelledby="g-systems">
+  <h2 id="g-systems">Systems</h2>
+  <ul class="grid">
+    <li><a class="card" href="https://status.lab.example" target="_blank" rel="noopener"><img class="icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/uptime-kuma.svg" alt="Status icon" width="40" height="40"><span class="text"><span class="name">Status</span><span class="desc">Uptime Kuma service monitoring</span></span></a></li>
+    <li><a class="card" href="https://graphs.lab.example" target="_blank" rel="noopener"><img class="icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/grafana.svg" alt="Graphs icon" width="40" height="40"><span class="text"><span class="name">Graphs</span><span class="desc">Grafana metrics dashboards</span></span></a></li>
+    <li><a class="card" href="https://nas.lab.example" target="_blank" rel="noopener"><svg class="icon" viewBox="0 0 24 24" role="img" aria-label="NAS icon"><path d="M2 20h20v-4H2v4zm2-3h2v2H4v-2zM2 4v4h20V4H2zm4 3H4V5h2v2zm-4 7h20v-4H2v4zm2-3h2v2H4v-2z"/></svg><span class="text"><span class="name">NAS</span><span class="desc">Network storage admin</span></span></a></li>
+    <li><a class="card" href="https://git.lab.example" target="_blank" rel="noopener"><img class="icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/gitea.svg" alt="Git icon" width="40" height="40"><span class="text"><span class="name">Git</span><span class="desc">Gitea code hosting and container registry</span></span></a></li>
+  </ul>
+</section>
+<p class="empty hidden" id="empty" role="status">No services match that search.</p>
+</main>
+</div>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var q = $("q"), box = $("box"), banner = $("banner"), answer = $("answer"), empty = $("empty");
+  var groups = [].slice.call(document.querySelectorAll(".group"));
+  var cards = [].map.call(document.querySelectorAll(".card"), function (el) {
+    var name = el.querySelector(".name").textContent, desc = el.querySelector(".desc").textContent;
+    return { el: el, item: el.parentNode, name: name, desc: desc, url: el.href,
+      text: (name + " " + desc + " " + el.hostname + " " + el.closest(".group").querySelector("h2").textContent).toLowerCase() };
+  });
+  var byName = {};
+  cards.forEach(function (c) { byName[c.name.toLowerCase()] = c; });
+
+  /* ---- text filter: hides ---- */
+  function filter(text) {
+    var words = text.toLowerCase().split(/\s+/).filter(Boolean), shown = 0;
+    cards.forEach(function (c) {
+      var hit = words.every(function (w) { return c.text.indexOf(w) > -1; });
+      c.item.classList.toggle("hidden", !hit);
+      if (hit) shown++;
+    });
+    groups.forEach(function (g) { g.classList.toggle("hidden", !g.querySelector("li:not(.hidden)")); });
+    empty.textContent = aiAvailable ? "No services match that search. Press Enter to ask the AI." : "No services match that search.";
+    empty.classList.toggle("hidden", shown > 0);
+  }
+
+  /* ---- AI: highlights and dims, never hides ---- */
+  var LANG = { expectedInputs: [{ type: "text", languages: ["en"] }], expectedOutputs: [{ type: "text", languages: ["en"] }] };
+  var PLACEHOLDER = q.placeholder;
+  var aiAvailable = false, starting = false, session = null, router = null, ctl = null;
+  var list = cards.map(function (c) { return "- " + c.name + ": " + c.desc; }).join("\n");
+  var QUESTION = /^(which|what|where|who|whose|why|how|does|do|did|is|are|was|were)\b/i;
+  var SCHEMA = { type: "object", required: ["action"], additionalProperties: false, properties: {
+    action: { type: "string", enum: ["navigate", "answer"] },
+    service: { type: "string", enum: cards.map(function (c) { return c.name; }) } } };
+  var ANSWER_PROMPT = "You help people find the right service on a home server. Each line is \"Name: what it is\".\n" + list +
+    "\n\nReply in 1-2 sentences of plain text, no markdown. Always say the service's Name exactly as written before the colon; " +
+    "you may add what it is in brackets. Only mention services from the list. Do not mention this page or dashboard.\n" +
+    "Example: \"where are my pictures?\" -> \"Photos (Immich photo library) has them.\"";
+  var ROUTER_PROMPT = "Decide whether the user wants to open a service or wants an answer. Each line is \"Name: what it is\".\n" + list +
+    "\n\nQuestions get \"answer\", even when exactly one service matches: the user wants to know, not to go. " +
+    "\"navigate\" is only for commands or wishes (go to, open, I want to) that fit one obvious service. When unsure, choose \"answer\".\n" +
+    "Reply only with JSON: {\"action\": \"navigate\" or \"answer\", \"service\": Name}.\nExamples:\n" + [
+      ["which site has my documents?"], ["where can I find my documents?"], ["ok, so where is my music?"], ["what can I use for backups?"],
+      ["go to jellyfin", "Watch"], ["I want to watch a movie", "Watch"], ["open home assistant", "Home"], ["take me to my passwords", "Vault"]
+    ].map(function (e) { return "\"" + e[0] + "\" -> " + JSON.stringify(e[1] ? { action: "navigate", service: e[1] } : { action: "answer" }); }).join("\n");
+
+  function create(prompt, monitor) {
+    var o = Object.assign({ initialPrompts: [{ role: "system", content: prompt }] }, LANG);
+    if (monitor) o.monitor = monitor;
+    return LanguageModel.create(o);
+  }
+  function drop(s) { try { if (s) s.destroy(); } catch (e) {} }
+  function disableAI() {
+    drop(session); drop(router); session = router = null;
+    aiAvailable = false;
+    box.classList.remove("ai-ready"); q.placeholder = PLACEHOLDER;
+  }
+  async function startAI() {
+    if (starting || aiAvailable) return;
+    starting = true;
+    try {
+      session = await create(ANSWER_PROMPT, function (m) {
+        m.addEventListener("downloadprogress", function (e) {
+          if (e.loaded < 1) q.placeholder = "Getting local AI: " + Math.round(e.loaded * 100) + "%";
+        });
+      });
+      aiAvailable = true;
+      box.classList.add("ai-ready");
+      q.placeholder = "Search or ask a question";
+      create(ROUTER_PROMPT).then(function (s) { if (aiAvailable) router = s; else drop(s); }, function () {});
+    } catch (e) { disableAI(); }
+    starting = false;
+  }
+  function unmark() { cards.forEach(function (c) { c.el.classList.remove("highlight", "dim"); }); }
+  function mark(hits) {
+    unmark();
+    if (hits.length) cards.forEach(function (c) { c.el.classList.add(hits.indexOf(c) > -1 ? "highlight" : "dim"); });
+  }
+  /* Names here are everyday words (Watch, Home, Paper), so prefer an exact-case
+     match: "watch films on Movies" must not light up the Watch card. */
+  function named(text) {
+    function find(flags) { return cards.filter(function (c) { return new RegExp("\\b" + c.name + "\\b", flags).test(text); }); }
+    var exact = find("");
+    return exact.length ? exact : find("i");
+  }
+  function clearAI() {
+    if (ctl) ctl.abort();
+    ctl = null; unmark(); answer.textContent = ""; banner.classList.remove("show");
+  }
+  async function route(text, signal) {
+    if (QUESTION.test(text)) return null;
+    try {
+      if (!router) router = await create(ROUTER_PROMPT);
+      var r = JSON.parse(await router.prompt("Query: \"" + text + "\"", { responseConstraint: SCHEMA, omitResponseConstraintInput: true, signal: signal }));
+      return r.action === "navigate" && r.service ? byName[String(r.service).toLowerCase()] || null : null;
+    } catch (e) {
+      if (!signal.aborted) { drop(router); router = null; }
+      return null;
+    }
+  }
+  function show(text) {
+    var clean = text.replace(/[*_`]/g, "");
+    answer.textContent = clean;
+    mark(named(clean));
+  }
+  async function ask(text) {
+    clearAI();
+    filter("");
+    var mine = ctl = new AbortController(), opts = { signal: mine.signal };
+    answer.textContent = "Thinking…";
+    banner.classList.add("show");
+    var target = await route(text, mine.signal);
+    if (mine.signal.aborted) return;
+    if (target) {
+      var a = document.createElement("a");
+      a.href = target.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Opening " + target.name + " →";
+      answer.replaceChildren(a);
+      mark([target]);
+      window.open(target.url, "_blank", "noopener");
+      return;
+    }
+    try {
+      try {
+        var out = "";
+        for await (var chunk of session.promptStreaming(text, opts)) {
+          if (mine.signal.aborted) return;
+          out += chunk; show(out);
+        }
+        if (!out) throw new Error("empty stream");
+      } catch (e) {
+        if (mine.signal.aborted) return;
+        drop(session); session = null;
+        session = await create(ANSWER_PROMPT);
+        var full = await session.prompt(text, opts);
+        if (!mine.signal.aborted) show(full);
+      }
+    } catch (e) {
+      if (mine.signal.aborted) return;
+      disableAI(); clearAI(); filter(q.value);
+    }
+  }
+
+  q.addEventListener("input", function () { clearAI(); filter(q.value); });
+  q.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" || e.isComposing || !q.value.trim()) return;
+    if (aiAvailable) ask(q.value.trim());
+  });
+  $("close").addEventListener("click", function () { q.value = ""; clearAI(); filter(""); q.focus(); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { q.value = ""; clearAI(); filter(""); q.blur(); return; }
+    var typing = /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName);
+    if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !typing)) { e.preventDefault(); q.focus(); q.select(); }
+  });
+
+  if ("LanguageModel" in window) {
+    LanguageModel.availability(LANG).then(function (s) {
+      /* "downloadable" is left alone: never start a multi-GB download unasked */
+      if (s === "available" || s === "downloading") startAI();
+    }, function () {});
+  }
+})();
+</script>
+</body>
+</html>

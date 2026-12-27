@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Basement Rack — homelab dashboard for 10.213.77.10">
+<meta name="theme-color" content="#171310">
+<title>Basement Rack</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23FF7A1A'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#171310;--surface:#221D19;--border:#3A322B;--text:#F2EDE8;--secondary:#B8AEA6;--accent:#FF7A1A;--accent-muted:rgba(255,122,26,.14)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;scroll-behavior:smooth}
+main{max-width:1400px;margin:0 auto;padding:24px 24px 40px}
+header h1{font-size:1.5rem;font-weight:700;margin:0 0 4px}
+header p{margin:0 0 18px;color:var(--secondary);font-size:.9rem}
+.search-wrap{position:relative;max-width:560px;margin-bottom:8px}
+.search{width:100%;padding:11px 76px 11px 16px;background:var(--surface);border:1px solid var(--border);border-radius:10px;color:var(--text);font:inherit;font-size:.95rem}
+.search:focus{outline:none;border-color:var(--accent)}
+.search-wrap .kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--secondary);font-size:.78rem;border:1px solid var(--border);border-radius:5px;padding:2px 6px;pointer-events:none}
+.ai-badge{display:none;position:absolute;right:52px;top:50%;transform:translateY(-50%);background:var(--accent-muted);color:var(--accent);font-size:.72rem;font-weight:700;letter-spacing:.05em;padding:3px 7px;border-radius:5px;pointer-events:none}
+.search-wrap.ai-ready .ai-badge{display:inline-block}
+.search-wrap.ai-ready .kbd{right:12px}
+#ai-banner{display:none;background:var(--surface);border:1px solid var(--accent);border-left:4px solid var(--accent);border-radius:10px;padding:12px 16px;margin:12px 0 4px;font-size:.92rem;white-space:pre-wrap}
+#ai-banner.show{display:block}
+#ai-banner .close{float:right;background:none;border:0;color:var(--secondary);font-size:1.1rem;cursor:pointer}
+section.group{margin-top:32px}
+section.group h2{font-size:1.1rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--accent);border-bottom:1px solid var(--border);padding-bottom:8px;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.card{display:flex;gap:14px;align-items:flex-start;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;text-decoration:none;color:var(--text);transition:border-color 150ms,background 150ms}
+.card:hover{border-color:var(--accent);background:#29221C}
+.card img{width:40px;height:40px;flex:0 0 40px;object-fit:contain}
+.card h3{margin:2px 0 4px;font-size:1rem;font-weight:600}
+.card p{margin:0;color:var(--secondary);font-size:.85rem;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card.hidden,section.group.hidden{display:none}
+.card.highlight{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.card.dim{opacity:.35}
+@media (max-width:639px){main{padding:16px 16px 32px}.grid{grid-template-columns:1fr}}
+@media (min-width:640px) and (max-width:1023px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:1024px) and (max-width:1439px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:1440px){.grid{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Basement Rack</h1><p>10.213.77.10</p></header>
+<div class="search-wrap" id="searchWrap">
+  <input class="search" id="search" type="search" placeholder="Search services… (press Enter to ask AI)" aria-label="Search services" autocomplete="off">
+  <span class="ai-badge" id="aiBadge">AI</span>
+  <span class="kbd">⌘K</span>
+</div>
+<div id="ai-banner" role="status"><button class="close" id="aiClose" aria-label="Dismiss AI answer">×</button><span id="aiText"></span></div>
+<nav aria-label="Services">
+<section class="group" data-group="Media">
+<h2>Media</h2>
+<div class="grid">
+<a class="card" href="http://10.213.77.10:8096" target="_blank" rel="noopener" data-name="Jellyfin" data-desc="Free and open source media server"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/jellyfin.svg" alt="Jellyfin icon" width="40" height="40"><div><h3>Jellyfin</h3><p>Free and open source media server</p></div></a>
+<a class="card" href="http://10.213.77.10:32400" target="_blank" rel="noopener" data-name="Plex" data-desc="Media streaming server"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/plex.svg" alt="Plex icon" width="40" height="40"><div><h3>Plex</h3><p>Media streaming server</p></div></a>
+<a class="card" href="http://10.213.77.10:8989" target="_blank" rel="noopener" data-name="Sonarr" data-desc="TV show download manager"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/sonarr-dark.svg" alt="Sonarr icon" width="40" height="40"><div><h3>Sonarr</h3><p>TV show download manager</p></div></a>
+</div>
+</section>
+<section class="group" data-group="Infrastructure">
+<h2>Infrastructure</h2>
+<div class="grid">
+<a class="card" href="http://10.213.77.10:9000" target="_blank" rel="noopener" data-name="Portainer" data-desc="Container management platform"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/portainer-dark.svg" alt="Portainer icon" width="40" height="40"><div><h3>Portainer</h3><p>Container management platform</p></div></a>
+<a class="card" href="http://10.213.77.10:8123" target="_blank" rel="noopener" data-name="Home Assistant" data-desc="Home automation"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/home-assistant.svg" alt="Home Assistant icon" width="40" height="40"><div><h3>Home Assistant</h3><p>Home automation</p></div></a>
+</div>
+</section>
+</nav>
+</main>
+<script>
+(function(){
+"use strict";
+var input=document.getElementById("search"), wrap=document.getElementById("searchWrap"),
+    banner=document.getElementById("ai-banner"), aiText=document.getElementById("aiText"),
+    cards=[].slice.call(document.querySelectorAll(".card"));
+function clearMarks(){cards.forEach(function(c){c.classList.remove("highlight","dim","hidden");});document.querySelectorAll("section.group").forEach(function(g){g.classList.remove("hidden");});}
+function filter(q){q=q.trim().toLowerCase();clearMarks();if(!q)return;
+  cards.forEach(function(c){var hit=c.dataset.name.toLowerCase().indexOf(q)>=0||c.dataset.desc.toLowerCase().indexOf(q)>=0;c.classList.toggle("hidden",!hit);});
+  document.querySelectorAll("section.group").forEach(function(g){if(!g.querySelector(".card:not(.hidden)"))g.classList.add("hidden");});}
+function clearAll(){if(abortCtrl)abortCtrl.abort();banner.classList.remove("show");aiText.textContent="";clearMarks();}
+input.addEventListener("input",function(){if(!input.value.trim()){banner.classList.remove("show");aiText.textContent="";}filter(input.value);});
+document.getElementById("aiClose").addEventListener("click",clearAll);
+document.addEventListener("keydown",function(e){
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();input.focus();}
+  else if(e.key==="/"&&document.activeElement!==input){e.preventDefault();input.focus();}
+  else if(e.key==="Escape"&&document.activeElement===input){input.value="";clearAll();input.blur();}
+});
+var aiAvailable=false, answerSession=null, routerSession=null, abortCtrl=null, names=cards.map(function(c){return c.dataset.name;});
+var navMap={}; cards.forEach(function(c){navMap[c.dataset.name.toLowerCase()]=c.getAttribute("href");});
+var serviceList=cards.map(function(c){return "- "+c.dataset.name+": "+c.dataset.desc;}).join("\n");
+var answerPrompt="Answer questions using only this list. Each line is \"Name: what it is\":\n"+serviceList+"\nAlways say the service's Name exactly as written before the colon; you may add what it is in brackets, e.g. \"where are my photos?\" -> \"Photos (Immich photo library) has them.\" Do not mention this dashboard. Reply in 1-2 sentences of plain text, no markdown.";
+var routerPrompt="Decide whether the user wants navigation or an answer. Questions get answers, intents get navigation: interrogative phrasing (which, what, where, who, why, how, does, do, is, are) is answer even when exactly one service matches. Navigate only for imperative or desire phrasing (go to, open, I want to) that resolves to one obvious service. When unsure, answer.\nServices:\n"+serviceList+"\nReply with only a JSON object: {\"action\":\"navigate\",\"service\":\"<exact service name>\"} or {\"action\":\"answer\"}.\nExamples:\n\"which site has my documents?\" -> {\"action\":\"answer\"}\n\"where can I find my documents?\" -> {\"action\":\"answer\"}\n\"what can I use for backups?\" -> {\"action\":\"answer\"}\n\"go to jellyfin\" -> {\"action\":\"navigate\",\"service\":\"Jellyfin\"}\n\"I want to watch a movie\" -> {\"action\":\"navigate\",\"service\":\"Jellyfin\"}";
+var schema={type:"object",properties:{action:{type:"string",enum:["navigate","answer"]},service:{type:"string",enum:names}},required:["action"]};
+function disableAI(){aiAvailable=false;wrap.classList.remove("ai-ready");input.placeholder="Search services…";if(answerSession){try{answerSession.destroy();}catch(e){}answerSession=null;}if(routerSession){try{routerSession.destroy();}catch(e){}routerSession=null;}}
+function highlight(text){var matched=false;cards.forEach(function(c){var re=new RegExp("\\b"+c.dataset.name.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","i");var hit=re.test(text);c.classList.toggle("highlight",hit);if(hit)matched=true;});if(matched)cards.forEach(function(c){if(!c.classList.contains("highlight"))c.classList.add("dim");});}
+async function getRouter(){if(routerSession)return routerSession;
+  routerSession=await LanguageModel.create({initialPrompts:[{role:"system",content:routerPrompt}],expectedInputs:[{type:"text",languages:["en"]}],expectedOutputs:[{type:"text",languages:["en"]}]});
+  return routerSession;}
+async function answer(q){var acc="";
+  try{var stream=answerSession.promptStreaming(q,{signal:abortCtrl.signal});for await(var chunk of stream){acc+=chunk;aiText.textContent=acc.replace(/[*_`]/g,"");highlight(acc);}}
+  catch(e){if(e&&e.name==="AbortError")return;try{var full=await answerSession.prompt(q,{signal:abortCtrl.signal});aiText.textContent=String(full).replace(/[*_`]/g,"");highlight(String(full));}catch(e2){if(e2&&e2.name!=="AbortError")disableAI();}}
+}
+async function ask(q){if(!aiAvailable||!answerSession)return;clearMarks();abortCtrl=new AbortController();banner.classList.add("show");aiText.textContent="Thinking…";
+  var first=q.split(/\s+/)[0].toLowerCase();
+  if(["which","what","where","who","whose","why","how","does","do","did","is","are","was","were"].indexOf(first)>=0){answer(q);return;}
+  try{var rs=await getRouter();var raw=await rs.prompt('Query: "'+q+'"',{responseConstraint:schema,omitResponseConstraintInput:true,signal:abortCtrl.signal});var route=JSON.parse(raw);
+    if(route.action==="navigate"&&route.service&&navMap[String(route.service).toLowerCase()]){var url=navMap[String(route.service).toLowerCase()];aiText.textContent="Opening "+route.service+" →";cards.forEach(function(c){if(c.dataset.name===route.service)c.classList.add("highlight");});window.open(url,"_blank","noopener");return;}
+  }catch(e){if(e&&e.name==="AbortError")return;if(routerSession){try{routerSession.destroy();}catch(_){}routerSession=null;}}
+  answer(q);}
+input.addEventListener("keydown",function(e){if(e.key==="Enter"&&input.value.trim()){e.preventDefault();ask(input.value.trim());}});
+async function initAI(){if(!("LanguageModel" in window))return;
+  try{var avail=await LanguageModel.availability({expectedInputs:[{type:"text",languages:["en"]}],expectedOutputs:[{type:"text",languages:["en"]}]});
+    if(avail==="unavailable")return;
+    answerSession=await LanguageModel.create({initialPrompts:[{role:"system",content:answerPrompt}],expectedInputs:[{type:"text",languages:["en"]}],expectedOutputs:[{type:"text",languages:["en"]}],monitor:function(m){m.addEventListener("downloadprogress",function(e){input.placeholder="Downloading AI model… "+Math.round(e.loaded*100)+"%";});}});
+    aiAvailable=true;wrap.classList.add("ai-ready");
+  }catch(e){disableAI();}}
+initAI();
+})();
+</script>
+</body>
+</html>

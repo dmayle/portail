@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klangstuhl</title>
+<meta name="description" content="Klangstuhl. Services for the house.">
+<meta name="theme-color" content="#F4F1EA">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23171513'/%3E%3Ctext x='8' y='12' text-anchor='middle' font-family='Geist, system-ui, sans-serif' font-weight='500' font-size='11' fill='%23F4F1EA'%3EK%3C/text%3E%3Ccircle cx='12' cy='13.5' r='0.9' fill='%23B5683D'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet">
+<style>
+  /* ── Klangstuhl design tokens (from colors_and_type.css) ─────────── */
+  :root {
+    --paper:    #F4F1EA;
+    --ivory:    #FBF8F2;
+    --ink:      #171513;
+    --graphite: #5B5751;
+    --quiet:    #8B867E;
+    --hairline: #D9D3C7;
+
+    --copper:       #B5683D;   /* user accent, matches brand copper */
+    --copper-deep:  #8C4F2D;
+
+    --font-sans:  'Geist', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono:  'Geist Mono', ui-monospace, 'SF Mono', monospace;
+    --font-serif: 'Newsreader', ui-serif, Georgia, serif;
+
+    --ease: cubic-bezier(0.2, 0, 0, 1);
+    --dur:  300ms;
+
+    /* Spacious density (design-system spacing scale, 4px base) */
+    --gap:      32px;
+    --card-pad: 32px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.5;
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection { background: var(--ink); color: var(--paper); }
+
+  .container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 96px;
+  }
+
+  /* ── Header ───────────────────────────────────────────────────── */
+  header.masthead {
+    border-bottom: 1px solid var(--hairline);
+  }
+  .masthead-inner {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 32px;
+    padding: 48px 0 40px;
+  }
+  .wordmark {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 1px;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .wordmark .dot {
+    width: 3px; height: 3px;
+    background: var(--copper);
+    align-self: flex-end;
+    margin-bottom: 3px;
+  }
+  .masthead-meta {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--graphite);
+    letter-spacing: 0.02em;
+  }
+
+  /* ── Intro line ───────────────────────────────────────────────── */
+  .intro { padding: 64px 0 48px; }
+  .intro h1 {
+    font-family: var(--font-sans);
+    font-weight: 300;
+    font-size: 48px;
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    margin: 0;
+    max-width: 20ch;
+  }
+  .intro h1 .em {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+  }
+  .intro p {
+    margin: 24px 0 0;
+    max-width: 52ch;
+    font-size: 17px;
+    line-height: 1.55;
+    color: var(--graphite);
+  }
+
+  /* ── Section label ────────────────────────────────────────────── */
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    border-top: 1px solid var(--hairline);
+    padding-top: 24px;
+    margin-bottom: 32px;
+  }
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--graphite);
+  }
+  .count {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--quiet);
+  }
+
+  /* ── Grid (flat list, spacious) ───────────────────────────────── */
+  main { padding-bottom: 96px; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--gap);
+  }
+
+  /* ── Card ─────────────────────────────────────────────────────── */
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-height: 188px;
+    padding: var(--card-pad);
+    background: var(--ivory);
+    border: 1px solid var(--hairline);
+    border-radius: 0;               /* zero radius, brand rule */
+    text-decoration: none;
+    color: inherit;
+    transition: border-color var(--dur) var(--ease);
+  }
+  .card:hover { border-color: var(--ink); }
+  .card:active { opacity: 0.6; }
+  .card:focus-visible {
+    outline: 1px solid var(--copper);
+    outline-offset: 2px;
+  }
+
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+  .icon-tile {
+    width: 40px; height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .icon-tile img {
+    width: 40px; height: 40px;
+    object-fit: contain;
+    display: block;
+  }
+  .arrow {
+    color: var(--quiet);
+    transition: color var(--dur) var(--ease);
+  }
+  .card:hover .arrow { color: var(--copper); }
+
+  .card-body { margin-top: auto; }
+  .card-name {
+    font-family: var(--font-sans);
+    font-size: 22px;                /* --fs-lg, small heading */
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .card-desc {
+    margin-top: 8px;
+    font-size: 13px;                /* caption */
+    line-height: 1.5;
+    color: var(--graphite);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .card-host {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--hairline);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--graphite);
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ── Footer ───────────────────────────────────────────────────── */
+  footer {
+    border-top: 1px solid var(--hairline);
+    padding: 40px 0 64px;
+  }
+  .footer-inner {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 24px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--graphite);
+    letter-spacing: 0.03em;
+  }
+
+  /* ── Responsive breakpoints ───────────────────────────────────── */
+  @media (max-width: 1440px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 1024px) {
+    .container { padding: 0 48px; }
+    .grid { grid-template-columns: repeat(2, 1fr); }
+    .intro h1 { font-size: 40px; }
+  }
+  @media (max-width: 640px) {
+    :root { --gap: 24px; --card-pad: 24px; }
+    .container { padding: 0 24px; }
+    .grid { grid-template-columns: 1fr; }
+    .masthead-inner { flex-direction: column; gap: 8px; align-items: flex-start; }
+    .intro { padding: 48px 0 40px; }
+    .intro h1 { font-size: 32px; }
+    .footer-inner { flex-direction: column; gap: 8px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="container masthead-inner">
+    <span class="wordmark" aria-label="Klangstuhl">KLANGSTUHL<span class="dot" aria-hidden="true"></span></span>
+    <span class="masthead-meta">home.local</span>
+  </div>
+</header>
+
+<div class="container">
+  <section class="intro" aria-labelledby="page-title">
+    <h1 id="page-title">Services for the <span class="em">house</span>.</h1>
+    <p>Six things, each on its own host. Open one and it takes a new tab.</p>
+  </section>
+
+  <main aria-label="Services">
+    <div class="section-head">
+      <span class="eyebrow">Services</span>
+      <span class="count">06</span>
+    </div>
+
+    <div class="grid">
+
+      <a class="card" href="http://media.home.local:8096" target="_blank" rel="noopener">
+        <div class="card-top">
+          <span class="icon-tile"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/jellyfin.svg" alt="" width="40" height="40"></span>
+          <svg class="arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="8 7 17 7 17 16"/></svg>
+        </div>
+        <div class="card-body">
+          <div class="card-name">Jellyfin</div>
+          <p class="card-desc">Music and film library</p>
+          <div class="card-host">media.home.local:8096</div>
+        </div>
+      </a>
+
+      <a class="card" href="http://photos.home.local:2283" target="_blank" rel="noopener">
+        <div class="card-top">
+          <span class="icon-tile"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/immich.svg" alt="" width="40" height="40"></span>
+          <svg class="arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="8 7 17 7 17 16"/></svg>
+        </div>
+        <div class="card-body">
+          <div class="card-name">Immich</div>
+          <p class="card-desc">Photo archive</p>
+          <div class="card-host">photos.home.local:2283</div>
+        </div>
+      </a>
+
+      <a class="card" href="http://sync.home.local:8384" target="_blank" rel="noopener">
+        <div class="card-top">
+          <span class="icon-tile"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/syncthing.svg" alt="" width="40" height="40"></span>
+          <svg class="arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="8 7 17 7 17 16"/></svg>
+        </div>
+        <div class="card-body">
+          <div class="card-name">Syncthing</div>
+          <p class="card-desc">File synchronization</p>
+          <div class="card-host">sync.home.local:8384</div>
+        </div>
+      </a>
+
+      <a class="card" href="http://penpot.home.local" target="_blank" rel="noopener">
+        <div class="card-top">
+          <span class="icon-tile"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/penpot.svg" alt="" width="40" height="40"></span>
+          <svg class="arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="8 7 17 7 17 16"/></svg>
+        </div>
+        <div class="card-body">
+          <div class="card-name">Penpot</div>
+          <p class="card-desc">Design and prototyping</p>
+          <div class="card-host">penpot.home.local</div>
+        </div>
+      </a>
+
+      <a class="card" href="http://draw.home.local" target="_blank" rel="noopener">
+        <div class="card-top">
+          <span class="icon-tile"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/excalidraw.svg" alt="" width="40" height="40"></span>
+          <svg class="arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="8 7 17 7 17 16"/></svg>
+        </div>
+        <div class="card-body">
+          <div class="card-name">Excalidraw</div>
+          <p class="card-desc">Whiteboard sketching</p>
+          <div class="card-host">draw.home.local</div>
+        </div>
+      </a>
+
+      <a class="card" href="http://freecad.home.local" target="_blank" rel="noopener">
+        <div class="card-top">
+          <span class="icon-tile"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/freecad.svg" alt="" width="40" height="40"></span>
+          <svg class="arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="8 7 17 7 17 16"/></svg>
+        </div>
+        <div class="card-body">
+          <div class="card-name">FreeCAD</div>
+          <p class="card-desc">Parametric 3D modeling</p>
+          <div class="card-host">freecad.home.local</div>
+        </div>
+      </a>
+
+    </div>
+  </main>
+</div>
+
+<footer>
+  <div class="container footer-inner">
+    <span>Klangstuhl · homelab</span>
+    <span>6 services</span>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klangstuhl</title>
+<meta name="description" content="Klangstuhl. Six services on the home network.">
+<meta name="theme-color" content="#F4F1EA">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23171513'/%3E%3Ctext x='8' y='12' text-anchor='middle' font-family='Geist, system-ui, sans-serif' font-weight='500' font-size='11' fill='%23F4F1EA'%3EK%3C/text%3E%3Crect x='11.1' y='12.6' width='1.8' height='1.8' fill='%23B5683D'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono:wght@400&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap">
+<style>
+/* Klangstuhl design tokens (from colors_and_type.css) */
+:root {
+  --paper:    #F4F1EA;
+  --ivory:    #FBF8F2;
+  --ink:      #171513;
+  --graphite: #5B5751;
+  --hairline: #D9D3C7;
+  --copper:   #B5683D;
+
+  --font-sans:  'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono:  'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --font-serif: 'Newsreader', ui-serif, Georgia, serif;
+
+  --fs-xs: 11px;
+  --fs-sm: 13px;
+  --fs-base: 15px;
+  --fs-md: 17px;
+  --fs-lg: 22px;
+  --fs-xl: 32px;
+
+  --tr-caps: 0.12em;
+  --lh-body: 1.5;
+  --lh-tight: 1.25;
+
+  --space-2: 8px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+
+  --container-max: 1280px;
+  --gutter: 32px;      /* spacious density, on the 4px scale */
+  --card-pad: 32px;
+  --margin-x: 96px;
+  --cols: 3;
+
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --dur: 300ms;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--fs-base);
+  line-height: var(--lh-body);
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+::selection { background: var(--ink); color: var(--paper); }
+
+.wrap {
+  max-width: calc(var(--container-max) + 2 * var(--margin-x));
+  margin: 0 auto;
+  padding: 0 var(--margin-x);
+}
+
+/* Masthead */
+.masthead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  height: 72px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.wordmark {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: var(--tr-caps);
+  text-transform: uppercase;
+}
+.wordmark .u { position: relative; }
+.wordmark .u::after {           /* the single copper mark, under the u */
+  content: "";
+  position: absolute;
+  left: calc(50% - 0.06em);
+  bottom: -9px;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  background: var(--copper);
+}
+
+.count {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-feature-settings: 'tnum' 1;
+  color: var(--graphite);
+}
+
+/* Lead */
+.lead {
+  margin: var(--space-8) 0 var(--space-7);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: var(--fs-xl);
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+/* Grid */
+.grid {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 var(--space-9);
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: var(--gutter);
+}
+.grid > li { display: flex; min-width: 0; }
+
+/* Card: hairline, ivory, no radius, no shadow */
+.card {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--ivory);
+  border: 1px solid var(--hairline);
+  border-radius: 0;
+  padding: var(--card-pad);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color var(--dur) var(--ease), opacity var(--dur) var(--ease);
+}
+.card:hover { border-color: var(--ink); }
+.card:active { opacity: 0.6; }
+.card:focus-visible { outline: 1px solid var(--copper); outline-offset: 2px; }
+
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+.card-icon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  filter: grayscale(1);          /* one accent: the logos sit in ink tones */
+}
+.card-text { min-width: 0; }
+.card-name {
+  margin: 0;
+  font-size: var(--fs-md);
+  font-weight: 500;
+  line-height: var(--lh-tight);
+  letter-spacing: 0;
+}
+.card-desc {
+  margin: 4px 0 0;
+  font-size: var(--fs-base);
+  line-height: var(--lh-body);
+  color: var(--graphite);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.card-foot {
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--hairline);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-tight);
+  font-feature-settings: 'tnum' 1;
+  color: var(--graphite);
+}
+.card-host {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.card-arrow {
+  flex: none;
+  color: var(--ink);
+  transition: color var(--dur) var(--ease);
+}
+.card:hover .card-arrow,
+.card:focus-visible .card-arrow { color: var(--copper); }
+
+/* Wide: four columns */
+@media (min-width: 1441px) {
+  :root { --cols: 4; }
+}
+/* Tablet: two columns */
+@media (max-width: 1023px) {
+  :root { --cols: 2; --margin-x: 48px; }
+}
+/* Mobile: one column */
+@media (max-width: 639px) {
+  :root { --cols: 1; --margin-x: 24px; --gutter: 24px; --card-pad: 24px; }
+  .lead { margin: var(--space-7) 0 var(--space-6); font-size: 26px; }
+  .grid { padding-bottom: var(--space-8); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .card, .card-arrow { transition: none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <h1 class="wordmark" aria-label="Klangstuhl">Klangst<span class="u">u</span>hl</h1>
+    <p class="count">6 services</p>
+  </header>
+
+  <main>
+    <p class="lead">Six services. One page.</p>
+
+    <nav aria-label="Services">
+      <ul class="grid">
+
+        <li>
+          <a class="card" href="http://media.home.local:8096" target="_blank" rel="noopener">
+            <div class="card-head">
+              <img class="card-icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/jellyfin.svg" alt="" width="40" height="40">
+              <div class="card-text">
+                <h2 class="card-name">Jellyfin</h2>
+                <p class="card-desc">Music and film library</p>
+              </div>
+            </div>
+            <div class="card-foot">
+              <span class="card-host">media.home.local:8096</span>
+              <span class="card-arrow" aria-hidden="true">→</span>
+            </div>
+          </a>
+        </li>
+
+        <li>
+          <a class="card" href="http://photos.home.local:2283" target="_blank" rel="noopener">
+            <div class="card-head">
+              <img class="card-icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/immich.svg" alt="" width="40" height="40">
+              <div class="card-text">
+                <h2 class="card-name">Immich</h2>
+                <p class="card-desc">Photo archive</p>
+              </div>
+            </div>
+            <div class="card-foot">
+              <span class="card-host">photos.home.local:2283</span>
+              <span class="card-arrow" aria-hidden="true">→</span>
+            </div>
+          </a>
+        </li>
+
+        <li>
+          <a class="card" href="http://sync.home.local:8384" target="_blank" rel="noopener">
+            <div class="card-head">
+              <img class="card-icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/syncthing.svg" alt="" width="40" height="40">
+              <div class="card-text">
+                <h2 class="card-name">Syncthing</h2>
+                <p class="card-desc">File synchronization</p>
+              </div>
+            </div>
+            <div class="card-foot">
+              <span class="card-host">sync.home.local:8384</span>
+              <span class="card-arrow" aria-hidden="true">→</span>
+            </div>
+          </a>
+        </li>
+
+        <li>
+          <a class="card" href="http://penpot.home.local" target="_blank" rel="noopener">
+            <div class="card-head">
+              <img class="card-icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/penpot.svg" alt="" width="40" height="40">
+              <div class="card-text">
+                <h2 class="card-name">Penpot</h2>
+                <p class="card-desc">Design and prototyping</p>
+              </div>
+            </div>
+            <div class="card-foot">
+              <span class="card-host">penpot.home.local</span>
+              <span class="card-arrow" aria-hidden="true">→</span>
+            </div>
+          </a>
+        </li>
+
+        <li>
+          <a class="card" href="http://draw.home.local" target="_blank" rel="noopener">
+            <div class="card-head">
+              <img class="card-icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/excalidraw.svg" alt="" width="40" height="40">
+              <div class="card-text">
+                <h2 class="card-name">Excalidraw</h2>
+                <p class="card-desc">Whiteboard sketching</p>
+              </div>
+            </div>
+            <div class="card-foot">
+              <span class="card-host">draw.home.local</span>
+              <span class="card-arrow" aria-hidden="true">→</span>
+            </div>
+          </a>
+        </li>
+
+        <li>
+          <a class="card" href="http://freecad.home.local" target="_blank" rel="noopener">
+            <div class="card-head">
+              <img class="card-icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/freecad.svg" alt="" width="40" height="40">
+              <div class="card-text">
+                <h2 class="card-name">FreeCAD</h2>
+                <p class="card-desc">Parametric 3D modeling</p>
+              </div>
+            </div>
+            <div class="card-foot">
+              <span class="card-host">freecad.home.local</span>
+              <span class="card-arrow" aria-hidden="true">→</span>
+            </div>
+          </a>
+        </li>
+
+      </ul>
+    </nav>
+  </main>
+
+</div>
+</body>
+</html>

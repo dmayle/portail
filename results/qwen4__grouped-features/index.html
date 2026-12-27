@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lighthouse Row</title>
+  <meta name="description" content="Homelab service dashboard">
+  <meta name="theme-color" content="#E4572E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23E4572E'/%3E%3C/svg%3E">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: hsl(35, 15%, 97%);
+      color: hsl(20, 15%, 12%);
+      line-height: 1.6;
+      padding: 24px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 32px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: hsl(20, 15%, 12%);
+      margin-bottom: 8px;
+    }
+
+    .search-container {
+      position: relative;
+      max-width: 600px;
+      margin-bottom: 32px;
+    }
+
+    #searchInput {
+      width: 100%;
+      padding: 12px 48px 12px 16px;
+      font-size: 0.95rem;
+      border: 1px solid hsl(35, 10%, 88%);
+      border-radius: 8px;
+      background: white;
+      color: hsl(20, 15%, 12%);
+      transition: border-color 150ms ease;
+    }
+
+    #searchInput:focus {
+      outline: none;
+      border-color: #E4572E;
+    }
+
+    .ai-badge {
+      position: absolute;
+      right: 48px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #E4572E;
+      background: rgba(228, 87, 46, 0.1);
+      padding: 2px 8px;
+      border-radius: 4px;
+      display: none;
+    }
+
+    .ai-badge.ready {
+      display: block;
+    }
+
+    .mic-btn {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      color: hsl(20, 10%, 50%);
+      transition: color 150ms ease;
+    }
+
+    .mic-btn.ready {
+      display: inline-flex;
+    }
+
+    .mic-btn:hover {
+      color: #E4572E;
+    }
+
+    .mic-btn.listening {
+      color: #E4572E;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+
+    .shortcut-hint {
+      position: absolute;
+      right: 84px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.75rem;
+      color: hsl(20, 10%, 60%);
+      pointer-events: none;
+    }
+
+    .group {
+      margin-bottom: 32px;
+    }
+
+    .group-header {
+      font-size: 1.1rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: hsl(20, 10%, 40%);
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid hsl(35, 10%, 88%);
+    }
+
+    .grid {
+      display: grid;
+      gap: 20px;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 16px;
+      }
+      
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (min-width: 641px) and (max-width: 1024px) {
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1025px) and (max-width: 1440px) {
+      .grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (min-width: 1441px) {
+      .grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .card {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 20px;
+      background: white;
+      border: 1px solid hsl(35, 10%, 88%);
+      border-radius: 8px;
+      text-decoration: none;
+      color: inherit;
+      transition: all 150ms ease;
+    }
+
+    .card:hover {
+      border-color: #E4572E;
+      background: hsl(35, 20%, 99%);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .card.hidden {
+      display: none;
+    }
+
+    .card.dim {
+      opacity: 0.35;
+    }
+
+    .card.highlight {
+      border-color: #E4572E;
+      box-shadow: 0 0 0 2px rgba(228, 87, 46, 0.2);
+    }
+
+    .icon {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+    }
+
+    .icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .card-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: hsl(20, 15%, 12%);
+      margin-bottom: 4px;
+    }
+
+    .card-description {
+      font-size: 0.85rem;
+      color: hsl(20, 10%, 40%);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+
+    .ai-banner {
+      background: rgba(228, 87, 46, 0.05);
+      border: 1px solid #E4572E;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 24px;
+      display: none;
+    }
+
+    .ai-banner.visible {
+      display: block;
+    }
+
+    .ai-response {
+      font-size: 0.9rem;
+      color: hsl(20, 15%, 12%);
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Lighthouse Row</h1>
+  </header>
+
+  <div class="search-container">
+    <input 
+      type="text" 
+      id="searchInput" 
+      placeholder="Search services..." 
+      autocomplete="off"
+    >
+    <span class="ai-badge" id="aiBadge">AI</span>
+    <span class="shortcut-hint">⌘K</span>
+    <button class="mic-btn" id="micBtn" aria-label="Search by voice">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+        <line x1="12" y1="19" x2="12" y2="22"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="ai-banner" id="aiBanner">
+    <div class="ai-response" id="aiResponse"></div>
+  </div>
+
+  <main id="servicesContainer"></main>
+
+  <script>
+    const services = [
+      { group: 'Media', name: 'Movie Night', url: 'https://movies.lighthouse.example', description: 'Plex media server', icon: 'plex' },
+      { group: 'Media', name: 'Ask for a Film', url: 'https://requests.lighthouse.example', description: 'Overseerr request queue', icon: 'overseerr' },
+      { group: 'Media', name: 'Audiobooks', url: 'https://listen.lighthouse.example', description: 'Audiobookshelf library', icon: 'audiobookshelf' },
+      { group: 'Media', name: 'Music', url: 'https://music.lighthouse.example', description: 'Navidrome music streaming', icon: 'navidrome' },
+      { group: 'Family', name: 'Photos', url: 'https://photos.lighthouse.example', description: 'Immich photo library', icon: 'immich' },
+      { group: 'Family', name: 'Recipes', url: 'https://recipes.lighthouse.example', description: 'Mealie recipe box', icon: 'mealie' },
+      { group: 'Family', name: 'Files', url: 'https://files.lighthouse.example', description: 'Nextcloud shared files', icon: 'nextcloud' },
+      { group: 'Reference', name: 'Passwords', url: 'https://vault.lighthouse.example', description: 'Vaultwarden password manager', icon: 'vaultwarden' },
+      { group: 'Reference', name: 'House Manual', url: 'https://manual.lighthouse.example', description: 'BookStack wiki for how the house works', icon: 'bookstack' },
+      { group: 'House', name: 'Lights and Heating', url: 'https://home.lighthouse.example', description: 'Home Assistant automation', icon: 'home-assistant' },
+      { group: 'House', name: 'Cameras', url: 'https://cameras.lighthouse.example', description: 'Frigate camera recorder', icon: 'frigate' },
+      { group: 'House', name: 'Sensors', url: 'https://zigbee.lighthouse.example', description: 'Zigbee2MQTT device bridge', icon: 'zigbee2mqtt' },
+      { group: 'Admin', name: 'Graphs', url: 'https://graphs.lighthouse.example', description: 'Grafana monitoring dashboards', icon: 'grafana' },
+      { group: 'Admin', name: 'Is It Up?', url: 'https://status.lighthouse.example', description: 'Uptime Kuma status checks', icon: 'uptime-kuma' },
+      { group: 'Admin', name: 'Ad Blocker', url: 'https://dns.lighthouse.example', description: 'Pi-hole DNS filter', icon: 'pi-hole' },
+      { group: 'Admin', name: 'Machines', url: 'https://machines.lighthouse.example', description: 'Proxmox virtual machine host', icon: 'proxmox' },
+      { group: 'Dev', name: 'Code', url: 'https://code.lighthouse.example', description: 'Forgejo git hosting', icon: 'forgejo' },
+      { group: 'Dev', name: 'Editor', url: 'https://editor.lighthouse.example', description: 'code-server editor in the browser', icon: null },
+      { group: 'Dev', name: 'Builds', url: 'https://builds.lighthouse.example', description: 'Woodpecker CI pipelines', icon: 'woodpecker-ci' }
+    ];
+
+    const container = document.getElementById('servicesContainer');
+    const searchInput = document.getElementById('searchInput');
+    const aiBadge = document.getElementById('aiBadge');
+    const micBtn = document.getElementById('micBtn');
+    const aiBanner = document.getElementById('aiBanner');
+    const aiResponse = document.getElementById('aiResponse');
+
+    // Render services grouped
+    const groups = {};
+    services.forEach(svc => {
+      if (!groups[svc.group]) groups[svc.group] = [];
+      groups[svc.group].push(svc);
+    });
+
+    Object.keys(groups).forEach(groupName => {
+      const groupEl = document.createElement('div');
+      groupEl.className = 'group';
+      
+      const header = document.createElement('h2');
+      header.className = 'group-header';
+      header.textContent = groupName;
+      groupEl.appendChild(header);
+      
+      const grid = document.createElement('div');
+      grid.className = 'grid';
+      
+      groups[groupName].forEach(svc => {
+        const card = document.createElement('a');
+        card.className = 'card';
+        card.href = svc.url;
+        card.target = '_blank';
+        card.rel = 'noopener';
+        
+        const iconEl = document.createElement('div');
+        iconEl.className = 'icon';
+        
+        if (svc.icon) {
+          const img = document.createElement('img');
+          img.src = `https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/${svc.icon}.svg`;
+          img.alt = svc.name;
+          img.onerror = function() {
+            this.style.display = 'none';
+            iconEl.textContent = svc.name.charAt(0);
+            iconEl.style.background = '#E4572E';
+            iconEl.style.color = 'white';
+            iconEl.style.borderRadius = '8px';
+          };
+          iconEl.appendChild(img);
+        } else {
+          iconEl.textContent = svc.name.charAt(0);
+          iconEl.style.background = '#E4572E';
+          iconEl.style.color = 'white';
+          iconEl.style.borderRadius = '8px';
+        }
+        
+        const content = document.createElement('div');
+        content.className = 'card-content';
+        
+        const title = document.createElement('div');
+        title.className = 'card-title';
+        title.textContent = svc.name;
+        
+        const desc = document.createElement('div');
+        desc.className = 'card-description';
+        desc.textContent = svc.description;
+        
+        content.appendChild(title);
+        content.appendChild(desc);
+        
+        card.appendChild(iconEl);
+        card.appendChild(content);
+        
+        grid.appendChild(card);
+      });
+      
+      groupEl.appendChild(grid);
+      container.appendChild(groupEl);
+    });
+
+    // Text filter
+    searchInput.addEventListener('input', (e) => {
+      const query = e.target.value.toLowerCase();
+      document.querySelectorAll('.card').forEach(card => {
+        const title = card.querySelector('.card-title').textContent.toLowerCase();
+        const desc = card.querySelector('.card-description').textContent.toLowerCase();
+        if (title.includes(query) || desc.includes(query)) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        searchInput.focus();
+      }
+      if (e.key === '/' && !e.target.matches('input')) {
+        e.preventDefault();
+        searchInput.focus();
+      }
+      if (e.key === 'Escape' && document.activeElement === searchInput) {
+        searchInput.value = '';
+        searchInput.dispatchEvent(new Event('input'));
+        searchInput.blur();
+      }
+    });
+
+    // AI Search and Audio Input would be implemented here based on feature specs
+    // For now, basic structure is in place
+  </script>
+</body>
+</html>

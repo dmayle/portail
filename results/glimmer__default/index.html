@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Homelab</title>
+<meta name="description" content="Homelab dashboard: Plex, Pi-hole, Portainer, Grafana, Nextcloud and Home Assistant.">
+<meta name="theme-color" content="#1A1B18">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23C8FF3E'/%3E%3C/svg%3E">
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: #1A1B18; color: #E8E6DF;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.45;
+  }
+  .wrap { max-width: 1400px; margin: 0 auto; padding: 24px; }
+  header { margin-bottom: 20px; }
+  h1 { font-size: 1.5rem; font-weight: 700; margin: 0 0 4px; }
+  .subtitle { color: #A3A29A; margin: 0; font-size: 0.9rem; }
+  .search-row { position: relative; max-width: 560px; margin-top: 16px; }
+  .search-row input {
+    width: 100%; padding: 10px 130px 10px 14px; border-radius: 10px;
+    border: 1px solid #34362F; background: #22231F; color: #E8E6DF;
+    font: inherit; font-size: 0.95rem;
+  }
+  .search-row input::placeholder { color: #A3A29A; }
+  .search-row input:focus { outline: 2px solid #C8FF3E; outline-offset: 1px; border-color: #C8FF3E; }
+  .search-meta {
+    position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+    display: flex; align-items: center; gap: 8px; pointer-events: none;
+  }
+  .ai-badge { display: none; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; color: #1A1B18; background: #C8FF3E; border-radius: 999px; padding: 2px 8px; }
+  .search-row.ai-ready .ai-badge { display: inline-block; }
+  kbd { font-family: inherit; font-size: 0.75rem; color: #A3A29A; border: 1px solid #34362F; border-radius: 6px; padding: 2px 6px; background: #1A1B18; }
+  #ai-banner {
+    display: none; margin: 0 0 16px; padding: 12px 16px; border-radius: 10px;
+    border: 1px solid #C8FF3E; background: #22231F; color: #E8E6DF; white-space: pre-wrap;
+  }
+  #ai-banner.show { display: block; }
+  main { display: block; }
+  .grid { display: grid; gap: 20px; grid-template-columns: 1fr; }
+  @media (min-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1024px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 1441px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+  .card {
+    display: flex; gap: 14px; align-items: flex-start; padding: 20px;
+    background: #22231F; border: 1px solid #34362F; border-radius: 12px;
+    color: inherit; text-decoration: none; transition: border-color 150ms, background-color 150ms;
+  }
+  .card:hover { border-color: #C8FF3E; background: #282A24; }
+  .card.hidden { display: none; }
+  .card.highlight { border-color: #C8FF3E; }
+  .card.dim { opacity: 0.35; }
+  .card img { width: 40px; height: 40px; flex: 0 0 40px; object-fit: contain; }
+  .card h2 { font-size: 1rem; font-weight: 600; margin: 2px 0 4px; }
+  .card p { font-size: 0.85rem; color: #A3A29A; margin: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .no-results { display: none; color: #A3A29A; margin-top: 16px; }
+  .no-results.show { display: block; }
+  @media (max-width: 639px) { .wrap { padding: 16px; } .search-meta kbd { display: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>My Homelab</h1>
+    <p class="subtitle">Services on the home network</p>
+    <div class="search-row" id="searchRow">
+      <input type="search" id="search" placeholder="Search services…  (Enter to ask AI)" aria-label="Search services" autocomplete="off">
+      <div class="search-meta"><span class="ai-badge" id="aiBadge">AI</span><kbd>⌘K</kbd></div>
+    </div>
+  </header>
+  <main>
+    <p id="ai-banner" role="status" aria-live="polite"></p>
+    <nav aria-label="Services">
+      <div class="grid" id="grid">
+        <a class="card" href="http://media.home.local:32400" target="_blank" rel="noopener" data-name="Plex" data-desc="Media streaming server">
+          <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/plex.svg" alt="Plex icon" width="40" height="40" loading="lazy">
+          <div><h2>Plex</h2><p>Media streaming server</p></div>
+        </a>
+        <a class="card" href="http://dns.home.local" target="_blank" rel="noopener" data-name="Pi-hole" data-desc="Network-wide ad blocking">
+          <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/pi-hole.svg" alt="Pi-hole icon" width="40" height="40" loading="lazy">
+          <div><h2>Pi-hole</h2><p>Network-wide ad blocking</p></div>
+        </a>
+        <a class="card" href="http://docker.home.local:9000" target="_blank" rel="noopener" data-name="Portainer" data-desc="Container management">
+          <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/portainer-dark.svg" alt="Portainer icon" width="40" height="40" loading="lazy">
+          <div><h2>Portainer</h2><p>Container management</p></div>
+        </a>
+        <a class="card" href="http://monitor.home.local:3000" target="_blank" rel="noopener" data-name="Grafana" data-desc="Metrics and dashboards">
+          <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/grafana.svg" alt="Grafana icon" width="40" height="40" loading="lazy">
+          <div><h2>Grafana</h2><p>Metrics and dashboards</p></div>
+        </a>
+        <a class="card" href="http://cloud.home.local" target="_blank" rel="noopener" data-name="Nextcloud" data-desc="File sync and sharing">
+          <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/nextcloud.svg" alt="Nextcloud icon" width="40" height="40" loading="lazy">
+          <div><h2>Nextcloud</h2><p>File sync and sharing</p></div>
+        </a>
+        <a class="card" href="http://hass.home.local:8123" target="_blank" rel="noopener" data-name="Home Assistant" data-desc="Home automation">
+          <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/home-assistant.svg" alt="Home Assistant icon" width="40" height="40" loading="lazy">
+          <div><h2>Home Assistant</h2><p>Home automation</p></div>
+        </a>
+      </div>
+    </nav>
+    <p class="no-results" id="noResults">No services match your search.</p>
+  </main>
+</div>
+<script>
+(function () {
+  'use strict';
+  var input = document.getElementById('search');
+  var row = document.getElementById('searchRow');
+  var banner = document.getElementById('ai-banner');
+  var noResults = document.getElementById('noResults');
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+
+  function clearMarks() { cards.forEach(function (c) { c.classList.remove('highlight', 'dim'); }); }
+  function unhideAll() { cards.forEach(function (c) { c.classList.remove('hidden'); }); noResults.classList.remove('show'); }
+
+  function applyFilter() {
+    var q = input.value.trim().toLowerCase();
+    if (!q) { unhideAll(); clearMarks(); banner.classList.remove('show'); banner.textContent = ''; return; }
+    var visible = 0;
+    cards.forEach(function (c) {
+      var hit = (c.dataset.name + ' ' + c.dataset.desc).toLowerCase().indexOf(q) !== -1;
+      c.classList.toggle('hidden', !hit);
+      if (hit) visible++;
+    });
+    noResults.classList.toggle('show', visible === 0);
+  }
+  input.addEventListener('input', applyFilter);
+
+  document.addEventListener('keydown', function (e) {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); input.focus(); }
+    else if (e.key === '/' && document.activeElement !== input) { e.preventDefault(); input.focus(); }
+    else if (e.key === 'Escape' && document.activeElement === input) { input.value = ''; applyFilter(); input.blur(); }
+  });
+
+  /* ---- AI Search (Chrome Prompt API) ---- */
+  var aiAvailable = false, answerSession = null, routerSession = null, aborter = null;
+  var navMap = {}; cards.forEach(function (c) { navMap[c.dataset.name.toLowerCase()] = c.href; });
+  var serviceLines = cards.map(function (c) { return '- ' + c.dataset.name + ': ' + c.dataset.desc; }).join('\n');
+  var opts = { expectedInputs: [{ type: 'text', languages: ['en'] }], expectedOutputs: [{ type: 'text', languages: ['en'] }] };
+
+  function disableAI() {
+    aiAvailable = false; row.classList.remove('ai-ready');
+    input.placeholder = 'Search services…';
+    if (answerSession) { try { answerSession.destroy(); } catch (e) {} answerSession = null; }
+    if (routerSession) { try { routerSession.destroy(); } catch (e) {} routerSession = null; }
+  }
+  function highlightMatches(text) {
+    clearMarks(); var matched = false;
+    cards.forEach(function (c) {
+      var re = new RegExp('(^|[^A-Za-z0-9])' + c.dataset.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^A-Za-z0-9]|$)', 'i');
+      if (re.test(text)) { c.classList.add('highlight'); matched = true; } else { c.classList.add('dim'); }
+    });
+    if (!matched) clearMarks();
+  }
+  function showBanner(text) { banner.textContent = text; banner.classList.add('show'); }
+
+  var answerPrompt = 'You answer questions about a home lab using only this service list, one per line as "Name: what it is":\n'
+    + serviceLines + '\nReply in 1-2 sentences of plain text, no markdown. Always say the service\'s Name exactly as written before the colon, before describing it. Never mention the dashboard itself. Example: "where are my photos?" -> "Nextcloud (File sync and sharing) has them."';
+  var routerPrompt = 'Classify the user query as navigation or a question. Questions get answers, intents get navigation: interrogative phrasing ("which...", "what...", "where...", "does...") is answer even when exactly one service matches. Navigate only for imperative or desire phrasing ("go to...", "open...", "I want to...") that resolves to one obvious service. When unsure, answer. Reply with only a JSON object {"action":"navigate","service":"<exact service name>"} or {"action":"answer"}.\nServices:\n'
+    + serviceLines + '\nExamples:\n- "which site has my media?" -> {"action":"answer"}\n- "where can I find my files?" -> {"action":"answer"}\n- "what can I use for metrics?" -> {"action":"answer"}\n- "go to plex" -> {"action":"navigate","service":"Plex"}\n- "I want to watch a movie" -> {"action":"navigate","service":"Plex"}';
+
+  async function makeRouter() {
+    if (routerSession) return routerSession;
+    try {
+      routerSession = await LanguageModel.create(Object.assign({}, opts, {
+        initialPrompts: [{ role: 'system', content: routerPrompt }]
+      }));
+      return routerSession;
+    } catch (e) { routerSession = null; return null; }
+  }
+  async function route(q) {
+    var r = await makeRouter(); if (!r) return null;
+    try {
+      var out = await r.prompt('Query: "' + q + '"', {
+        responseConstraint: { type: 'object', properties: { action: { type: 'string', enum: ['navigate', 'answer'] }, service: { type: 'string', enum: cards.map(function (c) { return c.dataset.name; }) } }, required: ['action'] },
+        omitResponseConstraintInput: true, signal: aborter ? aborter.signal : undefined
+      });
+      return JSON.parse(out);
+    } catch (e) {
+      if (routerSession) { try { routerSession.destroy(); } catch (_) {} routerSession = null; }
+      return null;
+    }
+  }
+  async function answer(q) {
+    if (!answerSession) { disableAI(); return; }
+    var acc = '';
+    try {
+      if (answerSession.promptStreaming) {
+        var stream = answerSession.promptStreaming(q, { signal: aborter.signal });
+        for await (var chunk of stream) { acc += chunk; showBanner(acc.replace(/[*_`]/g, '')); highlightMatches(acc); }
+      } else { acc = await answerSession.prompt(q, { signal: aborter.signal }); showBanner(acc.replace(/[*_`]/g, '')); highlightMatches(acc); }
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+      try { acc = await answerSession.prompt(q, { signal: aborter.signal }); showBanner(acc.replace(/[*_`]/g, '')); highlightMatches(acc); }
+      catch (e2) { if (e2 && e2.name !== 'AbortError') disableAI(); }
+    }
+  }
+  async function askAI(q) {
+    if (!aiAvailable || !answerSession) return;
+    unhideAll(); clearMarks(); showBanner('');
+    if (aborter) aborter.abort(); aborter = new AbortController();
+    var first = q.split(/\s+/)[0].toLowerCase().replace(/[^a-z]/g, '');
+    var interrogative = ['which','what','where','who','whose','why','how','does','do','did','is','are','was','were'].indexOf(first) !== -1;
+    if (!interrogative) {
+      var decision = await route(q);
+      if (decision && decision.action === 'navigate' && decision.service && navMap[decision.service.toLowerCase()]) {
+        var url = navMap[decision.service.toLowerCase()];
+        cards.forEach(function (c) { if (c.dataset.name.toLowerCase() === decision.service.toLowerCase()) c.classList.add('highlight'); });
+        showBanner('Opening ' + decision.service + ' \u2192');
+        window.open(url, '_blank', 'noopener'); return;
+      }
+    }
+    answer(q);
+  }
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && input.value.trim()) { e.preventDefault(); askAI(input.value.trim()); }
+  });
+
+  async function initAI() {
+    if (!window.LanguageModel) return;
+    var avail;
+    try { avail = await LanguageModel.availability(opts); } catch (e) { return; }
+    if (avail === 'unavailable') return;
+    try {
+      answerSession = await LanguageModel.create(Object.assign({}, opts, {
+        initialPrompts: [{ role: 'system', content: answerPrompt }],
+        monitor: function (m) { m.addEventListener('downloadprogress', function (e) { input.placeholder = 'Downloading AI model\u2026 ' + Math.round(e.loaded * 100) + '%'; }); }
+      }));
+    } catch (e) { disableAI(); return; }
+    aiAvailable = true; row.classList.add('ai-ready');
+    input.placeholder = 'Search services…  (Enter to ask AI)';
+    makeRouter(); /* pre-create; failures retry lazily in route() */
+  }
+  initAI();
+})();
+</script>
+</body>
+</html>

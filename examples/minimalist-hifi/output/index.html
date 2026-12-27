@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klangstuhl</title>
+<meta name="description" content="A quiet homelab. Six services on home.local.">
+<meta name="theme-color" content="#F4F1EA">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23171513'/%3E%3Ctext x='8' y='12' text-anchor='middle' font-family='Geist, system-ui, sans-serif' font-weight='500' font-size='11' fill='%23F4F1EA'%3EK%3C/text%3E%3Ccircle cx='12' cy='13.5' r='0.9' fill='%23B5683D'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet">
+<style>
+/* ─── Klangstuhl design tokens ─────────────────────────────────── */
+:root {
+  --paper:    #F4F1EA;
+  --ivory:    #FBF8F2;
+  --ink:      #171513;
+  --graphite: #5B5751;
+  --quiet:    #8B867E;
+  --hairline: #D9D3C7;
+  --copper:      #B5683D;
+  --copper-deep: #8C4F2D;
+
+  --font-sans:  'Geist', ui-sans-serif, system-ui, sans-serif;
+  --font-mono:  'Geist Mono', ui-monospace, 'SF Mono', monospace;
+  --font-serif: 'Newsreader', ui-serif, Georgia, serif;
+
+  --fs-xs:   11px;
+  --fs-sm:   13px;
+  --fs-base: 15px;
+  --fs-md:   17px;
+  --fs-lg:   22px;
+  --fs-xl:   32px;
+  --fs-2xl:  48px;
+  --fs-3xl:  72px;
+
+  --tr-tight:  -0.02em;
+  --tr-snug:   -0.01em;
+  --tr-caps:    0.12em;
+
+  --container-max: 1280px;
+  --margin-x:       96px;
+
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --dur:  300ms;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0; padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--fs-base);
+  line-height: 1.5;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+::selection { background: var(--ink); color: var(--paper); }
+
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; }
+
+.container {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 var(--margin-x);
+}
+
+/* ─── Nav ───────────────────────────────────────────────────────── */
+.nav {
+  position: sticky; top: 0; z-index: 10;
+  background: var(--paper);
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--dur) var(--ease), height var(--dur) var(--ease);
+}
+.nav.scrolled { border-bottom-color: var(--hairline); }
+.nav-inner {
+  display: flex; align-items: center; justify-content: space-between;
+  height: 72px;
+}
+.nav.scrolled .nav-inner { height: 56px; }
+
+.mark {
+  width: 36px; height: 36px;
+  border: 1px solid var(--ink);
+  display: inline-flex; align-items: center; justify-content: center;
+  position: relative; flex-shrink: 0;
+}
+.mark .k {
+  font-family: var(--font-sans);
+  font-weight: 500; font-size: 20px;
+  letter-spacing: var(--tr-tight);
+  color: var(--ink); line-height: 1;
+  padding-bottom: 1px;
+}
+.mark .dot {
+  position: absolute; right: 6px; bottom: 6px;
+  width: 3px; height: 3px; background: var(--copper);
+}
+
+.brand {
+  display: flex; align-items: center; gap: 16px;
+}
+.wordmark {
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  letter-spacing: var(--tr-caps);
+  text-transform: uppercase;
+  color: var(--ink);
+  position: relative;
+  display: inline-flex; align-items: baseline; gap: 2px;
+}
+.wordmark .wm-dot {
+  width: 3px; height: 3px; background: var(--copper);
+  align-self: flex-end; margin-bottom: 3px; margin-left: 1px;
+  display: inline-block;
+}
+
+.nav-meta {
+  display: flex; align-items: baseline; gap: 24px;
+}
+.nav-host {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--graphite);
+  font-feature-settings: 'tnum' 1;
+}
+.nav-status {
+  font-family: var(--font-sans);
+  font-size: var(--fs-xs); font-weight: 500;
+  letter-spacing: var(--tr-caps);
+  text-transform: uppercase;
+  color: var(--graphite);
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.nav-status .pulse {
+  width: 6px; height: 6px; background: var(--copper);
+  display: inline-block;
+}
+
+/* ─── Eyebrow ───────────────────────────────────────────────────── */
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: var(--tr-caps);
+  text-transform: uppercase;
+  color: var(--graphite);
+}
+
+/* ─── Hero ──────────────────────────────────────────────────────── */
+.hero {
+  padding: 96px 0 128px;
+}
+.hero .eyebrow { margin-bottom: 32px; }
+.hero h1 {
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: var(--fs-3xl);
+  line-height: 0.98;
+  letter-spacing: var(--tr-tight);
+  margin: 0;
+  max-width: 1080px;
+}
+.hero h1 .em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+}
+.hero-lead {
+  margin-top: 40px;
+  max-width: 540px;
+  font-size: var(--fs-md);
+  line-height: 1.55;
+  color: var(--graphite);
+}
+.hero-meta {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  gap: 48px;
+  margin-top: 64px;
+  padding-top: 24px;
+  border-top: 1px solid var(--hairline);
+}
+.hero-meta dl { margin: 0; }
+.hero-meta dt {
+  font-family: var(--font-sans);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: var(--tr-caps);
+  text-transform: uppercase;
+  color: var(--graphite);
+  margin-bottom: 8px;
+}
+.hero-meta dd {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--ink);
+  margin: 0;
+  font-feature-settings: 'tnum' 1;
+}
+
+/* ─── Services section ──────────────────────────────────────────── */
+.services {
+  padding: 0 0 128px;
+}
+.section-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  padding-top: 24px; border-top: 1px solid var(--hairline);
+  margin-bottom: 48px;
+}
+.section-head h2 {
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: var(--fs-2xl);
+  letter-spacing: var(--tr-snug);
+  line-height: 1.1;
+  margin: 0;
+}
+.section-head .count {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--graphite);
+  font-feature-settings: 'tnum' 1;
+}
+
+/* ─── Service grid ──────────────────────────────────────────────── */
+.svc-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.svc {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 24px;
+  background: var(--ivory);
+  border: 1px solid var(--hairline);
+  padding: 32px;
+  color: var(--ink);
+  position: relative;
+  transition: border-color var(--dur) var(--ease);
+}
+.svc:hover {
+  border-color: var(--ink);
+}
+.svc:focus-visible {
+  outline: 1px solid var(--copper);
+  outline-offset: 2px;
+  border-color: transparent;
+}
+
+.svc-head {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 16px;
+}
+.svc-icon {
+  width: 40px; height: 40px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.svc-icon img {
+  width: 40px; height: 40px;
+  object-fit: contain;
+  filter: grayscale(1) contrast(0.9);
+  opacity: 0.82;
+  transition: filter var(--dur) var(--ease), opacity var(--dur) var(--ease);
+}
+.svc:hover .svc-icon img {
+  filter: none;
+  opacity: 1;
+}
+.svc-index {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: var(--tr-caps);
+  text-transform: uppercase;
+  color: var(--graphite);
+  font-feature-settings: 'tnum' 1;
+}
+
+.svc-body {
+  display: flex; flex-direction: column; gap: 8px;
+}
+.svc-name {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: var(--fs-xl);
+  letter-spacing: var(--tr-snug);
+  line-height: 1.1;
+  margin: 0;
+  color: var(--ink);
+}
+.svc-desc {
+  font-family: var(--font-sans);
+  font-size: var(--fs-base);
+  line-height: 1.5;
+  color: var(--graphite);
+  margin: 0;
+}
+
+.svc-foot {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--hairline);
+}
+.svc-url {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--graphite);
+  font-feature-settings: 'tnum' 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.svc-arrow {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--graphite);
+  flex-shrink: 0;
+  transition: color var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.svc:hover .svc-arrow {
+  color: var(--copper);
+  transform: translateX(2px);
+}
+.svc:hover .svc-name { color: var(--ink); }
+.svc:active { opacity: 0.6; }
+
+/* ─── Footer ────────────────────────────────────────────────────── */
+.footer {
+  border-top: 1px solid var(--hairline);
+  padding: 48px 0 64px;
+}
+.footer-inner {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 24px;
+}
+.footer-brand {
+  display: flex; flex-direction: column; gap: 12px;
+}
+.footer-note {
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  color: var(--graphite);
+  font-style: italic;
+  font-family: var(--font-serif);
+  max-width: 360px;
+}
+.footer-meta {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.05em;
+  color: var(--graphite);
+  text-align: right;
+  display: flex; flex-direction: column; gap: 4px;
+}
+
+/* ─── Responsive ───────────────────────────────────────────────── */
+@media (max-width: 1440px) {
+  .container { padding: 0 64px; }
+}
+@media (max-width: 1024px) {
+  .container { padding: 0 48px; }
+  .hero h1 { font-size: 56px; }
+  .hero { padding: 64px 0 96px; }
+  .section-head h2 { font-size: 36px; }
+}
+@media (max-width: 768px) {
+  .container { padding: 0 32px; }
+  .svc-grid { grid-template-columns: 1fr; gap: 16px; }
+  .hero-meta { grid-template-columns: 1fr 1fr; gap: 24px; }
+  .svc { padding: 24px; }
+  .svc-name { font-size: 26px; }
+}
+@media (max-width: 480px) {
+  .container { padding: 0 20px; }
+  .hero h1 { font-size: 44px; }
+  .hero { padding: 48px 0 80px; }
+  .section-head { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .section-head h2 { font-size: 32px; }
+  .nav-meta { gap: 16px; }
+  .footer-inner { flex-direction: column; align-items: flex-start; }
+  .footer-meta { text-align: left; }
+}
+</style>
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <div class="container nav-inner">
+    <a class="brand" href="/" aria-label="Klangstuhl">
+      <span class="mark"><span class="k">K</span><span class="dot"></span></span>
+      <span class="wordmark">KLANGSTUHL<span class="wm-dot" aria-hidden="true"></span></span>
+    </a>
+    <div class="nav-meta">
+      <span class="nav-host">home.local</span>
+      <span class="nav-status"><span class="pulse" aria-hidden="true"></span>online</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero container" aria-labelledby="page-title">
+    <div class="eyebrow">Homelab &middot; private network</div>
+    <h1 id="page-title">Klangstuhl<span class="em">.</span></h1>
+    <p class="hero-lead">Six services running on a single network. <span style="font-family:var(--font-serif);font-style:italic">What runs in the room.</span></p>
+    <dl class="hero-meta">
+      <div><dt>Services</dt><dd>06</dd></div>
+      <div><dt>Network</dt><dd>home.local</dd></div>
+      <div><dt>Density</dt><dd>spacious</dd></div>
+      <div><dt>Links</dt><dd>new tab</dd></div>
+    </dl>
+  </section>
+
+  <section class="services container" aria-labelledby="services-head">
+    <div class="section-head">
+      <h2 id="services-head">Services</h2>
+      <span class="count">06 &mdash; all configured</span>
+    </div>
+
+    <div class="svc-grid">
+      <a class="svc" href="http://media.home.local:8096" target="_blank" rel="noopener">
+        <div class="svc-head">
+          <div class="svc-icon"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/jellyfin.svg" alt="" loading="lazy"></div>
+          <span class="svc-index">No. 01</span>
+        </div>
+        <div class="svc-body">
+          <h3 class="svc-name">Jellyfin</h3>
+          <p class="svc-desc">Music and film library.</p>
+        </div>
+        <div class="svc-foot">
+          <span class="svc-url">media.home.local:8096</span>
+          <span class="svc-arrow" aria-hidden="true">&rarr;</span>
+        </div>
+      </a>
+
+      <a class="svc" href="http://photos.home.local:2283" target="_blank" rel="noopener">
+        <div class="svc-head">
+          <div class="svc-icon"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/immich.svg" alt="" loading="lazy"></div>
+          <span class="svc-index">No. 02</span>
+        </div>
+        <div class="svc-body">
+          <h3 class="svc-name">Immich</h3>
+          <p class="svc-desc">Photo archive.</p>
+        </div>
+        <div class="svc-foot">
+          <span class="svc-url">photos.home.local:2283</span>
+          <span class="svc-arrow" aria-hidden="true">&rarr;</span>
+        </div>
+      </a>
+
+      <a class="svc" href="http://sync.home.local:8384" target="_blank" rel="noopener">
+        <div class="svc-head">
+          <div class="svc-icon"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/syncthing.svg" alt="" loading="lazy"></div>
+          <span class="svc-index">No. 03</span>
+        </div>
+        <div class="svc-body">
+          <h3 class="svc-name">Syncthing</h3>
+          <p class="svc-desc">File synchronization.</p>
+        </div>
+        <div class="svc-foot">
+          <span class="svc-url">sync.home.local:8384</span>
+          <span class="svc-arrow" aria-hidden="true">&rarr;</span>
+        </div>
+      </a>
+
+      <a class="svc" href="http://penpot.home.local" target="_blank" rel="noopener">
+        <div class="svc-head">
+          <div class="svc-icon"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/penpot.svg" alt="" loading="lazy"></div>
+          <span class="svc-index">No. 04</span>
+        </div>
+        <div class="svc-body">
+          <h3 class="svc-name">Penpot</h3>
+          <p class="svc-desc">Design and prototyping.</p>
+        </div>
+        <div class="svc-foot">
+          <span class="svc-url">penpot.home.local</span>
+          <span class="svc-arrow" aria-hidden="true">&rarr;</span>
+        </div>
+      </a>
+
+      <a class="svc" href="http://draw.home.local" target="_blank" rel="noopener">
+        <div class="svc-head">
+          <div class="svc-icon"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/excalidraw.svg" alt="" loading="lazy"></div>
+          <span class="svc-index">No. 05</span>
+        </div>
+        <div class="svc-body">
+          <h3 class="svc-name">Excalidraw</h3>
+          <p class="svc-desc">Whiteboard sketching.</p>
+        </div>
+        <div class="svc-foot">
+          <span class="svc-url">draw.home.local</span>
+          <span class="svc-arrow" aria-hidden="true">&rarr;</span>
+        </div>
+      </a>
+
+      <a class="svc" href="http://freecad.home.local" target="_blank" rel="noopener">
+        <div class="svc-head">
+          <div class="svc-icon"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/freecad.svg" alt="" loading="lazy"></div>
+          <span class="svc-index">No. 06</span>
+        </div>
+        <div class="svc-body">
+          <h3 class="svc-name">FreeCAD</h3>
+          <p class="svc-desc">Parametric 3D modeling.</p>
+        </div>
+        <div class="svc-foot">
+          <span class="svc-url">freecad.home.local</span>
+          <span class="svc-arrow" aria-hidden="true">&rarr;</span>
+        </div>
+      </a>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <span class="wordmark">KLANGSTUHL<span class="wm-dot" aria-hidden="true"></span></span>
+      <span class="footer-note">A quiet room. Single network. No apps.</span>
+    </div>
+    <div class="footer-meta">
+      <span>home.local &middot; 06 services</span>
+      <span>portail</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function() {
+  var nav = document.getElementById('nav');
+  var threshold = 8;
+  function onScroll() {
+    if (window.scrollY > threshold) nav.classList.add('scrolled');
+    else nav.classList.remove('scrolled');
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+})();
+</script>
+
+</body>
+</html>

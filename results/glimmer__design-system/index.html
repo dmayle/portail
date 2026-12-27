@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klangstuhl</title>
+<meta name="description" content="Klangstuhl — a homelab dashboard. Six services, one page.">
+<meta name="theme-color" content="#F4F1EA">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23171513'/%3E%3Ctext x='8' y='12' text-anchor='middle' font-family='sans-serif' font-weight='500' font-size='11' fill='%23F4F1EA'%3EK%3C/text%3E%3Ccircle cx='12' cy='13.5' r='0.9' fill='%23B5683D'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F4F1EA; --ivory:#FBF8F2; --ink:#171513; --graphite:#5B5751;
+  --quiet:#8B867E; --hairline:#D9D3C7; --copper:#B5683D; --copper-deep:#8C4F2D;
+  --font-sans:'Geist', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono:'Geist Mono', ui-monospace, monospace;
+  --font-serif:'Newsreader', ui-serif, Georgia, serif;
+  --ease:cubic-bezier(0.2,0,0,1); --dur:300ms;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-sans);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+::selection{background:var(--ink);color:var(--paper)}
+a{text-decoration:none;color:inherit}
+a:focus-visible{outline:1px solid var(--copper);outline-offset:2px}
+.container{max-width:1280px;margin:0 auto;padding:0 24px}
+/* Header: monogram, wordmark, eyebrow. Compact so the first row shows. */
+header{border-bottom:1px solid var(--hairline)}
+.header-inner{display:flex;align-items:center;gap:16px;padding-top:24px;padding-bottom:24px}
+.monogram{width:40px;height:40px;flex:0 0 auto;border:1px solid var(--ink);display:flex;align-items:center;justify-content:center;position:relative}
+.monogram .k{font-weight:500;font-size:22px;line-height:1;letter-spacing:-0.02em;padding-bottom:2px}
+.monogram .dot{position:absolute;right:5px;bottom:5px;width:4px;height:4px;background:var(--copper)}
+.wordmark{margin:0;font-weight:500;font-size:17px;letter-spacing:0.12em;text-transform:uppercase}
+.wordmark .dot{color:var(--copper)}
+.eyebrow{font-size:11px;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;color:var(--graphite)}
+.header-meta{margin-left:auto;display:flex;align-items:baseline;gap:16px}
+.header-meta .serif{font-family:var(--font-serif);font-style:italic;font-size:17px}
+main{padding-top:48px;padding-bottom:64px}
+.intro{margin:0 0 32px;max-width:560px}
+.intro h1{margin:0 0 8px;font-size:48px;font-weight:300;line-height:1.05;letter-spacing:-0.02em}
+.intro p{margin:0;color:var(--graphite)}
+/* Flat grid — no groups in config, none invented. */
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
+.card{display:flex;flex-direction:column;gap:16px;background:var(--ivory);border:1px solid var(--hairline);border-radius:0;padding:28px;transition:border-color var(--dur) var(--ease), opacity var(--dur) var(--ease)}
+.card:hover{border-color:var(--ink)}
+.card:active{opacity:0.6}
+.card-icon{width:40px;height:40px;display:block;object-fit:contain}
+.card-body{display:flex;flex-direction:column;gap:4px}
+.card h2{margin:0;font-size:16px;font-weight:600;line-height:1.25}
+.card p{margin:0;color:var(--graphite);font-size:14px;line-height:1.5;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.card-link{margin-top:auto;font-family:var(--font-mono);font-size:12px;color:var(--graphite);transition:color var(--dur) var(--ease)}
+.card:hover .card-link{color:var(--copper)}
+footer{border-top:1px solid var(--hairline)}
+.footer-inner{display:flex;justify-content:space-between;gap:16px;padding-top:20px;padding-bottom:24px;font-family:var(--font-mono);font-size:12px;color:var(--graphite)}
+@media (max-width:1439px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:1023px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:639px){
+  .container{padding:0 16px}
+  .grid{grid-template-columns:1fr;gap:16px}
+  .card{padding:24px}
+  .intro h1{font-size:32px}
+  .header-meta .serif{display:none}
+  .footer-inner{flex-direction:column;gap:4px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="container header-inner">
+    <div class="monogram" aria-hidden="true"><span class="k">K</span><span class="dot"></span></div>
+    <p class="wordmark">Klangstuhl<span class="dot">.</span></p>
+    <span class="eyebrow">Homelab</span>
+    <div class="header-meta">
+      <span class="serif">Six services, one page.</span>
+      <span class="eyebrow">6 services</span>
+    </div>
+  </div>
+</header>
+<main class="container">
+  <div class="intro">
+    <h1>Services</h1>
+    <p>Each card opens its service in a new tab.</p>
+  </div>
+  <div class="grid">
+    <a class="card" href="http://media.home.local:8096" target="_blank" rel="noopener">
+      <img class="card-icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/jellyfin.svg" alt="" width="40" height="40">
+      <div class="card-body"><h2>Jellyfin</h2><p>Music and film library</p></div>
+      <span class="card-link">media.home.local:8096 →</span>
+    </a>
+    <a class="card" href="http://photos.home.local:2283" target="_blank" rel="noopener">
+      <img class="card-icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/immich.svg" alt="" width="40" height="40">
+      <div class="card-body"><h2>Immich</h2><p>Photo archive</p></div>
+      <span class="card-link">photos.home.local:2283 →</span>
+    </a>
+    <a class="card" href="http://sync.home.local:8384" target="_blank" rel="noopener">
+      <img class="card-icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/syncthing-dark.svg" alt="" width="40" height="40">
+      <div class="card-body"><h2>Syncthing</h2><p>File synchronization</p></div>
+      <span class="card-link">sync.home.local:8384 →</span>
+    </a>
+    <a class="card" href="http://penpot.home.local" target="_blank" rel="noopener">
+      <img class="card-icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/penpot-light.svg" alt="" width="40" height="40">
+      <div class="card-body"><h2>Penpot</h2><p>Design and prototyping</p></div>
+      <span class="card-link">penpot.home.local →</span>
+    </a>
+    <a class="card" href="http://draw.home.local" target="_blank" rel="noopener">
+      <img class="card-icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/excalidraw.svg" alt="" width="40" height="40">
+      <div class="card-body"><h2>Excalidraw</h2><p>Whiteboard sketching</p></div>
+      <span class="card-link">draw.home.local →</span>
+    </a>
+    <a class="card" href="http://freecad.home.local" target="_blank" rel="noopener">
+      <img class="card-icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/freecad-light.svg" alt="" width="40" height="40">
+      <div class="card-body"><h2>FreeCAD</h2><p>Parametric 3D modeling</p></div>
+      <span class="card-link">freecad.home.local →</span>
+    </a>
+  </div>
+</main>
+<footer>
+  <div class="container footer-inner">
+    <span>Klangstuhl</span>
+    <span>6 services · flat grid</span>
+  </div>
+</footer>
+</body>
+</html>

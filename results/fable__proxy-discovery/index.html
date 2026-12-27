@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Lab</title>
+<meta name="description" content="The Lab — links to every service in the homelab.">
+<meta name="theme-color" content="#FAF8F4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F766E'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: hsl(40 33% 97%);
+    --surface: hsl(0 0% 100%);
+    --surface-hover: hsl(174 45% 98%);
+    --border: hsl(40 16% 89%);
+    --text: hsl(220 22% 13%);          /* ~16:1 on --bg */
+    --text-2: hsl(220 9% 40%);         /* ~6:1 on --surface, ~5.7:1 on --bg */
+    --accent: #0F766E;                 /* ~5.5:1 on --surface, ~5.2:1 on --bg */
+    --accent-muted: rgba(15, 118, 110, .11);
+    --gap: 20px;
+    --pad: 20px;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page { max-width: 1400px; margin: 0 auto; padding: 24px; }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; flex-wrap: wrap; margin-bottom: 28px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .mark { width: 14px; height: 14px; border-radius: 4px; background: var(--accent); flex: none; }
+  h1 { font-size: 1.5rem; font-weight: 700; margin: 0; letter-spacing: -0.01em; }
+  .count { color: var(--text-2); font-size: .85rem; }
+  .search { position: relative; flex: 0 1 300px; }
+  .search input {
+    width: 100%; font: inherit; font-size: .9rem; color: var(--text);
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 9px 44px 9px 14px;
+  }
+  .search input::placeholder { color: var(--text-2); }
+  .search input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+  .search kbd {
+    position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+    font: inherit; font-size: .75rem; color: var(--text-2);
+    border: 1px solid var(--border); border-radius: 5px; padding: 1px 7px; pointer-events: none;
+  }
+  .group { margin-bottom: 32px; }
+  .group:last-of-type { margin-bottom: 0; }
+  h2 {
+    font-size: 1.1rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em;
+    color: var(--accent); margin: 0 0 16px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
+  }
+  .grid { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--gap); grid-template-columns: 1fr; }
+  @media (min-width: 640px)  { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1024px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 1440px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+  @media (max-width: 639px)  { .page { padding: 16px; } .search { flex-basis: 100%; } }
+  .card {
+    display: flex; align-items: center; gap: 14px; height: 100%;
+    padding: var(--pad); background: var(--surface);
+    border: 1px solid var(--border); border-radius: 12px;
+    color: inherit; text-decoration: none;
+    transition: border-color 150ms, background-color 150ms;
+  }
+  .card:hover { border-color: var(--accent); background: var(--surface-hover); }
+  .card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .icon { width: 40px; height: 40px; flex: none; object-fit: contain; }
+  .text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .name { font-size: 1rem; font-weight: 600; }
+  .desc {
+    font-size: .85rem; color: var(--text-2);
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .empty { color: var(--text-2); margin: 24px 0 0; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="brand">
+      <span class="mark" aria-hidden="true"></span>
+      <h1>The Lab</h1>
+      <span class="count">13 services</span>
+    </div>
+    <div class="search" role="search">
+      <input id="q" type="search" placeholder="Filter services" aria-label="Filter services" autocomplete="off">
+      <kbd aria-hidden="true">/</kbd>
+    </div>
+  </header>
+  <main>
+    <section class="group" aria-labelledby="g-media">
+      <h2 id="g-media">Media</h2>
+      <ul class="grid">
+        <li><a class="card" href="https://watch.lab.example" target="_blank" rel="noopener" data-search="watch jellyfin media server media">
+          <img class="icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/jellyfin.svg" alt="" width="40" height="40">
+          <span class="text"><span class="name">Watch</span><span class="desc">Jellyfin media server</span></span>
+        </a></li>
+        <li><a class="card" href="https://movies.lab.example" target="_blank" rel="noopener" data-search="movies radarr movie collection manager media">
+          <img class="icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/radarr.svg" alt="" width="40" height="40">
+          <span class="text"><span class="name">Movies</span><span class="desc">Radarr movie collection manager</span></span>
+        </a></li>
+        <li><a class="card" href="https://tv.lab.example" target="_blank" rel="noopener" data-search="tv sonarr tv series manager media">
+          <img class="icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/sonarr.svg" alt="" width="40" height="40">
+          <span class="text"><span class="name">TV</span><span class="desc">Sonarr TV series manager</span></span>
+        </a></li>
+        <li><a class="card" href="https://listen.lab.example" target="_blank" rel="noopener" data-search="listen audiobookshelf audiobooks and podcasts media">
+          <img class="icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/audiobookshelf.svg" alt="" width="40" height="40">
+          <span class="text"><span class="name">Listen</span><span class="desc">Audiobookshelf audiobooks and podcasts</span></span>
+        </a></li>
+      </ul>
+    </section>
+    <section class="group" aria-labelledby="g-household">
+      <h2 id="g-household">Household</h2>
+      <ul class="grid">
+        <li><a class="card" href="https://photos.lab.example" target="_blank" rel="noopener" data-search="photos immich photo and video library household">
+          <img class="icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/immich.svg" alt="" width="40" height="40">
+          <span class="text"><span class="name">Photos</span><span class="desc">Immich photo and video library</span></span>
+        </a></li>
+        <li><a class="card" href="https://paper.lab.example" target="_blank" rel="noopener" data-search="paper paperless-ngx document archive household">
+          <img class="icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/paperless-ngx.svg" alt="" width="40" height="40">
+          <span class="text"><span class="name">Paper</span><span class="desc">Paperless-ngx document archive</span></span>
+        </a></li>
+        <li><a class="card" href="https://recipes.lab.example" target="_blank" rel="noopener" data-search="recipes mealie recipes and meal planning household">
+          <img class="icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/mealie.svg" alt="" width="40" height="40">
+          <span class="text"><span class="name">Recipes</span><span class="desc">Mealie recipes and meal planning</span></span>
+        </a></li>
+        <li><a class="card" href="https://home.lab.example" target="_blank" rel="noopener" data-search="home home assistant home automation household">
+          <img class="icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/home-assistant.svg" alt="" width="40" height="40">
+          <span class="text"><span class="name">Home</span><span class="desc">Home Assistant home automation</span></span>
+        </a></li>
+        <li><a class="card" href="https://vault.lab.example" target="_blank" rel="noopener" data-search="vault vaultwarden password manager household">
+          <img class="icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/vaultwarden.svg" alt="" width="40" height="40">
+          <span class="text"><span class="name">Vault</span><span class="desc">Vaultwarden password manager</span></span>
+        </a></li>
+      </ul>
+    </section>
+    <section class="group" aria-labelledby="g-admin">
+      <h2 id="g-admin">Admin</h2>
+      <ul class="grid">
+        <li><a class="card" href="https://graphs.lab.example" target="_blank" rel="noopener" data-search="graphs metrics dashboards and graphs admin">
+          <svg class="icon" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="var(--accent-muted)"/><path d="M9 29h22M9 29V11" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M12.5 24.5l5.5-6.5 4.5 4 7-9" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+          <span class="text"><span class="name">Graphs</span><span class="desc">Metrics dashboards and graphs</span></span>
+        </a></li>
+        <li><a class="card" href="https://status.lab.example" target="_blank" rel="noopener" data-search="status uptime kuma service monitoring admin">
+          <img class="icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/uptime-kuma.svg" alt="" width="40" height="40">
+          <span class="text"><span class="name">Status</span><span class="desc">Uptime Kuma service monitoring</span></span>
+        </a></li>
+        <li><a class="card" href="https://nas.lab.example" target="_blank" rel="noopener" data-search="nas storage admin">
+          <svg class="icon" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="var(--accent-muted)"/><g fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linejoin="round"><rect x="9" y="9.5" width="22" height="9" rx="2.2"/><rect x="9" y="21.5" width="22" height="9" rx="2.2"/></g><circle cx="13.6" cy="14" r="1.4" fill="var(--accent)"/><circle cx="13.6" cy="26" r="1.4" fill="var(--accent)"/><path d="M19 14h8M19 26h8" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/></svg>
+          <span class="text"><span class="name">NAS</span><span class="desc">NAS storage admin</span></span>
+        </a></li>
+        <li><a class="card" href="https://git.lab.example" target="_blank" rel="noopener" data-search="git gitea code hosting admin dev">
+          <img class="icon" src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/gitea.svg" alt="" width="40" height="40">
+          <span class="text"><span class="name">Git</span><span class="desc">Gitea code hosting</span></span>
+        </a></li>
+      </ul>
+    </section>
+    <p class="empty" id="empty" hidden>No services match.</p>
+  </main>
+</div>
+<script>
+(function () {
+  var q = document.getElementById('q'), empty = document.getElementById('empty');
+  var groups = [].slice.call(document.querySelectorAll('.group'));
+  function apply() {
+    var t = q.value.trim().toLowerCase(), any = false;
+    groups.forEach(function (g) {
+      var shown = 0;
+      [].forEach.call(g.querySelectorAll('li'), function (li) {
+        var hit = !t || li.firstElementChild.getAttribute('data-search').indexOf(t) !== -1;
+        li.hidden = !hit; if (hit) shown++;
+      });
+      g.hidden = !shown; if (shown) any = true;
+    });
+    empty.hidden = any;
+  }
+  q.addEventListener('input', apply);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === '/' && document.activeElement !== q) { e.preventDefault(); q.focus(); }
+    else if (e.key === 'Escape' && document.activeElement === q) { q.value = ''; apply(); q.blur(); }
+  });
+})();
+</script>
+</body>
+</html>

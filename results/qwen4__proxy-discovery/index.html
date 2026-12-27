@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="The Lab -- homelab service dashboard">
+<meta name="theme-color" content="#FAF9F6">
+<title>The Lab</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23C8FF3E'/%3E%3Ctext x='50' y='68' font-family='system-ui,sans-serif' font-size='52' font-weight='700' text-anchor='middle' fill='%231A1D14'%3EL%3C/text%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #FAF9F6;
+  --surface: #FFFFFF;
+  --border: #E7E5DE;
+  --text: #24261F;
+  --text-secondary: #6B6E60;
+  --accent: #C8FF3E;
+  --accent-muted: rgba(200, 255, 62, 0.28);
+  --accent-ink: #4A5E12;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.page {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+header.site-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 32px;
+}
+
+h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.header-note {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.group { margin-bottom: 32px; }
+.group:last-child { margin-bottom: 0; }
+
+.group-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+
+.group-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.group-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.card {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.card:hover {
+  border-color: var(--accent-ink);
+  background: #FCFDF7;
+  box-shadow: 0 2px 8px rgba(36, 38, 31, 0.06);
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 2px;
+}
+
+.icon-tile {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: #F1F0EA;
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon-tile img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+
+.card-body { min-width: 0; }
+
+.card-title {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.card-desc {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@media (max-width: 639px) {
+  .page { padding: 16px; }
+  .grid { grid-template-columns: 1fr; }
+  header.site-header { flex-direction: column; gap: 4px; }
+}
+
+@media (min-width: 1440px) {
+  .grid { grid-template-columns: repeat(4, 1fr); }
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="site-header">
+    <h1>The Lab</h1>
+    <span class="header-note">Homelab services &middot; routed via Traefik</span>
+  </header>
+
+  <section class="group" aria-label="Media">
+    <div class="group-header"><span class="group-dot"></span><h2 class="group-title">Media</h2></div>
+    <div class="grid">
+      <a class="card" href="https://watch.lab.example" target="_blank" rel="noopener">
+        <span class="icon-tile"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/jellyfin.svg" alt="" loading="lazy"></span>
+        <span class="card-body"><span class="card-title">Watch</span><span class="card-desc">Jellyfin media server</span></span>
+      </a>
+      <a class="card" href="https://movies.lab.example" target="_blank" rel="noopener">
+        <span class="icon-tile"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/radarr.svg" alt="" loading="lazy"></span>
+        <span class="card-body"><span class="card-title">Movies</span><span class="card-desc">Radarr movie collection manager</span></span>
+      </a>
+      <a class="card" href="https://tv.lab.example" target="_blank" rel="noopener">
+        <span class="icon-tile"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/sonarr.svg" alt="" loading="lazy"></span>
+        <span class="card-body"><span class="card-title">TV</span><span class="card-desc">Sonarr TV series manager</span></span>
+      </a>
+      <a class="card" href="https://listen.lab.example" target="_blank" rel="noopener">
+        <span class="icon-tile"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/audiobookshelf.svg" alt="" loading="lazy"></span>
+        <span class="card-body"><span class="card-title">Listen</span><span class="card-desc">Audiobookshelf audiobooks and podcasts</span></span>
+      </a>
+    </div>
+  </section>
+
+  <section class="group" aria-label="Family">
+    <div class="group-header"><span class="group-dot"></span><h2 class="group-title">Family</h2></div>
+    <div class="grid">
+      <a class="card" href="https://photos.lab.example" target="_blank" rel="noopener">
+        <span class="icon-tile"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/immich.svg" alt="" loading="lazy"></span>
+        <span class="card-body"><span class="card-title">Photos</span><span class="card-desc">Immich self-hosted photo library</span></span>
+      </a>
+      <a class="card" href="https://paper.lab.example" target="_blank" rel="noopener">
+        <span class="icon-tile"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/paperless-ngx.svg" alt="" loading="lazy"></span>
+        <span class="card-body"><span class="card-title">Paper</span><span class="card-desc">Paperless-ngx document archive</span></span>
+      </a>
+      <a class="card" href="https://recipes.lab.example" target="_blank" rel="noopener">
+        <span class="icon-tile"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/mealie.svg" alt="" loading="lazy"></span>
+        <span class="card-body"><span class="card-title">Recipes</span><span class="card-desc">Mealie recipe manager</span></span>
+      </a>
+    </div>
+  </section>
+
+  <section class="group" aria-label="Home">
+    <div class="group-header"><span class="group-dot"></span><h2 class="group-title">Home</h2></div>
+    <div class="grid">
+      <a class="card" href="https://home.lab.example" target="_blank" rel="noopener">
+        <span class="icon-tile"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/home-assistant.svg" alt="" loading="lazy"></span>
+        <span class="card-body"><span class="card-title">House</span><span class="card-desc">Home Assistant smart home automation</span></span>
+      </a>
+    </div>
+  </section>
+
+  <section class="group" aria-label="Admin">
+    <div class="group-header"><span class="group-dot"></span><h2 class="group-title">Admin</h2></div>
+    <div class="grid">
+      <a class="card" href="https://graphs.lab.example" target="_blank" rel="noopener">
+        <span class="icon-tile"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/grafana.svg" alt="" loading="lazy"></span>
+        <span class="card-body"><span class="card-title">Graphs</span><span class="card-desc">Grafana dashboards and metrics</span></span>
+      </a>
+      <a class="card" href="https://status.lab.example" target="_blank" rel="noopener">
+        <span class="icon-tile"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/uptime-kuma.svg" alt="" loading="lazy"></span>
+        <span class="card-body"><span class="card-title">Status</span><span class="card-desc">Uptime Kuma service monitoring</span></span>
+      </a>
+      <a class="card" href="https://nas.lab.example" target="_blank" rel="noopener">
+        <span class="icon-tile"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%236B6E60'%3E%3Cpath d='M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z'/%3E%3C/svg%3E" alt="">
+        </span>
+        <span class="card-body"><span class="card-title">NAS</span><span class="card-desc">Network-attached storage admin UI</span></span>
+      </a>
+    </div>
+  </section>
+
+  <section class="group" aria-label="Dev">
+    <div class="group-header"><span class="group-dot"></span><h2 class="group-title">Dev</h2></div>
+    <div class="grid">
+      <a class="card" href="https://git.lab.example" target="_blank" rel="noopener">
+        <span class="icon-tile"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/gitea.svg" alt="" loading="lazy"></span>
+        <span class="card-body"><span class="card-title">Git</span><span class="card-desc">Gitea git hosting and container registry</span></span>
+      </a>
+    </div>
+  </section>
+
+  <section class="group" aria-label="Security">
+    <div class="group-header"><span class="group-dot"></span><h2 class="group-title">Security</h2></div>
+    <div class="grid">
+      <a class="card" href="https://vault.lab.example" target="_blank" rel="noopener">
+        <span class="icon-tile"><img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/vaultwarden.svg" alt="" loading="lazy"></span>
+        <span class="card-body"><span class="card-title">Vault</span><span class="card-desc">Vaultwarden password vault (Bitwarden-compatible)</span></span>
+      </a>
+    </div>
+  </section>
+</div>
+</body>
+</html>

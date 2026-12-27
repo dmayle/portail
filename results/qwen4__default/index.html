@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="My Homelab - Service Dashboard">
+  <meta name="theme-color" content="#C8FF3E">
+  <title>My Homelab</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23C8FF3E'/%3E%3C/svg%3E">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: hsl(220, 8%, 10%);
+      --surface: hsl(220, 8%, 14%);
+      --border: hsl(220, 8%, 22%);
+      --text-primary: hsl(220, 8%, 92%);
+      --text-secondary: hsl(220, 8%, 62%);
+      --accent: #C8FF3E;
+      --accent-muted: rgba(200, 255, 62, 0.15);
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      scroll-behavior: smooth;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    header {
+      margin-bottom: 32px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 16px;
+      }
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+    }
+
+    @media (min-width: 640px) and (max-width: 1024px) {
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1024px) and (max-width: 1440px) {
+      .grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (min-width: 1440px) {
+      .grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .card {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      text-decoration: none;
+      color: inherit;
+      transition: all 150ms ease;
+    }
+
+    .card:hover {
+      border-color: var(--accent);
+      background: hsl(220, 8%, 16%);
+      transform: translateY(-2px);
+    }
+
+    .card-icon {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      object-fit: contain;
+    }
+
+    .card-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .card-description {
+      font-size: 0.85rem;
+      font-weight: 400;
+      color: var(--text-secondary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>My Homelab</h1>
+    </header>
+
+    <div class="grid">
+      <a href="http://media.home.local:32400" target="_blank" rel="noopener" class="card">
+        <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/plex.svg" alt="Plex" class="card-icon">
+        <div class="card-content">
+          <div class="card-title">Plex</div>
+          <div class="card-description">Media streaming server</div>
+        </div>
+      </a>
+
+      <a href="http://dns.home.local" target="_blank" rel="noopener" class="card">
+        <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/pi-hole.svg" alt="Pi-hole" class="card-icon">
+        <div class="card-content">
+          <div class="card-title">Pi-hole</div>
+          <div class="card-description">Network-wide ad blocking</div>
+        </div>
+      </a>
+
+      <a href="http://docker.home.local:9000" target="_blank" rel="noopener" class="card">
+        <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/portainer-dark.svg" alt="Portainer" class="card-icon">
+        <div class="card-content">
+          <div class="card-title">Portainer</div>
+          <div class="card-description">Container management</div>
+        </div>
+      </a>
+
+      <a href="http://monitor.home.local:3000" target="_blank" rel="noopener" class="card">
+        <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/grafana.svg" alt="Grafana" class="card-icon">
+        <div class="card-content">
+          <div class="card-title">Grafana</div>
+          <div class="card-description">Metrics and dashboards</div>
+        </div>
+      </a>
+
+      <a href="http://cloud.home.local" target="_blank" rel="noopener" class="card">
+        <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/nextcloud.svg" alt="Nextcloud" class="card-icon">
+        <div class="card-content">
+          <div class="card-title">Nextcloud</div>
+          <div class="card-description">File sync and sharing</div>
+        </div>
+      </a>
+
+      <a href="http://hass.home.local:8123" target="_blank" rel="noopener" class="card">
+        <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/home-assistant.svg" alt="Home Assistant" class="card-icon">
+        <div class="card-content">
+          <div class="card-title">Home Assistant</div>
+          <div class="card-description">Home automation</div>
+        </div>
+      </a>
+    </div>
+  </div>
+</body>
+</html>

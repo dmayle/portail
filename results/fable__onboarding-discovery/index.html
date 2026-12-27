@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Basement Rack</title>
+<meta name="description" content="Basement Rack — links to the services running in the homelab.">
+<meta name="theme-color" content="#181513">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23FF7A1A'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #181513;
+    --surface: #24201d;
+    --surface-hover: #2b2622;
+    --border: #3b3531;
+    --text: #f0ebe6;
+    --text-2: #a9a098;
+    --accent: #ff7a1a;
+    --accent-muted: rgba(255, 122, 26, 0.14);
+    --gap: 20px;
+    --pad: 20px;
+    --radius: 12px;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 16px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page { max-width: 1400px; margin: 0 auto; padding: 16px; }
+
+  /* Header */
+  .top {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 16px; padding: 12px 0 24px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .brand svg { flex: none; }
+  .brand h1 { margin: 0; font-size: 1.5rem; font-weight: 700; letter-spacing: -0.01em; }
+  .brand p { margin: 0; font-size: 0.85rem; color: var(--text-2); }
+
+  /* Search */
+  .search {
+    position: relative; display: flex; align-items: center; gap: 8px;
+    flex: 1 1 260px; max-width: 420px; height: 44px; padding: 0 12px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    transition: border-color 150ms, background-color 150ms;
+  }
+  .search:focus-within { border-color: var(--accent); background: var(--surface-hover); }
+  .search > svg { flex: none; color: var(--text-2); }
+  .search input {
+    flex: 1 1 auto; min-width: 0; height: 100%; padding: 0;
+    background: none; border: 0; outline: 0;
+    color: var(--text); font: inherit; font-size: 0.95rem;
+  }
+  .search input::placeholder { color: var(--text-2); opacity: 1; }
+  .search input::-webkit-search-cancel-button { display: none; }
+  .ai-badge {
+    display: none; flex: none; padding: 2px 7px; border-radius: 6px;
+    background: var(--accent-muted); color: var(--accent);
+    font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em;
+  }
+  .search.ai-ready .ai-badge { display: inline-block; }
+  .kbd {
+    flex: none; padding: 2px 7px; border: 1px solid var(--border); border-radius: 6px;
+    color: var(--text-2); font-size: 0.72rem; font-family: inherit; white-space: nowrap;
+  }
+
+  /* AI banner */
+  .ai-banner {
+    display: none; align-items: flex-start; gap: 12px;
+    margin: 0 0 24px; padding: 14px 16px;
+    background: var(--accent-muted); border: 1px solid var(--accent); border-radius: var(--radius);
+  }
+  .ai-banner.show { display: flex; }
+  .ai-banner .ai-badge { display: inline-block; margin-top: 2px; background: var(--accent); color: #1c0f04; }
+  .ai-banner p { flex: 1 1 auto; margin: 0; min-width: 0; font-size: 0.95rem; overflow-wrap: anywhere; }
+  .ai-banner a { color: var(--accent); font-weight: 600; }
+  .ai-banner button {
+    flex: none; width: 28px; height: 28px; margin: -3px -4px 0 0; padding: 0;
+    background: none; border: 0; border-radius: 6px; color: var(--text-2);
+    font: inherit; font-size: 1.2rem; line-height: 1; cursor: pointer;
+    transition: color 150ms, background-color 150ms;
+  }
+  .ai-banner button:hover { color: var(--text); background: var(--accent-muted); }
+
+  /* Groups */
+  .group { margin: 0 0 32px; }
+  .group:last-of-type { margin-bottom: 0; }
+  .group h2 {
+    margin: 0 0 16px; padding: 0 0 10px; border-bottom: 1px solid var(--border);
+    color: var(--accent); font-size: 1.1rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .grid { display: grid; grid-template-columns: 1fr; gap: var(--gap); margin: 0; padding: 0; list-style: none; }
+
+  /* Cards */
+  .card {
+    display: flex; align-items: center; gap: 16px; height: 100%; padding: var(--pad);
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    color: inherit; text-decoration: none;
+    transition: border-color 150ms, background-color 150ms, opacity 150ms;
+  }
+  .card:hover, .card:focus-visible { border-color: var(--accent); background: var(--surface-hover); }
+  .card:focus-visible, .search input:focus-visible, .ai-banner button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .search input:focus-visible { outline: 0; }
+  .card img { flex: none; width: 40px; height: 40px; object-fit: contain; }
+  .card .body { min-width: 0; }
+  .card .name { display: block; font-size: 1rem; font-weight: 600; }
+  .card .desc {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+    overflow: hidden; color: var(--text-2); font-size: 0.85rem;
+  }
+  li.hidden, .group.hidden { display: none; }
+  .card.highlight { border-color: var(--accent); background: var(--surface-hover); box-shadow: 0 0 0 1px var(--accent); }
+  .card.dim { opacity: 0.35; }
+
+  .empty { display: none; margin: 48px 0; color: var(--text-2); text-align: center; }
+  .empty.show { display: block; }
+
+  @media (max-width: 639px) {
+    .kbd { display: none; }
+    .search { max-width: none; }
+  }
+  @media (min-width: 640px) {
+    .page { padding: 24px; }
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1024px) {
+    .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1441px) {
+    .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+        <rect width="40" height="40" rx="9" fill="#ff7a1a"/>
+        <g fill="none" stroke="#1c0f04" stroke-width="2.4" stroke-linecap="round">
+          <rect x="9" y="9" width="22" height="6" rx="1.5"/>
+          <rect x="9" y="17" width="22" height="6" rx="1.5"/>
+          <rect x="9" y="25" width="22" height="6" rx="1.5"/>
+        </g>
+        <g fill="#1c0f04"><circle cx="13" cy="12" r="1.3"/><circle cx="13" cy="20" r="1.3"/><circle cx="13" cy="28" r="1.3"/></g>
+      </svg>
+      <div>
+        <h1>Basement Rack</h1>
+        <p>5 services on 10.213.77.10</p>
+      </div>
+    </div>
+    <form class="search" id="search" role="search" autocomplete="off">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Search services" aria-label="Search services" spellcheck="false">
+      <span class="ai-badge" title="Press Enter to ask the on-device AI">AI</span>
+      <kbd class="kbd" id="kbd" aria-hidden="true">Ctrl K</kbd>
+    </form>
+  </header>
+
+  <main>
+    <div class="ai-banner" id="ai-banner" role="status" aria-live="polite">
+      <span class="ai-badge">AI</span>
+      <p id="ai-text"></p>
+      <button type="button" id="ai-close" aria-label="Dismiss AI answer">&times;</button>
+    </div>
+
+    <section class="group" aria-labelledby="g-media">
+      <h2 id="g-media">Media</h2>
+      <ul class="grid">
+        <li><a class="card" href="http://10.213.77.10:8096" target="_blank" rel="noopener" data-name="Jellyfin" data-desc="Free media server for movies, shows and music">
+          <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/jellyfin.svg" alt="" width="40" height="40">
+          <span class="body"><span class="name">Jellyfin</span><span class="desc">Free media server for movies, shows and music</span></span>
+        </a></li>
+        <li><a class="card" href="http://10.213.77.10:32400" target="_blank" rel="noopener" data-name="Plex" data-desc="Media streaming server">
+          <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/plex.svg" alt="" width="40" height="40">
+          <span class="body"><span class="name">Plex</span><span class="desc">Media streaming server</span></span>
+        </a></li>
+        <li><a class="card" href="http://10.213.77.10:8989" target="_blank" rel="noopener" data-name="Sonarr" data-desc="TV series collection manager">
+          <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/sonarr.svg" alt="" width="40" height="40">
+          <span class="body"><span class="name">Sonarr</span><span class="desc">TV series collection manager</span></span>
+        </a></li>
+      </ul>
+    </section>
+
+    <section class="group" aria-labelledby="g-smart-home">
+      <h2 id="g-smart-home">Smart Home</h2>
+      <ul class="grid">
+        <li><a class="card" href="http://10.213.77.10:8123" target="_blank" rel="noopener" data-name="Home Assistant" data-desc="Home automation hub">
+          <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/home-assistant.svg" alt="" width="40" height="40">
+          <span class="body"><span class="name">Home Assistant</span><span class="desc">Home automation hub</span></span>
+        </a></li>
+      </ul>
+    </section>
+
+    <section class="group" aria-labelledby="g-infrastructure">
+      <h2 id="g-infrastructure">Infrastructure</h2>
+      <ul class="grid">
+        <li><a class="card" href="http://10.213.77.10:9000" target="_blank" rel="noopener" data-name="Portainer" data-desc="Docker container management">
+          <img src="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/portainer-dark.svg" alt="" width="40" height="40">
+          <span class="body"><span class="name">Portainer</span><span class="desc">Docker container management</span></span>
+        </a></li>
+      </ul>
+    </section>
+
+    <p class="empty" id="empty">No services match that search.</p>
+  </main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var form = document.getElementById('search');
+  var input = document.getElementById('q');
+  var empty = document.getElementById('empty');
+  var banner = document.getElementById('ai-banner');
+  var bannerText = document.getElementById('ai-text');
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+  var groups = Array.prototype.slice.call(document.querySelectorAll('.group'));
+  var PLACEHOLDER = 'Search services';
+
+  if (/Mac|iPhone|iPad/.test(navigator.platform || '')) document.getElementById('kbd').textContent = '\u2318K';
+
+  /* ---------- Text filter: hides non-matches ---------- */
+  function filter(q) {
+    q = q.trim().toLowerCase();
+    var shown = 0;
+    cards.forEach(function (c) {
+      var hit = !q || (c.dataset.name + ' ' + c.dataset.desc).toLowerCase().indexOf(q) !== -1;
+      c.parentNode.classList.toggle('hidden', !hit);
+      if (hit) shown++;
+    });
+    groups.forEach(function (g) {
+      g.classList.toggle('hidden', !g.querySelector('li:not(.hidden)'));
+    });
+    empty.classList.toggle('show', shown === 0);
+  }
+
+  /* ---------- AI state ---------- */
+  var LM = window.LanguageModel;
+  var ai = { ready: false, starting: false, session: null, router: null, ctrl: null };
+  var LANG = {
+    expectedInputs: [{ type: 'text', languages: ['en'] }],
+    expectedOutputs: [{ type: 'text', languages: ['en'] }]
+  };
+  var names = cards.map(function (c) { return c.dataset.name; });
+  var navMap = {};                       // lowercased name -> card (the only source of navigation targets)
+  cards.forEach(function (c) { navMap[c.dataset.name.toLowerCase()] = c; });
+  var list = cards.map(function (c) { return '- ' + c.dataset.name + ': ' + c.dataset.desc; }).join('\n');
+
+  var ANSWER_PROMPT =
+    'You help someone find the right service among the ones they run at home. ' +
+    'Each line below is "Name: what it is".\n' + list + '\n\n' +
+    'Answer in 1-2 short sentences of plain text. No markdown, no lists. ' +
+    'Always say the service\'s Name exactly as written before the colon; you may add what it is in brackets. ' +
+    'Only mention services from the list, and only the ones that answer the question. ' +
+    'Never mention the dashboard, this page, or its title. ' +
+    'If nothing in the list fits, say so plainly.\n' +
+    'Example: "where can I manage my containers?" -> "Portainer (Docker container management) is the one for that."';
+
+  var ROUTER_PROMPT =
+    'You route queries typed into a search box. Reply with JSON only: ' +
+    '{"action":"navigate","service":"<Name>"} or {"action":"answer"}.\n' +
+    'Services, one per line as "Name: what it is":\n' + list + '\n\n' +
+    'Rules:\n' +
+    '- Questions get answers. Anything phrased as a question (which, what, where, does, is there...) is "answer", ' +
+    'even when exactly one service matches: the user wants to know, not to go.\n' +
+    '- Intents get navigation. "navigate" is only for a command or a wish (go to..., open..., I want to...) ' +
+    'that resolves to one obvious service. The user does not have to say the service name.\n' +
+    '- "service" must be a Name from the list, exactly as written.\n' +
+    '- When unsure, choose "answer".\n' +
+    'Examples:\n' +
+    'Query: "which app manages my containers?" -> {"action":"answer"}\n' +
+    'Query: "ok so where can I find my tv shows?" -> {"action":"answer"}\n' +
+    'Query: "what can I use for the lights?" -> {"action":"answer"}\n' +
+    'Query: "media" -> {"action":"answer"}\n' +
+    'Query: "go to jellyfin" -> {"action":"navigate","service":"Jellyfin"}\n' +
+    'Query: "open plex" -> {"action":"navigate","service":"Plex"}\n' +
+    'Query: "I want to turn off the lights" -> {"action":"navigate","service":"Home Assistant"}\n' +
+    'Query: "take me to my containers" -> {"action":"navigate","service":"Portainer"}';
+
+  var SCHEMA = {
+    type: 'object',
+    properties: {
+      action: { type: 'string', enum: ['navigate', 'answer'] },
+      service: { type: 'string', enum: names }
+    },
+    required: ['action']
+  };
+  var QUESTION = /^(which|what|where|who|whose|why|how|when|does|do|did|is|are|was|were|can|could|should|would|will)\b/i;
+
+  function setReady(on) {
+    ai.ready = on;
+    form.classList.toggle('ai-ready', on);     // the one rule that reveals the badge
+    input.placeholder = on ? 'Search, or press Enter to ask' : PLACEHOLDER;
+  }
+  function destroy(key) {
+    if (ai[key]) { try { ai[key].destroy(); } catch (e) {} ai[key] = null; }
+  }
+  function disableAI() {
+    cancel();
+    destroy('session'); destroy('router');
+    setReady(false);
+  }
+  async function createSession(prompt, onProgress) {
+    var opts = { initialPrompts: [{ role: 'system', content: prompt }],
+                 expectedInputs: LANG.expectedInputs, expectedOutputs: LANG.expectedOutputs };
+    if (onProgress) opts.monitor = function (m) { m.addEventListener('downloadprogress', onProgress); };
+    return await LM.create(opts);
+  }
+  async function startAI(showProgress) {
+    if (ai.starting || ai.ready) return;
+    ai.starting = true;
+    try {
+      ai.session = await createSession(ANSWER_PROMPT, showProgress ? function (e) {
+        if (!ai.ready) input.placeholder = 'Downloading AI model\u2026 ' + Math.round((e.loaded || 0) * 100) + '%';
+      } : null);
+      try { ai.router = await createSession(ROUTER_PROMPT); } catch (e) { ai.router = null; }
+      setReady(true);                        // only once a session has actually resolved
+    } catch (e) {
+      destroy('session');
+      setReady(false);                       // runtime is broken here: stay a plain search box
+    }
+    ai.starting = false;
+  }
+  async function initAI() {
+    if (!LM || typeof LM.availability !== 'function' || typeof LM.create !== 'function') return;
+    var state;
+    try { state = await LM.availability(LANG); } catch (e) { return; }
+    if (state === 'available') startAI(false);
+    else if (state === 'downloading') startAI(true);
+    else if (state === 'downloadable') {
+      // Starting a download needs a user gesture: begin on the first keystroke in the search box.
+      input.addEventListener('keydown', function once(e) {
+        if (e.key === 'Escape' || e.key === 'Tab') return;
+        input.removeEventListener('keydown', once);
+        startAI(true);
+      });
+    }
+    // 'unavailable' or anything unknown: the badge never appears.
+  }
+
+  /* ---------- AI marks and banner ---------- */
+  function clearMarks() {
+    cards.forEach(function (c) { c.classList.remove('highlight', 'dim'); });
+  }
+  function unhideAll() {
+    cards.forEach(function (c) { c.parentNode.classList.remove('hidden'); });
+    groups.forEach(function (g) { g.classList.remove('hidden'); });
+    empty.classList.remove('show');
+  }
+  function mentions(text, name) {
+    var esc = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp('(^|[^a-z0-9])' + esc + '([^a-z0-9]|$)', 'i').test(text);
+  }
+  function mark(text) {
+    var hits = cards.filter(function (c) { return mentions(text, c.dataset.name); });
+    clearMarks();
+    if (!hits.length) return;                // nothing named: leave every card as it is
+    cards.forEach(function (c) { c.classList.add(hits.indexOf(c) !== -1 ? 'highlight' : 'dim'); });
+  }
+  function showBanner(text) { bannerText.textContent = text; banner.classList.add('show'); }
+  function cancel() {
+    if (ai.ctrl) { ai.ctrl.abort(); ai.ctrl = null; }
+  }
+  function clearAI() {                       // removes dim/highlight; never re-hides anything
+    cancel(); clearMarks();
+    banner.classList.remove('show'); bannerText.textContent = '';
+  }
+
+  /* ---------- Router: own session, fails closed to the answer path ---------- */
+  async function route(q, signal) {
+    try {
+      if (!ai.router) ai.router = await createSession(ROUTER_PROMPT);
+      var raw = await ai.router.prompt('Query: "' + q.replace(/"/g, "'") + '"',
+        { responseConstraint: SCHEMA, omitResponseConstraintInput: true, signal: signal });
+      return JSON.parse(raw);
+    } catch (e) {
+      if (!signal.aborted) destroy('router');  // recreated lazily on the next query
+      return null;
+    }
+  }
+  function navigate(card) {
+    var name = card.dataset.name;
+    clearMarks();
+    card.classList.add('highlight');
+    bannerText.textContent = '';
+    var link = document.createElement('a');   // also a manual way through if the popup is blocked
+    link.href = card.href; link.target = '_blank'; link.rel = 'noopener';
+    link.textContent = 'Opening ' + name + ' \u2192';
+    bannerText.appendChild(link);
+    banner.classList.add('show');
+    window.open(card.href, '_blank', 'noopener');   // link_target: new_tab
+  }
+
+  /* ---------- Answer path ---------- */
+  async function answer(q, signal) {
+    var acc = '';
+    function render() {
+      var text = acc.replace(/[*_`]/g, '');
+      bannerText.textContent = text;
+      mark(text);
+    }
+    try {
+      try {
+        var stream = ai.session.promptStreaming(q, { signal: signal });
+        for await (var chunk of stream) {
+          // Current Chrome streams deltas; older builds sent the full text so far.
+          acc = (acc && chunk.length > acc.length && chunk.indexOf(acc) === 0) ? chunk : acc + chunk;
+          render();
+        }
+      } catch (e) {
+        if (signal.aborted) return;
+        acc = '';
+        destroy('session');                   // must be gone before create() is called again
+        ai.session = await createSession(ANSWER_PROMPT);
+        if (signal.aborted) return;
+        acc = await ai.session.prompt(q, { signal: signal });
+        render();
+      }
+      if (!acc.trim()) showBanner('No answer for that one.');
+    } catch (e) {
+      if (signal.aborted) return;
+      clearAI();
+      disableAI();                            // do not promise what the device cannot deliver
+    }
+  }
+
+  async function submit(q) {
+    q = q.trim();
+    if (!ai.ready || !ai.session || !q) return;
+    cancel(); clearMarks();
+    unhideAll();                              // the filter hides, the AI dims: show everything first
+    var ctrl = ai.ctrl = new AbortController();
+    var signal = ctrl.signal;
+    showBanner('Thinking\u2026');
+    if (!QUESTION.test(q)) {                  // a question can never navigate
+      var r = await route(q, signal);
+      if (signal.aborted) return;
+      var card = r && r.action === 'navigate' && typeof r.service === 'string' && navMap[r.service.toLowerCase()];
+      if (card) { navigate(card); return; }
+    }
+    await answer(q, signal);
+  }
+
+  /* ---------- Wiring ---------- */
+  input.addEventListener('input', function () {
+    clearAI();
+    filter(input.value);
+  });
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    submit(input.value);
+  });
+  document.getElementById('ai-close').addEventListener('click', function () {
+    clearAI();
+    input.value = '';
+    filter('');
+  });
+  document.addEventListener('keydown', function (e) {
+    var typing = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '');
+    if ((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey)) {
+      e.preventDefault(); input.focus(); input.select();
+    } else if (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      e.preventDefault(); input.focus();
+    } else if (e.key === 'Escape' && (document.activeElement === input || banner.classList.contains('show'))) {
+      clearAI();
+      input.value = '';
+      filter('');
+      input.blur();
+    }
+  });
+
+  initAI();
+})();
+</script>
+</body>
+</html>
