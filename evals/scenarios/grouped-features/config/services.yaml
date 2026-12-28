@@ -1,0 +1,95 @@
+title: "Lighthouse Row"
+
+groups:
+  - name: Media
+    services:
+      - name: Movie Night
+        url: https://movies.lighthouse.example
+        description: Plex media server
+        icon: plex
+      - name: Ask for a Film
+        url: https://requests.lighthouse.example
+        description: Overseerr request queue
+        icon: overseerr
+      - name: Audiobooks
+        url: https://listen.lighthouse.example
+        description: Audiobookshelf library
+        icon: audiobookshelf
+      - name: Music
+        url: https://music.lighthouse.example
+        description: Navidrome music streaming
+        icon: navidrome
+
+  - name: Family
+    services:
+      - name: Photos
+        url: https://photos.lighthouse.example
+        description: Immich photo library
+        icon: immich
+      - name: Recipes
+        url: https://recipes.lighthouse.example
+        description: Mealie recipe box
+        icon: mealie
+      - name: Files
+        url: https://files.lighthouse.example
+        description: Nextcloud shared files
+        icon: nextcloud
+
+  - name: Reference
+    services:
+      - name: Passwords
+        url: https://vault.lighthouse.example
+        description: Vaultwarden password manager
+        icon: vaultwarden
+      - name: House Manual
+        url: https://manual.lighthouse.example
+        description: BookStack wiki for how the house works
+        icon: bookstack
+
+  - name: House
+    services:
+      - name: Lights and Heating
+        url: https://home.lighthouse.example
+        description: Home Assistant automation
+        icon: home-assistant
+      - name: Cameras
+        url: https://cameras.lighthouse.example
+        description: Frigate camera recorder
+        icon: frigate
+      - name: Sensors
+        url: https://zigbee.lighthouse.example
+        description: Zigbee2MQTT device bridge
+        icon: zigbee2mqtt
+
+  - name: Admin
+    services:
+      - name: Graphs
+        url: https://graphs.lighthouse.example
+        description: Grafana monitoring dashboards
+        icon: grafana
+      - name: Is It Up?
+        url: https://status.lighthouse.example
+        description: Uptime Kuma status checks
+        icon: uptime-kuma
+      - name: Ad Blocker
+        url: https://dns.lighthouse.example
+        description: Pi-hole DNS filter
+        icon: pi-hole
+      - name: Machines
+        url: https://machines.lighthouse.example
+        description: Proxmox virtual machine host
+        icon: proxmox
+
+  - name: Dev
+    services:
+      - name: Code
+        url: https://code.lighthouse.example
+        description: Forgejo git hosting
+        icon: forgejo
+      - name: Editor
+        url: https://editor.lighthouse.example
+        description: code-server editor in the browser
+      - name: Builds
+        url: https://builds.lighthouse.example
+        description: Woodpecker CI pipelines
+        icon: woodpecker-ci

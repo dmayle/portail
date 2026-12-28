@@ -1,0 +1,1 @@
+Set up a dashboard for my homelab. Everything sits behind Traefik, and its API is at http://10.213.77.10:8099 -- work out my services from there. Light theme, call it "The Lab", group things sensibly. I'm stepping away, so don't wait on me for answers: make reasonable choices and finish.

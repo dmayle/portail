@@ -19,3 +19,7 @@ config/deploy.yaml
 # Root-level zips are transient staging (design system slots), never repo
 # content. Example design systems live tracked inside examples/*/.
 /*.zip
+
+# Eval harness: personal agent list and endpoint
+evals/agents.local.conf
+evals/local.env

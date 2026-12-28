@@ -1,0 +1,13 @@
+watch.lab.example
+movies.lab.example
+tv.lab.example
+listen.lab.example
+photos.lab.example
+paper.lab.example
+recipes.lab.example
+home.lab.example
+vault.lab.example
+graphs.lab.example
+status.lab.example
+nas.lab.example
+git.lab.example

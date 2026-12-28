@@ -1,0 +1,1 @@
+Set up a dashboard for my homelab. Everything runs on one machine at 10.213.77.10 -- probe it and use what you find. Dark theme, orange accent (#FF7A1A), call it "Basement Rack", group by category. I'm stepping away, so don't wait on me for answers: make reasonable choices and finish.

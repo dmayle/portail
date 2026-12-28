@@ -1,0 +1,1 @@
+Let's create a dashboard for my homelab.  I've included the list of services and preferences in the config directory.  Please use the design system at @design_system.zip

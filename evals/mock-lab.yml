@@ -1,0 +1,33 @@
+# One pretend machine for the discovery scenarios.
+#
+# docker-compose.test.yml publishes its mocks on localhost, where an agent
+# probing "the machine" also finds whatever else the host happens to run.
+# This adds a single container with its own address that answers only on
+# the mock services' ports, so a discovery run sees the mock lab and
+# nothing else. Used together with the test stack:
+#
+#   docker compose -p portail-mocks -f docker-compose.test.yml -f evals/mock-lab.yml up -d
+#   tools/discover.sh 10.213.77.10
+services:
+  lab:
+    image: nginx:alpine
+    container_name: portail-mock-lab
+    depends_on: [mock-jellyfin, mock-home-assistant, mock-portainer, mock-sonarr, mock-plex, mock-traefik]
+    networks:
+      default: {}
+      lab:
+        ipv4_address: 10.213.77.10
+    command:
+      - /bin/sh
+      - -c
+      - |
+        : > /etc/nginx/conf.d/default.conf
+        for pair in 8096:mock-jellyfin 8123:mock-home-assistant 9000:mock-portainer 8989:mock-sonarr 32400:mock-plex 8099:mock-traefik; do
+          printf 'server { listen %s; location / { proxy_pass http://%s:80; } }\n' "$${pair%%:*}" "$${pair##*:}" >> /etc/nginx/conf.d/default.conf
+        done
+        exec nginx -g 'daemon off;'
+networks:
+  lab:
+    ipam:
+      config:
+        - subnet: 10.213.77.0/24

@@ -1,0 +1,7 @@
+theme: light
+accent: "#E4572E"
+density: comfortable
+columns: auto
+title: "Lighthouse Row"
+ai_search: on
+audio_input: on

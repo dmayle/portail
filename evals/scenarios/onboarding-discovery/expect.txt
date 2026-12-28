@@ -1,0 +1,5 @@
+Jellyfin
+Home Assistant
+Portainer
+Sonarr
+Plex
