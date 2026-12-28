@@ -1,7 +1,12 @@
-<h1 align="center">portail</h1>
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://dmayle.github.io/portail/brand/logo-dark.svg">
+    <img src="https://dmayle.github.io/portail/brand/logo-light.svg" alt="portail" width="360">
+  </picture>
+</h1>
 
 <p align="center">
-  <b>A homelab dashboard with no code in it.</b><br>
+  <b>A spellbook that generates your homelab dashboard.</b><br>
   The repo is a page of instructions. Hand it to your own AI coding agent and get a hand-tuned, single-file dashboard back.
 </p>
 
