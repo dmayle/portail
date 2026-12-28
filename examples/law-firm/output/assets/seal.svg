@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="Whitmore and Associates seal">
+  
+  <circle cx="80" cy="80" r="74" fill="#0F1E33" stroke="#B08D3F" stroke-width="1.25"></circle>
+  
+  <circle cx="80" cy="80" r="62" fill="none" stroke="#B08D3F" stroke-width="0.6" opacity="0.7"></circle>
+
+  
+  <defs>
+    <path id="seal-top" d="M 80 80 m -56 0 a 56 56 0 0 1 112 0" fill="none"></path>
+    <path id="seal-bottom" d="M 80 80 m -50 0 a 50 50 0 0 0 100 0" fill="none"></path>
+  </defs>
+  <text font-family="&#34;Public Sans&#34;, Helvetica, Arial, sans-serif" font-size="9" fill="#F6F1E6" letter-spacing="0.30em" font-weight="500">
+    <textPath href="#seal-top" startOffset="50%" text-anchor="middle">WHITMORE &amp; ASSOCIATES</textPath>
+  </text>
+  <text font-family="&#34;Public Sans&#34;, Helvetica, Arial, sans-serif" font-size="8" fill="#B08D3F" letter-spacing="0.40em" font-weight="500">
+    <textPath href="#seal-bottom" startOffset="50%" text-anchor="middle">EST · MCMLXV</textPath>
+  </text>
+
+  
+  <text x="80" y="82" text-anchor="middle" font-family="&#34;EB Garamond&#34;, &#34;Garamond&#34;, Georgia, serif" font-weight="500" font-size="42" fill="#F6F1E6">W</text>
+  <text x="80" y="100" text-anchor="middle" font-family="&#34;EB Garamond&#34;, &#34;Garamond&#34;, Georgia, serif" font-style="italic" font-weight="400" font-size="13" fill="#B08D3F" letter-spacing="0.18em">&amp; A</text>
+
+  
+  <line x1="50" y1="80" x2="60" y2="80" stroke="#B08D3F" stroke-width="0.75"></line>
+  <line x1="100" y1="80" x2="110" y2="80" stroke="#B08D3F" stroke-width="0.75"></line>
+</svg>

@@ -1,0 +1,249 @@
+/* =====================================================================
+   Whitmore & Associates — Colors & Type
+   Foundational design tokens. Import this first.
+   ===================================================================== */
+
+/* ------- FONTS ----------------------------------------------------- */
+/* EB Garamond — classical Old-Style serif. Display + extended reading.
+   Source Serif 4 — Adobe's modern transitional serif for body copy.
+   Public Sans — USWDS neutral grotesque for UI chrome / eyebrows.   */
+
+@import url("https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Public+Sans:wght@400;500;600&display=swap");
+
+:root {
+  /* ---------- COLOR TOKENS ---------------------------------------- */
+
+  /* Brand foundation — the firm's six (and only) primary colors. */
+  --w-navy:        #0F1E33;   /* primary brand — letterhead, nav bar */
+  --w-navy-deep:   #091525;   /* hover/pressed dark surfaces        */
+  --w-navy-soft:   #1B2C46;   /* secondary navy surface              */
+
+  --w-charcoal:    #2A2A2A;   /* body text on ivory                 */
+  --w-charcoal-2:  #4A4A4A;   /* secondary body text                */
+  --w-charcoal-3:  #6E6E6E;   /* meta / captions                    */
+
+  --w-ivory:       #F6F1E6;   /* primary page background            */
+  --w-ivory-2:     #FAF6EB;   /* card / panel surface               */
+  --w-paper:       #FFFEFA;   /* highest surface (modals, inputs)   */
+
+  --w-gold:        #B08D3F;   /* accent — rules, marks, monograms   */
+  --w-gold-soft:   #C9A961;   /* hover accent                       */
+  --w-gold-deep:   #8C6F2E;   /* pressed accent                     */
+
+  /* Hairlines — never invent a new border color. */
+  --w-rule-fine:   #D9D2BF;   /* on ivory                           */
+  --w-rule-strong: #4A4A4A;   /* on ivory, used sparingly           */
+  --w-rule-ivory:  #2C3E5C;   /* on navy                            */
+
+  /* Semantic (sparingly — this firm does not "design with color"). */
+  --w-success:     #2E5D3A;   /* deep forest, never a bright green  */
+  --w-warning:     #8A6A1F;   /* amber, sibling to gold             */
+  --w-danger:      #7A1F1F;   /* oxblood, never a bright red        */
+
+  /* ---------- SEMANTIC SURFACE TOKENS ----------------------------- */
+  --bg-page:       var(--w-ivory);
+  --bg-surface:    var(--w-ivory-2);
+  --bg-elevated:   var(--w-paper);
+  --bg-inverse:    var(--w-navy);
+
+  --fg-primary:    var(--w-charcoal);
+  --fg-secondary:  var(--w-charcoal-2);
+  --fg-muted:      var(--w-charcoal-3);
+  --fg-inverse:    var(--w-ivory);
+  --fg-accent:     var(--w-gold);
+  --fg-link:       var(--w-navy);
+
+  --rule-fine:     var(--w-rule-fine);
+  --rule-strong:   var(--w-rule-strong);
+
+  /* ---------- TYPE FAMILIES -------------------------------------- */
+  --font-display:  "EB Garamond", "Garamond", "Adobe Garamond Pro", Georgia, serif;
+  --font-serif:    "Source Serif 4", "Source Serif Pro", "Iowan Old Style", Georgia, serif;
+  --font-sans:     "Public Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+
+  /* ---------- TYPE SCALE (1.250 — major third) -------------------- */
+  --fs-100:  0.75rem;    /* 12 — micro caps             */
+  --fs-200:  0.875rem;   /* 14 — eyebrow / fine print   */
+  --fs-300:  1rem;       /* 16 — body small             */
+  --fs-400:  1.125rem;   /* 18 — body                   */
+  --fs-500:  1.375rem;   /* 22 — lede                   */
+  --fs-600:  1.75rem;    /* 28 — h4                     */
+  --fs-700:  2.25rem;    /* 36 — h3                     */
+  --fs-800:  3rem;       /* 48 — h2                     */
+  --fs-900:  4rem;       /* 64 — h1                     */
+  --fs-display: 5.5rem;  /* 88 — masthead               */
+
+  /* ---------- WEIGHT ---------------------------------------------- */
+  --fw-regular: 400;
+  --fw-medium:  500;
+  --fw-semibold: 600;
+
+  /* ---------- LEADING --------------------------------------------- */
+  --lh-tight:    1.10;   /* display                     */
+  --lh-snug:     1.25;   /* headings                    */
+  --lh-normal:   1.55;   /* body                        */
+  --lh-loose:    1.75;   /* long-form reading           */
+
+  /* ---------- TRACKING -------------------------------------------- */
+  --tr-tight:    -0.015em;   /* display                 */
+  --tr-normal:   0;
+  --tr-eyebrow:  0.16em;     /* uppercase eyebrow / nav */
+  --tr-caps:     0.08em;     /* small caps              */
+
+  /* ---------- SPACING (4 px grid) -------------------------------- */
+  --sp-1:  4px;
+  --sp-2:  8px;
+  --sp-3:  12px;
+  --sp-4:  16px;
+  --sp-5:  24px;
+  --sp-6:  32px;
+  --sp-7:  48px;
+  --sp-8:  64px;
+  --sp-9:  96px;
+  --sp-10: 128px;
+
+  /* ---------- RADII (restrained — almost square) ----------------- */
+  --r-none: 0;
+  --r-sm:   2px;
+  --r-md:   3px;          /* default for most surfaces */
+  --r-lg:   4px;          /* maximum — never round     */
+  --r-pill: 999px;        /* reserved for status pips  */
+
+  /* ---------- BORDERS -------------------------------------------- */
+  --bw-hair:   1px;
+  --bw-rule:   2px;       /* gold rules under section heads */
+  --bw-heavy:  3px;
+
+  /* ---------- SHADOWS (sparing; printed-paper feel) -------------- */
+  --shadow-none: none;
+  --shadow-card: 0 1px 0 rgba(15, 30, 51, 0.04),
+                 0 1px 2px rgba(15, 30, 51, 0.06);
+  --shadow-raised: 0 2px 0 rgba(15, 30, 51, 0.04),
+                   0 4px 16px rgba(15, 30, 51, 0.08);
+  --shadow-modal: 0 24px 48px rgba(9, 21, 37, 0.20),
+                  0 2px 8px rgba(9, 21, 37, 0.10);
+  --shadow-inset: inset 0 0 0 1px var(--rule-fine);
+
+  /* ---------- MOTION (restrained — fades, never bounces) --------- */
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out:      cubic-bezier(0, 0, 0.2, 1);
+  --dur-fast:   120ms;
+  --dur-base:   200ms;
+  --dur-slow:   320ms;
+}
+
+/* =====================================================================
+   SEMANTIC TYPE
+   Use these classes (or compose with the variables above) wherever
+   possible. Do not invent new sizes — extend the scale here first.
+   ===================================================================== */
+
+.w-eyebrow {
+  font-family: var(--font-sans);
+  font-size: var(--fs-200);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tr-eyebrow);
+  text-transform: uppercase;
+  color: var(--fg-accent);
+  line-height: var(--lh-snug);
+}
+
+.w-display {
+  font-family: var(--font-display);
+  font-size: var(--fs-display);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--tr-tight);
+  color: var(--fg-primary);
+}
+
+.w-h1 {
+  font-family: var(--font-display);
+  font-size: var(--fs-900);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--tr-tight);
+  color: var(--fg-primary);
+}
+
+.w-h2 {
+  font-family: var(--font-display);
+  font-size: var(--fs-800);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-snug);
+  letter-spacing: var(--tr-tight);
+  color: var(--fg-primary);
+}
+
+.w-h3 {
+  font-family: var(--font-display);
+  font-size: var(--fs-700);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-snug);
+  color: var(--fg-primary);
+}
+
+.w-h4 {
+  font-family: var(--font-display);
+  font-size: var(--fs-600);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-snug);
+  color: var(--fg-primary);
+}
+
+.w-lede {
+  font-family: var(--font-serif);
+  font-size: var(--fs-500);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-loose);
+  color: var(--fg-secondary);
+  font-style: italic;     /* the lede is always italic — house style */
+}
+
+.w-body {
+  font-family: var(--font-serif);
+  font-size: var(--fs-400);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-loose);
+  color: var(--fg-primary);
+}
+
+.w-body-small {
+  font-family: var(--font-serif);
+  font-size: var(--fs-300);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-normal);
+  color: var(--fg-secondary);
+}
+
+.w-meta {
+  font-family: var(--font-sans);
+  font-size: var(--fs-200);
+  font-weight: var(--fw-regular);
+  letter-spacing: 0.01em;
+  color: var(--fg-muted);
+  line-height: var(--lh-normal);
+}
+
+.w-smallcaps {
+  font-family: var(--font-display);
+  font-variant-caps: all-small-caps;
+  letter-spacing: var(--tr-caps);
+  font-weight: var(--fw-medium);
+  color: var(--fg-primary);
+}
+
+/* ---- raw element defaults (cautious — opt in via class above) --- */
+html { color: var(--fg-primary); background: var(--bg-page); }
+body {
+  font-family: var(--font-serif);
+  font-size: var(--fs-400);
+  line-height: var(--lh-loose);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a { color: var(--fg-link); text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
+a:hover { color: var(--w-gold-deep); }
+
+::selection { background: var(--w-gold-soft); color: var(--w-navy); }
