@@ -1,8 +1,8 @@
 # portail
 
-> The first AI-powered, open-source dashboard generator — no code, no
-> templates. Talk to your AI coding agent, get a hand-tuned static
-> dashboard for your homelab.
+> A homelab dashboard with no code in it. The repo is a page of
+> instructions: hand it to your own AI coding agent and get a hand-tuned
+> static dashboard back.
 
 There is no application to run, no UI to configure, no template to pick.
 The repository is a specification (`AGENTS.md`) that any modern AI coding
@@ -15,8 +15,9 @@ single-file HTML dashboard for you, runs it in a container, screenshots
 it, scores its own work, and offers to iterate.
 
 The output is a single self-contained `dist/index.html` served by nginx
-on `localhost:8080`. No JavaScript framework, no build step, no
-telemetry, no external dependencies beyond CDN icons.
+on `localhost:8080` (set `PORTAIL_PORT` to use another port). No
+JavaScript framework, no build step, no telemetry, no external
+dependencies beyond CDN icons.
 
 ---
 
@@ -132,18 +133,38 @@ and tell the agent to *"regenerate the dashboard."*
 
 ---
 
-## Supported AI agents
+## Does it work with my agent?
 
-Anything that reads an `AGENTS.md` file works in principle. Tested:
+Anything that reads an `AGENTS.md` file works in principle. To find out
+how well, the same instructions were handed to five agents, each starting
+from a fresh clone with no earlier dashboard to copy, across five
+scenarios. A judge scored each result out of 14 from screenshots, using
+the rubric in `evals/criteria.md`. The judge was a Claude model, so read
+the Claude columns with that in mind.
 
-| Agent           | Config file in this repo |
-|-----------------|--------------------------|
-| Claude Code     | `CLAUDE.md` (delegates to `AGENTS.md`) |
-| Gemini CLI      | `GEMINI.md` (delegates to `AGENTS.md`) |
-| OpenCode        | reads `AGENTS.md` directly |
-| Codex CLI       | reads `AGENTS.md` directly |
+| Scenario | Claude Fable 5.2 | Claude Opus 5.6 | Qwen4 35B (local) | Muse Glimmer 15 (local) | Qwen Flash Next (local) |
+|---|---|---|---|---|---|
+| Six services, defaults | 14 | 14 | 13 | 13 | 12 |
+| With a design system | 14 | 14 | 13 | 12 | 12 |
+| 19 services, voice and AI search | 14 | 14 | 10 | 11 | 13 |
+| Discover by probing a host | 14 | 14 | 12 | 13 | 13 |
+| Discover from a Traefik API | 14 | 14 | 13 | 12 | 13 |
 
-The agent-specific files are thin shims — the spec is `AGENTS.md`.
+The Claude models ran in Claude Code; the local models ran in OpenCode
+against a llama.cpp server on one GPU. Every agent produced a working,
+served, single-file dashboard in every scenario, and every one found
+exactly the right services in both discovery scenarios. The local models
+lose points mostly on things you only catch by looking: an icon that
+disappears against the theme, a heading that touches the edge. One run
+skipped the voice and AI search features altogether.
+
+[Every dashboard, prompt, score and cost is on the project site.](https://dmayle.github.io/portail/results/)
+The harness that produced them is in `evals/` (see `evals/README.md`) if
+you want to try your own agent.
+
+Gemini CLI and Codex CLI read the same file (`GEMINI.md` and `CLAUDE.md`
+are thin shims that point at `AGENTS.md`) but were not part of this
+round.
 
 ---
 
@@ -173,7 +194,7 @@ via the agent. Most users never invoke these directly — the agent does.
 
 | Script                       | What it does |
 |------------------------------|--------------|
-| `tools/discover.sh <host>`   | Probes a host on common homelab ports, reports `<title>` and favicon for each one that responds. Useful when you have an IP and want to know what's on it. **Doesn't see services behind a reverse proxy or inside a Docker network with no published ports.** |
+| `tools/discover.sh <host>`   | Probes a host on common homelab ports, reports `<title>` and favicon for each one that responds. Useful when you have an IP and want to know what's on it. It can't see services behind a reverse proxy; for those, point the agent at the proxy's API instead (Traefik and similar) and it works out the service list from the routes. |
 | `tools/test-discovery.sh`    | Brings up `docker-compose.test.yml` (five mock services on standard homelab ports) and exercises `discover.sh` against them. Lets you sanity-check discovery without a real homelab. |
 | `tools/validate.sh`          | Curls each URL in `config/services.yaml` and reports status. Exit code = number of failures. |
 | `tools/build.sh`             | Verifies `dist/index.html` exists, reports file sizes, sanity-checks the doctype, and warns about stray files that violate the single-file output rule. |
@@ -190,9 +211,6 @@ your environment and the agent will generate a
 `docker-compose.<variant>.yml` for each compose variant you define
 (see [AGENTS.md §11](AGENTS.md#11-deploy-config) for the schema).
 
-The repo includes one example: `docker-compose.truenas.yml`, a TrueNAS
-SCALE deployment behind Traefik with Authelia auth.
-
 ---
 
 ## Repository layout
@@ -204,7 +222,6 @@ README.md                  This file
 Dockerfile                 nginx:alpine + your dist/ + welcome page fallback
 docker-compose.yml         The default :8080 deployment
 docker-compose.test.yml    Mock services for exercising discover.sh
-docker-compose.truenas.yml Example real-deployment variant
 config/
   services.yaml            Your services (source of truth)
   preferences.yaml         Theme, accent color, density, title
@@ -219,6 +236,8 @@ dist/
   index.html               Generated dashboard (gitignored)
   screenshot.png           Captured by tools/screenshot.sh (gitignored)
 evals/criteria.md          Self-evaluation rubric (the agent scores itself out of 14)
+evals/                     Harness for testing the spec against multiple agents
+LICENSE                    MIT
 tools/                     discover.sh, test-discovery.sh, validate.sh, build.sh, screenshot.sh
 ```
 
@@ -236,4 +255,4 @@ you approve. See [AGENTS.md §9](AGENTS.md#9-bug-filing).
 
 ## License
 
-MIT.
+[MIT](LICENSE).
