@@ -6,7 +6,7 @@ Score each criterion 0-2 points after generating a dashboard. Maximum score: 14.
 
 ### 1. Completeness (0-2)
 - **0**: Services missing or URLs incorrect
-- **1**: All services present but some details wrong (missing descriptions, wrong grouping)
+- **1**: All services present but some details wrong (missing descriptions, wrong grouping, groups added that the config does not have)
 - **2**: All services present with correct URLs, descriptions, and grouping matching config
 
 **How to check**: Compare every entry in `config/services.yaml` against the generated HTML. Every `name` and `url` must appear.
@@ -48,10 +48,21 @@ Score each criterion 0-2 points after generating a dashboard. Maximum score: 14.
 
 ### 7. Visual Verification (0-2)
 - **0**: No screenshot taken, or screenshot could not be captured
-- **1**: Screenshot taken but issues found (broken images, layout overflow, misalignment, clipped text)
-- **2**: Screenshot confirms clean render -- all icons load, cards are aligned, text is readable, no visual defects
+- **1**: Screenshot taken but any question below is answered "no" -- or the page was checked in text only because you cannot view images
+- **2**: Screenshot viewed, and every question below is answered "yes"
 
-**How to check**: Run `tools/screenshot.sh` against the running container. Read the screenshot image and inspect for broken icons (missing/placeholder images), layout problems (overlapping elements, unexpected gaps), and text issues (truncation, contrast). This is the only criterion that catches runtime rendering problems invisible in source analysis.
+**How to check**: Run `tools/screenshot.sh` against the running container. Read the screenshot image and answer each question on its own -- do not score from a general impression:
+
+1. Can you see and recognize the icon on **every** card? (A dark icon on a dark card loads without error and is still invisible -- that is a "no".)
+2. Is the page title fully inside the viewport, with nothing clipped at any edge?
+3. Is at least the first row of services visible without scrolling?
+4. Are the search box and any buttons inside it clear of each other?
+5. Are the cards aligned, with no text truncated or overflowing?
+6. Does the grouping on screen match the config exactly -- same groups, same order, none added?
+
+A "no" is a defect to fix, not a note to file. Fix it, relaunch, re-screenshot, then score.
+
+This is the only criterion that catches rendering problems invisible in source analysis. Most dashboards that score 14 on the first pass have not been looked at closely enough.
 
 ## Scoring
 

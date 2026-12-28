@@ -4,7 +4,7 @@
 # Usage: screenshot.sh [url] [output_path]
 #
 # Defaults:
-#   url:         http://localhost:8080
+#   url:         http://localhost:$PORTAIL_PORT (from env or .env; 8080 if unset)
 #   output_path: dist/screenshot.png
 #
 # Requires headless Chrome (preferred) or Firefox.
@@ -12,7 +12,12 @@
 
 set -euo pipefail
 
-URL="${1:-http://localhost:8080}"
+# Host port: PORTAIL_PORT from the environment, else from .env (the same
+# place docker compose reads it), else 8080.
+if [[ -z "${PORTAIL_PORT:-}" && -f .env ]]; then
+    PORTAIL_PORT=$(sed -n 's/^PORTAIL_PORT=//p' .env | tail -1 | tr -d "\"' ")
+fi
+URL="${1:-http://localhost:${PORTAIL_PORT:-8080}}"
 OUTPUT="${2:-dist/screenshot.png}"
 WINDOW_SIZE="1280,900"
 WAIT_SECONDS=3

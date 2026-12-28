@@ -54,7 +54,14 @@ for i in "${!URL_ARRAY[@]}"; do
 
     TOTAL=$((TOTAL + 1))
 
-    STATUS=$(curl -sS -k -L --max-time "$TIMEOUT" -o /dev/null -w "%{http_code}" "$URL" 2>/dev/null) || STATUS="000"
+    META=$(curl -sS -k -L --max-time "$TIMEOUT" -o /dev/null -w "%{http_code} %{url_effective}" "$URL" 2>/dev/null) || META="000 "
+    STATUS="${META%% *}"
+    # Landing on a different host means a login portal answered, not the
+    # service. The hostname exists and routes, which is all we can tell.
+    FROM_HOST=$(sed -E 's#^[a-z]+://([^/:]+).*#\1#' <<< "$URL")
+    TO_HOST=$(sed -E 's#^[a-z]+://([^/:]+).*#\1#' <<< "${META#* }")
+    VIA=""
+    [[ -n "$TO_HOST" && "$TO_HOST" != "$FROM_HOST" ]] && VIA=" (behind login at ${TO_HOST})"
 
     if [[ "$STATUS" == "000" ]]; then
         echo "FAIL: ${NAME} (${URL}) - unreachable"
@@ -62,7 +69,7 @@ for i in "${!URL_ARRAY[@]}"; do
     elif [[ "$STATUS" -ge 400 ]]; then
         echo "WARN: ${NAME} (${URL}) - HTTP ${STATUS}"
     else
-        echo "OK:   ${NAME} (${URL}) - HTTP ${STATUS}"
+        echo "OK:   ${NAME} (${URL}) - HTTP ${STATUS}${VIA}"
     fi
 done
 

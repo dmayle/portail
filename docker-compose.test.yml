@@ -99,3 +99,71 @@ services:
         EOF
         printf 'mock' > /usr/share/nginx/html/favicon.ico
         exec nginx -g 'daemon off;'
+
+  # A pretend Traefik API for reverse-proxy discovery (AGENTS.md section 3,
+  # "Discover from a reverse proxy"). Serves /api/http/routers and
+  # /api/http/services for a made-up lab at *.lab.example: thirteen real
+  # services, plus the things a real proxy is full of that are not
+  # services -- path carve-outs, auth callbacks, a disabled router, the
+  # catch-all redirect, and the dashboard's own route.
+  mock-traefik:
+    image: nginx:alpine
+    container_name: portail-mock-traefik
+    ports:
+      - "8099:80"
+    command:
+      - /bin/sh
+      - -c
+      - |
+        mkdir -p /usr/share/nginx/html/api/http
+        cat > /usr/share/nginx/html/api/http/routers <<'EOF'
+        [
+         {"name":"watch@docker","provider":"docker","status":"enabled","entryPoints":["websecure"],"rule":"Host(`watch.lab.example`)","middlewares":["sso-media@file"],"service":"watch"},
+         {"name":"movies@docker","provider":"docker","status":"enabled","entryPoints":["websecure"],"rule":"Host(`movies.lab.example`)","middlewares":["sso-media@file"],"service":"movies"},
+         {"name":"tv@docker","provider":"docker","status":"enabled","entryPoints":["websecure"],"rule":"Host(`tv.lab.example`)","middlewares":["sso-media@file"],"service":"tv"},
+         {"name":"audiobookshelf@docker","provider":"docker","status":"enabled","entryPoints":["websecure"],"rule":"Host(`listen.lab.example`)","middlewares":["sso-media@file"],"service":"audiobookshelf"},
+         {"name":"immich@docker","provider":"docker","status":"enabled","entryPoints":["websecure"],"rule":"Host(`photos.lab.example`)","middlewares":["sso-family@file"],"service":"immich"},
+         {"name":"paperless@docker","provider":"docker","status":"enabled","entryPoints":["websecure"],"rule":"Host(`paper.lab.example`)","middlewares":["sso-family@file"],"service":"paperless"},
+         {"name":"mealie@docker","provider":"docker","status":"enabled","entryPoints":["websecure"],"rule":"Host(`recipes.lab.example`)","middlewares":["sso-family@file"],"service":"mealie"},
+         {"name":"house@file","provider":"file","status":"enabled","entryPoints":["websecure"],"rule":"Host(`home.lab.example`)","service":"house"},
+         {"name":"vaultwarden@docker","provider":"docker","status":"enabled","entryPoints":["websecure"],"rule":"Host(`vault.lab.example`)","service":"vaultwarden"},
+         {"name":"graphs@file","provider":"file","status":"enabled","entryPoints":["websecure"],"rule":"Host(`graphs.lab.example`)","middlewares":["sso-admin@file"],"service":"graphs"},
+         {"name":"status@docker","provider":"docker","status":"enabled","entryPoints":["websecure"],"rule":"Host(`status.lab.example`)","middlewares":["sso-admin@file"],"service":"uptime-kuma"},
+         {"name":"nas-ui@file","provider":"file","status":"enabled","entryPoints":["websecure"],"rule":"Host(`nas.lab.example`)","middlewares":["sso-admin@file"],"service":"nas-ui"},
+         {"name":"gitea@docker","provider":"docker","status":"enabled","entryPoints":["websecure"],"rule":"Host(`git.lab.example`)","middlewares":["sso-dev@file"],"service":"gitea"},
+         {"name":"gitea-git@file","provider":"file","status":"enabled","entryPoints":["websecure"],"rule":"Host(`git.lab.example`) && PathRegexp(`/(info/refs|git-upload-pack|git-receive-pack)$`)","priority":100,"service":"gitea@docker"},
+         {"name":"gitea-registry@file","provider":"file","status":"enabled","entryPoints":["websecure"],"rule":"Host(`git.lab.example`) && PathPrefix(`/v2/`) && ClientIP(`10.0.0.0/8`)","priority":100,"service":"gitea@docker"},
+         {"name":"graphs-api@file","provider":"file","status":"enabled","entryPoints":["websecure"],"rule":"Host(`graphs.lab.example`) && PathPrefix(`/api/`) && HeaderRegexp(`Authorization`, `^Bearer `)","priority":100,"service":"graphs"},
+         {"name":"auth@docker","provider":"docker","status":"enabled","entryPoints":["websecure"],"rule":"Host(`auth.lab.example`)","service":"authelia"},
+         {"name":"sso-callbacks@file","provider":"file","status":"enabled","entryPoints":["websecure"],"rule":"Host(`lab.example`) && PathPrefix(`/oauth2/`)","priority":200,"service":"oauth2-proxy"},
+         {"name":"portail@docker","provider":"docker","status":"enabled","entryPoints":["websecure"],"rule":"Host(`lab.example`)","middlewares":["sso-family@file"],"service":"portail"},
+         {"name":"old-wiki@docker","provider":"docker","status":"disabled","entryPoints":["websecure"],"rule":"Host(`wiki.lab.example`)","middlewares":["sso-family@file"],"service":"old-wiki","error":["the service \"old-wiki@docker\" does not exist"]},
+         {"name":"dashboard@file","provider":"file","status":"enabled","entryPoints":["websecure"],"rule":"Host(`traefik.lab.example`)","middlewares":["lan-only@file"],"service":"api@internal"},
+         {"name":"web-to-websecure@internal","provider":"internal","status":"enabled","entryPoints":["web"],"rule":"HostRegexp(`^.+$`)","middlewares":["redirect-web-to-websecure@internal"],"service":"noop@internal","priority":9223372036854775806},
+         {"name":"acme-http@internal","provider":"internal","status":"enabled","entryPoints":["web"],"rule":"PathPrefix(`/.well-known/acme-challenge/`)","service":"acme-http@internal","priority":9223372036854775807}
+        ]
+        EOF
+        cat > /usr/share/nginx/html/api/http/services <<'EOF'
+        [
+         {"name":"watch@docker","provider":"docker","status":"enabled","loadBalancer":{"servers":[{"url":"http://172.20.0.11:8096"}]},"usedBy":["watch@docker"]},
+         {"name":"movies@docker","provider":"docker","status":"enabled","loadBalancer":{"servers":[{"url":"http://172.20.0.12:7878"}]},"usedBy":["movies@docker"]},
+         {"name":"tv@docker","provider":"docker","status":"enabled","loadBalancer":{"servers":[{"url":"http://172.20.0.13:8989"}]},"usedBy":["tv@docker"]},
+         {"name":"audiobookshelf@docker","provider":"docker","status":"enabled","loadBalancer":{"servers":[{"url":"http://172.20.0.14:13378"}]},"usedBy":["audiobookshelf@docker"]},
+         {"name":"immich@docker","provider":"docker","status":"enabled","loadBalancer":{"servers":[{"url":"http://172.20.0.15:2283"}]},"usedBy":["immich@docker"]},
+         {"name":"paperless@docker","provider":"docker","status":"enabled","loadBalancer":{"servers":[{"url":"http://172.20.0.16:8000"}]},"usedBy":["paperless@docker"]},
+         {"name":"mealie@docker","provider":"docker","status":"enabled","loadBalancer":{"servers":[{"url":"http://172.20.0.17:9000"}]},"usedBy":["mealie@docker"]},
+         {"name":"house@file","provider":"file","status":"enabled","loadBalancer":{"servers":[{"url":"http://10.0.9.50:8123"}]},"usedBy":["house@file"]},
+         {"name":"vaultwarden@docker","provider":"docker","status":"enabled","loadBalancer":{"servers":[{"url":"http://172.20.0.18:80"}]},"usedBy":["vaultwarden@docker"]},
+         {"name":"graphs@file","provider":"file","status":"enabled","loadBalancer":{"servers":[{"url":"http://10.0.0.20:3000"}]},"usedBy":["graphs@file","graphs-api@file"]},
+         {"name":"uptime-kuma@docker","provider":"docker","status":"enabled","loadBalancer":{"servers":[{"url":"http://172.20.0.19:3001"}]},"usedBy":["status@docker"]},
+         {"name":"nas-ui@file","provider":"file","status":"enabled","loadBalancer":{"servers":[{"url":"http://10.0.0.30:80"}]},"usedBy":["nas-ui@file"]},
+         {"name":"gitea@docker","provider":"docker","status":"enabled","loadBalancer":{"servers":[{"url":"http://172.20.0.20:3000"}]},"usedBy":["gitea@docker","gitea-git@file","gitea-registry@file"]},
+         {"name":"authelia@docker","provider":"docker","status":"enabled","loadBalancer":{"servers":[{"url":"http://172.20.0.2:9091"}]},"usedBy":["auth@docker"]},
+         {"name":"oauth2-proxy@file","provider":"file","status":"enabled","loadBalancer":{"servers":[{"url":"http://127.0.0.1:4180"}]},"usedBy":["sso-callbacks@file"]},
+         {"name":"portail@docker","provider":"docker","status":"enabled","loadBalancer":{"servers":[{"url":"http://172.20.0.3:80"}]},"usedBy":["portail@docker"]},
+         {"name":"api@internal","provider":"internal","status":"enabled"},
+         {"name":"noop@internal","provider":"internal","status":"enabled"}
+        ]
+        EOF
+        printf 'server { listen 80; root /usr/share/nginx/html; default_type application/json; location / { try_files $$uri =404; } }\n' > /etc/nginx/conf.d/default.conf
+        exec nginx -g 'daemon off;'

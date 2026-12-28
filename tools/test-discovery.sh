@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # test-discovery.sh - Exercise discover.sh against a local mock homelab.
 #
-# Brings up docker-compose.test.yml (five nginx containers pretending to
+# Brings up docker-compose.test.yml (five nginx containers and a mock Traefik API pretending to
 # be Jellyfin / Home Assistant / Portainer / Sonarr / Plex on their
 # usual ports), runs discover.sh against localhost, then optionally
 # tears the stack back down.

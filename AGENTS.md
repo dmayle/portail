@@ -29,6 +29,7 @@ Ask the user how they want to add services:
 - **Option A**: Provide hosts/IPs directly ("I have Plex at 192.168.1.50:32400")
 - **Option B**: Point to an existing dashboard config to import (see section 3)
 - **Option C**: Provide an IP or hostname to probe with discover.sh
+- **Option D**: Point to their reverse proxy (Traefik, Caddy, nginx) and derive the list from its routes (see section 3). Suggest this first if they mention a proxy, subdomains, or single sign-on -- probing cannot see behind one.
 
 For each host provided, run `tools/discover.sh <host>` to verify reachability and identify the service. Present what you found and let the user confirm, edit, or skip each one.
 
@@ -49,7 +50,7 @@ Follow the generation workflow (section 5) to produce the dashboard. This includ
 
 ### Step 6: Present
 Tell the user:
-- The dashboard is running at `http://localhost:8080`
+- The dashboard is running at `http://localhost:<port>` (8080 unless `PORTAIL_PORT` is set -- see section 5, Step 6)
 - Offer to make changes ("Want to adjust colors, add more services, or reorganize?")
 
 ### Step 7: Deploy (if configured)
@@ -57,18 +58,22 @@ Read `config/deploy.yaml`. If it exists and has deployment settings:
 - If `push_after_build` is true, tag and push the image to the configured registry
 - If `compose_variants` are defined, generate the corresponding `docker-compose.<name>.yml` files (see section 11)
 
-## 3. Import from Existing Dashboard
+## 3. Import and Discovery
 
-If the user has a config file from another dashboard tool, read it and extract services. You don't need a parser -- read the file and reason about its structure.
+Two ways to get a service list without the user typing it out: import it from another dashboard's config, or derive it from the reverse proxy that already routes to everything. In both cases you don't need a parser -- read the source and reason about its structure.
 
-### Supported formats
+### Import from an existing dashboard
+
+If the user has a config file from another dashboard tool, read it and extract services.
+
+#### Supported formats
 - **Dashy**: `conf.yml` -- look for `sections[].items[]` with `title`, `url`, `icon`, `description`
 - **Homer**: `config.yml` -- look for `services[].items[]` with `name`, `url`, `icon`, `subtitle`
 - **Homepage**: `services.yaml` -- look for groups with service entries containing `href`, `description`, `icon`
 - **Homarr**: JSON config -- look for `apps[]` with `name`, `url`, `icon`
 - **Glance**: `glance.yml` -- look for `pages[].columns[].widgets[]` of type `monitor` or `bookmarks`
 
-### Mapping
+#### Mapping
 For each service found, extract:
 - `name` → service name
 - `url` / `href` → service URL
@@ -77,6 +82,45 @@ For each service found, extract:
 - Group/section name → category
 
 Write the extracted data to `config/services.yaml` in portail's format. Run `tools/validate.sh` to check which services are still reachable.
+
+### Discover from a reverse proxy
+
+Most homelabs past a certain size put everything behind one reverse proxy: every service is a hostname on port 443, often with a login portal in front. Port probing sees none of it -- `discover.sh` finds one open port and, at best, the title of the login page. The proxy itself, though, holds the complete list. Ask it. As with dashboard imports, you don't need a parser: fetch what the proxy knows and reason about it.
+
+#### Where the list lives
+
+Ask the user which proxy they run and how to reach it, then read the most direct source available:
+
+- **Traefik** -- the API, if enabled: `curl -s <base>/api/http/routers` and `curl -s <base>/api/http/services` (`<base>` is wherever the Traefik dashboard is served; add `?per_page=500` on a large lab). This is the best source there is: it merges every provider (Docker labels, file config, Kubernetes) into one list.
+- **Caddy** -- the admin API: `curl -s http://<host>:2019/config/`, or the `Caddyfile`.
+- **Nginx Proxy Manager / plain nginx** -- the proxy host list in the UI's export, or the `server_name` lines in the config files.
+- **Docker labels** -- `docker ps --format '{{.Names}}\t{{.Image}}\t{{.Labels}}'` on the Docker host, or the compose files themselves. The image name tells you what the software is, which the proxy alone does not.
+- **Kubernetes** -- `kubectl get ingress,httproute -A`.
+- **Infrastructure as code** -- a NixOS config, Ansible inventory, or Terraform that declares the routes. Read the files.
+
+If none of these is reachable from where you're running, say so and fall back to Option A (the user lists services).
+
+#### Reading a router list
+
+A proxy's route table is not a service list. Expect twice as many routes as services. Work through it like this:
+
+1. **One service per hostname.** Collect the distinct hostnames from the route rules (Traefik: ``Host(`name`)``). The service's URL is `https://<hostname>` -- the public name, never the backend address.
+2. **Drop routes that only carve up a hostname.** A rule that adds a path, header, or client-IP condition (`PathPrefix`, `PathRegexp`, `HeaderRegexp`, `ClientIP`, ...) to a hostname that also has a plain route is an exception for API clients, git, webhooks, or auth callbacks. It is the same service, not another one.
+3. **Drop the plumbing.** Disabled or errored routes. Catch-all redirects (`HostRegexp`). ACME challenge routes. Anything whose service is internal to the proxy (`...@internal`) other than its dashboard. Auth callback routes. The login portal itself. And this dashboard's own route -- a dashboard does not link to itself.
+4. **The proxy's own dashboard and the login portal's admin page** are real destinations but rarely wanted. Leave them out unless the user asks.
+5. **Work out what each one is.** Hostnames are often friendly names (`watch`, `photos`, `paper`) rather than software names. Use every clue: the router and service names, the container image if you have it, and the backend port from the services list (8096 Jellyfin, 32400 Plex, 8989 Sonarr, 7878 Radarr, 8123 Home Assistant, 2283 Immich, 3001 Uptime Kuma, 13378 Audiobookshelf, ...). A port is a hint, not proof -- 3000, 8000, 8080 and 9000 are each used by a dozen things, and a name beats a port when they disagree. If you still can't tell, write a plain description of what the hostname suggests and use a semantic icon (section 6); don't guess a brand.
+6. **Let the access rules suggest the groups.** Auth middlewares are often named per audience (`sso-media`, `sso-admin`, `family`, `lan-only`). People who can see one service in such a set can usually see all of them, which makes these sets a better first cut at dashboard groups than software categories. Rename them for humans ("Media", "Admin") and merge or split where it reads better.
+7. **Keep the friendly name.** If the hostname is `watch` and the software is Jellyfin, the card is "Watch" (or what the user calls it) with "Jellyfin media server" as the description and `jellyfin` as the icon. The person using the dashboard knows it by what it does.
+
+Present the list you derived -- grouped, with what you dropped and why in one line -- and let the user confirm or correct it before generating, unless they've told you not to wait for them.
+
+#### Services behind a login portal
+
+When a lab uses single sign-on, an unauthenticated request to any service is redirected to the portal. `discover.sh` and `validate.sh` flag this (`redirected_to=<host>`, `behind login at <host>`). Read those results accordingly:
+
+- A redirect to the portal means the hostname exists and routes. It says nothing about whether the service behind it is up.
+- The page title and favicon belong to the portal. Never use them to name or identify the service.
+- A hostname that returns the proxy's 404 instead of redirecting is not routed at all -- that one is worth reporting.
 
 ## 4. Design Principles
 
@@ -148,6 +192,8 @@ Follow these steps to generate the dashboard:
 ### Step 1: Read config
 Read `config/services.yaml` and `config/preferences.yaml`. Validate that services.yaml has at least one service.
 
+The config is the user's decision, not a suggestion. If the services are listed without groups, build a flat grid -- do not invent categories. If they are grouped, keep the groups, their names, and their order. Do not rename services or rewrite descriptions.
+
 ### Step 2: Resolve icons
 For each service, determine the icon to use:
 1. If the service has an explicit `icon` field, use it
@@ -180,10 +226,21 @@ Build and start the container automatically:
 ```bash
 docker compose up -d --build
 ```
-Wait for it to be healthy before proceeding. The dashboard is now running at `http://localhost:8080`.
+Wait for it to be healthy before proceeding. The dashboard is now running at `http://localhost:<port>`.
+
+**Host port.** The port is `8080` unless `PORTAIL_PORT` is set in the environment or in a `.env` file at the repo root (`PORTAIL_PORT=8090`). Check for `.env` before launching: if it sets a port, that is where the dashboard is, and every URL you curl, screenshot, or tell the user about must use it. `docker compose` and `tools/screenshot.sh` both pick the value up on their own. If the launch fails because the port is already taken, do not stop or remove whatever holds it -- pick a free port, write it to `.env`, and launch again.
 
 ### Step 7: Screenshot
-Run `tools/screenshot.sh` to capture a screenshot of the running dashboard. Read the screenshot image and inspect it for visual issues -- broken icons, layout problems, misaligned cards, clipped text. This catches rendering problems that are invisible in source analysis (e.g., CDN icons returning 403).
+Run `tools/screenshot.sh` to capture a screenshot of the running dashboard. Read the screenshot image and inspect it for visual issues. Look for these specifically, because they are the ones that get missed:
+
+- **An icon you cannot see.** A dark icon on a dark card (or light on light) loads fine and is still invisible. Every card should show a recognizable icon. Fix with the theme variant or a neutral tile (section 6).
+- **Content clipped or pushed away.** The page title must be fully inside the viewport, and at least the first row of services must be visible without scrolling at 1280x900. A header or hero that fills the screen is a defect on a dashboard.
+- **Controls that overlap.** Search box, shortcut hint, and mic button each need their own space.
+- **Broken images, misaligned cards, truncated text.**
+
+Fix what you find, relaunch, and take the screenshot again.
+
+**If you cannot view images** (you are a text-only model, or you are not sure): do not open the PNG. Reading an image you cannot process can end your session with the work unfinished. Take the screenshot anyway so the user has it, then check in text instead: curl every icon URL for a 200, apply the theme-variant rule from section 6 to every icon without looking, and confirm the served page matches your file with `curl -s http://localhost:<port> | head`. Tell the user the page was not visually checked.
 
 ### Step 8: Self-eval
 Run the eval workflow (section 8), which now includes visual verification from the screenshot. Record the score. If below 10/14, fix issues and re-run from Step 6 before presenting to the user.
@@ -201,6 +258,8 @@ The dashboard-icons project has 1800+ homelab service icons. Check if the servic
 Use the first format that returns a 200. SVG is preferred (scales cleanly), but many icons only exist as png or webp.
 - Common names: `plex`, `jellyfin`, `sonarr`, `radarr`, `portainer`, `pi-hole`, `home-assistant`, `grafana`, `prometheus`, `nginx`, `traefik`, `nextcloud`, `gitea`, `vaultwarden`, `immich`, `paperless-ngx`, etc.
 - If the user provided an icon name in services.yaml, try that first
+
+**Check the icon against the theme.** Some icons are a single dark or light color and vanish on a matching background -- `portainer` is black and disappears on a dark card. Many of these ship a variant made for the other background: `{name}-dark` is the version to use on a **dark** theme, `{name}-light` on a **light** theme (`portainer-dark`, `github-light`). On a dark theme, try `{name}-dark` first and fall back to `{name}`; on a light theme try `{name}-light` first. If no variant exists and the icon still doesn't read against the card, sit it on a small neutral tile (a rounded square in a contrasting surface color) rather than leaving it invisible. Step 7 is where you confirm every icon can actually be seen.
 
 ### Priority 2: Semantic Material Design Icons
 If no exact match, reason about what the service does and pick an appropriate Material Design Icon:
@@ -240,7 +299,9 @@ Probes a host on common homelab ports. Returns one line per discovered service w
 
 Default ports if none specified: 80, 443, 8080, 8443, 3000, 8096, 9000, 8123, 32400, 19999, 9090, 8989, 7878, 8686, 6767, 5055
 
-**What discover.sh can and cannot find.** It works well for services that bind directly to a host on one of the default ports (a bare-metal Plex on 32400, a Pi-hole on 80, etc.). It cannot see services that only exist behind a reverse proxy on a shared port (Traefik/Caddy routing many subdomains through 443), services running inside Docker on internal networks without published ports, or anything firewalled off ICMP+TCP. For those topologies, prefer Option B (import an existing dashboard config) or Option A (the user lists hosts directly).
+**What discover.sh can and cannot find.** It works well for services that bind directly to a host on one of the default ports (a bare-metal Plex on 32400, a Pi-hole on 80, etc.). It cannot see services that only exist behind a reverse proxy on a shared port (Traefik/Caddy routing many subdomains through 443), services running inside Docker on internal networks without published ports, or anything firewalled off ICMP+TCP. For those topologies, prefer Option D (read the proxy's route list, section 3), Option B (import an existing dashboard config), or Option A (the user lists hosts directly).
+
+A `redirected_to=<host>` field on a line means the request was bounced to another host -- a login portal. The title and favicon on that line describe the portal, not the service.
 
 ### tools/test-discovery.sh
 ```
@@ -253,7 +314,7 @@ Brings up `docker-compose.test.yml` -- five `nginx:alpine` containers pretending
 Usage: tools/validate.sh [path/to/services.yaml]
 ```
 Reads services.yaml (default: config/services.yaml), curls each service URL, and reports:
-- Service name, URL, HTTP status, pass/fail
+- Service name, URL, HTTP status, pass/fail -- and `(behind login at <host>)` when the request was redirected to a login portal, which proves the hostname routes but not that the service is up
 - Summary: X/Y services reachable
 - Exit code: number of failures (0 = all reachable)
 
@@ -273,7 +334,7 @@ Assembles the dist/ directory:
 Usage: tools/screenshot.sh [url] [output_path]
 ```
 Captures a screenshot of the running dashboard using a headless browser:
-- Defaults: url=`http://localhost:8080`, output=`dist/screenshot.png`
+- Defaults: url=`http://localhost:$PORTAIL_PORT` (from the environment or `.env`; 8080 if unset), output=`dist/screenshot.png`
 - Uses headless Chrome (preferred) or Firefox as fallback
 - Waits for the URL to become reachable before capturing
 - Window size: 1280x900
@@ -287,7 +348,7 @@ After generating a dashboard, self-assess using the rubric in `evals/criteria.md
 ### Process
 1. Read your generated `dist/index.html`
 2. Score criteria 1-6 (0-2 points each) by analyzing the HTML/CSS
-3. Read the screenshot from `dist/screenshot.png` and score criterion 7 (Visual Verification)
+3. Score criterion 7 (Visual Verification) from the screenshot at `dist/screenshot.png`, working through the questions listed under that criterion one at a time. If you cannot view images, use the text check from section 5, Step 7 instead, and cap criterion 7 at 1
 4. Record the total score (max 14)
 5. If score < 10, identify the weakest areas and fix them
 6. If the user provided feedback, record it in `meta/feedback.md`

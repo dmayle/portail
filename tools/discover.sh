@@ -3,6 +3,11 @@
 #
 # Usage: discover.sh <host> [port1,port2,...]
 # Output: One line per discovered port with status, title, and favicon info
+#
+# If a request ends up on a different host than the one probed, the line
+# also carries redirected_to=<that host>. That almost always means a login
+# portal (Authelia, Authentik, oauth2-proxy, Zitadel, Cloudflare Access):
+# the title and favicon then describe the portal, not the service.
 
 set -euo pipefail
 
@@ -26,6 +31,7 @@ if ! ping -c 1 -W "$TIMEOUT" "$HOST" &>/dev/null; then
 fi
 
 IFS=',' read -ra PORT_ARRAY <<< "$PORTS"
+BODY=$(mktemp); trap 'rm -f "$BODY"' EXIT
 
 for PORT in "${PORT_ARRAY[@]}"; do
     PORT=$(echo "$PORT" | tr -d '[:space:]')
@@ -39,8 +45,10 @@ for PORT in "${PORT_ARRAY[@]}"; do
 
     URL="${PROTO}://${HOST}:${PORT}"
 
-    # Curl the service
-    RESPONSE=$(curl -sS -k -L --max-time "$TIMEOUT" -o /dev/null -w "%{http_code}" "$URL" 2>/dev/null) || RESPONSE="000"
+    # One request: status, where we ended up, and the body for the title.
+    META=$(curl -sS -k -L --max-time "$TIMEOUT" -o "$BODY" -w "%{http_code} %{url_effective}" "$URL" 2>/dev/null) || META="000 "
+    RESPONSE="${META%% *}"
+    FINAL_URL="${META#* }"
 
     if [[ "$RESPONSE" == "000" ]]; then
         # Port not responding, skip
@@ -48,7 +56,7 @@ for PORT in "${PORT_ARRAY[@]}"; do
     fi
 
     # Get the page title
-    TITLE=$(curl -sS -k -L --max-time "$TIMEOUT" "$URL" 2>/dev/null | grep -ioP '(?<=<title>).*?(?=</title>)' | head -1 | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' || echo "")
+    TITLE=$(grep -ioP '(?<=<title>).*?(?=</title>)' "$BODY" 2>/dev/null | head -1 | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' || echo "")
 
     # Check for favicon
     FAVICON="none"
@@ -57,6 +65,13 @@ for PORT in "${PORT_ARRAY[@]}"; do
         FAVICON="${URL}/favicon.ico"
     fi
 
+    # Did we land on another host? (login portal in front of the service)
+    FINAL_HOST=$(sed -E 's#^[a-z]+://([^/:]+).*#\1#' <<< "$FINAL_URL")
+    REDIRECT=""
+    if [[ -n "$FINAL_HOST" && "$FINAL_HOST" != "$HOST" ]]; then
+        REDIRECT=" redirected_to=${FINAL_HOST}"
+    fi
+
     # Output structured line
-    echo "FOUND: host=${HOST} port=${PORT} proto=${PROTO} status=${RESPONSE} title=\"${TITLE}\" favicon=${FAVICON}"
+    echo "FOUND: host=${HOST} port=${PORT} proto=${PROTO} status=${RESPONSE} title=\"${TITLE}\" favicon=${FAVICON}${REDIRECT}"
 done
